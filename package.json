@@ -1,0 +1,30 @@
+{
+  "name": "jeju-weather-escape",
+  "private": true,
+  "version": "0.1.0",
+  "description": "제주 맑음 대피소 — 제주 국지성 날씨를 비교해 비를 피해 맑은 권역과 관광지로 안내하는 웹앱",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "preview": "vite preview",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "hls.js": "^1.5.0",
+    "lucide-react": ">=0.468.0 <1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.0"
+  }
+}

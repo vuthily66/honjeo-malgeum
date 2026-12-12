@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -16px rgb(15 23 42 / 0.18);
+
+  /* 지도 날씨 효과 — 이동 거리는 SVG 패턴 타일 크기의 정수배라 끊김 없이 반복됩니다 */
+  --animate-rain-pan: rain-pan 0.7s linear infinite;
+  --animate-snow-pan: snow-pan 2.6s linear infinite;
+  --animate-wind-pan: wind-pan 2.2s linear infinite;
+  --animate-wave-drift: wave-drift 9s linear infinite;
+  --animate-sun-pulse: sun-pulse 4.5s ease-in-out infinite;
+  --animate-dash-flow: dash-flow 0.9s linear infinite;
+  --animate-float: float 5s ease-in-out infinite;
+
+  /* 시뮬레이션 CCTV 화면 */
+  --animate-cloud-drift: cloud-drift 60s linear infinite;
+  --animate-cam-rain: cam-rain 0.38s linear infinite;
+  --animate-cam-snow: cam-snow 4.5s linear infinite;
+  --animate-cam-wave: cam-wave 5s linear infinite;
+  --animate-flag: flag 0.6s ease-in-out infinite alternate;
+
+  /* UI */
+  --animate-modal-in: modal-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 0.18s ease-out;
+
+  @keyframes rain-pan {
+    to {
+      transform: translate(-16px, 48px);
+    }
+  }
+  @keyframes snow-pan {
+    to {
+      transform: translate(0, 22px);
+    }
+  }
+  @keyframes wind-pan {
+    to {
+      transform: translate(60px, 0);
+    }
+  }
+  @keyframes wave-drift {
+    to {
+      transform: translate(48px, 0);
+    }
+  }
+  @keyframes sun-pulse {
+    0%,
+    100% {
+      opacity: 0.65;
+      transform: scale(0.94);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes cloud-drift {
+    from {
+      transform: translateX(-200px);
+    }
+    to {
+      transform: translateX(840px);
+    }
+  }
+  @keyframes cam-rain {
+    to {
+      transform: translate(0, 48px);
+    }
+  }
+  @keyframes cam-snow {
+    to {
+      transform: translate(0, 40px);
+    }
+  }
+  @keyframes cam-wave {
+    to {
+      transform: translate(-60px, 0);
+    }
+  }
+  @keyframes flag {
+    from {
+      transform: skewY(-3deg) scaleX(0.94);
+    }
+    to {
+      transform: skewY(4deg) scaleX(1);
+    }
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+    /* 한국어는 어절 단위로 줄바꿈 */
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  /* Tailwind v4 기본값은 cursor: default 이므로 클릭 가능한 요소에 포인터를 되돌립니다 */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: var(--color-sky-200);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

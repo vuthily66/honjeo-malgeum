@@ -1,0 +1,100 @@
+/** 제주 6대 권역 */
+export type RegionId =
+  | 'jeju-city'
+  | 'aewol-hallim'
+  | 'seongsan-gujwa'
+  | 'seogwipo-jungmun'
+  | 'pyoseon-namwon'
+  | 'hallasan';
+
+export type SpotCategory = '해변' | '오름' | '숲길' | '실내/전시';
+
+/** 기상청 PTY(강수형태) 코드를 화면용 값으로 옮긴 것 */
+export type PrecipType =
+  | 'none' // 0 없음
+  | 'rain' // 1 비
+  | 'rainSnow' // 2 비/눈
+  | 'snow' // 3 눈
+  | 'shower' // 4 소나기 (단기예보)
+  | 'drizzle' // 5 빗방울
+  | 'drizzleSnow' // 6 빗방울눈날림
+  | 'snowFlurry'; // 7 눈날림
+
+/** 기상청 SKY(하늘상태) 코드: 1 맑음 · 3 구름많음 · 4 흐림 */
+export type SkyState = 'clear' | 'partlyCloudy' | 'overcast';
+
+/** 화면에 표시하는 대표 날씨 */
+export type WeatherCondition = 'clear' | 'partlyCloudy' | 'overcast' | 'rain' | 'snow' | 'windy';
+
+/** 3단계 컬러 톤 — 맑음(amber) / 구름·흐림(slate) / 비·강풍(blue) */
+export type WeatherTone = 'sunny' | 'cloudy' | 'rainy';
+
+export type DataSource = 'kma' | 'simulation';
+
+export interface KmaGrid {
+  nx: number;
+  ny: number;
+}
+
+/** 기상청 API 또는 시뮬레이션에서 받은 원본 관측값 */
+export interface WeatherReading {
+  /** T1H 기온(°C) */
+  temp: number;
+  /** REH 습도(%) */
+  humidity: number;
+  /** WSD 풍속(m/s) */
+  windSpeed: number;
+  /** VEC 풍향(°, 바람이 불어오는 방향) */
+  windDir: number;
+  /** RN1 1시간 강수량(mm) */
+  rain1h: number;
+  /** PTY 강수형태 */
+  precipType: PrecipType;
+  /** SKY 하늘상태 (초단기실황에는 없어 초단기예보로 보강) */
+  sky: SkyState;
+  /** SKY를 받지 못해 습도·강수로 추정했는지 */
+  skyEstimated: boolean;
+  /** POP 강수확률(%) — 단기예보로 보강, 없으면 null */
+  pop: number | null;
+  /** 관측 기준 시각(ISO 8601) */
+  observedAt: string;
+  source: DataSource;
+  grid?: KmaGrid;
+}
+
+/** 화면 표시용으로 가공한 날씨 */
+export interface DerivedWeather extends WeatherReading {
+  condition: WeatherCondition;
+  tone: WeatherTone;
+  feelsLike: number;
+  isPrecipitating: boolean;
+  /** 관광지 격자 조회에 실패해 권역 대표값으로 대신 표시 중 */
+  approximate?: boolean;
+}
+
+export type Suitability = 'good' | 'caution' | 'avoid';
+
+export interface SpotAssessment {
+  level: Suitability;
+  reason: string;
+}
+
+export type DataMode = 'live' | 'scenarioA' | 'scenarioB';
+export type ScenarioId = 'A' | 'B';
+
+export interface WeatherSnapshot {
+  /** 사용자가 고른 모드 */
+  mode: DataMode;
+  /** 실제로 화면에 쓰인 데이터 출처 */
+  source: DataSource;
+  /** 시뮬레이션일 때 사용한 시나리오 */
+  scenario: ScenarioId | null;
+  regions: Record<RegionId, DerivedWeather>;
+  /** 시뮬레이션은 전 관광지 값을 함께 생성하고, 실시간은 권역을 고를 때 지연 로딩합니다 */
+  spots: Record<string, DerivedWeather> | null;
+  /** 관측 기준(정시) */
+  observedAt: string;
+  fetchedAt: string;
+  /** 실시간 → 시뮬레이션으로 폴백한 사유 */
+  fallbackReason?: string;
+}

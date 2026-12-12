@@ -1,0 +1,33 @@
+# Netlify 배포 설정 — 외부 API·CCTV 스트림을 같은 출처로 중계합니다 (vite.config.ts 프록시와 같은 경로)
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/api/kma/*"
+  to = "https://apis.data.go.kr/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/its/*"
+  to = "https://openapi.its.go.kr:9443/:splat"
+  status = 200
+  force = true
+
+# 제주 재난안전대책본부 실시간 CCTV(HLS). 재생목록 안의 조각 주소도 /media/api/... 라 경로를 그대로 넘깁니다
+[[redirects]]
+  from = "/media/api/*"
+  to = "http://59.8.86.94:8080/media/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/media/api/v1/hls/*"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

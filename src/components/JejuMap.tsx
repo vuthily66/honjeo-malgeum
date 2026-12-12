@@ -1,0 +1,508 @@
+import { useId, useState, type ReactNode } from 'react';
+import { ArrowUp, Car, Cctv } from 'lucide-react';
+import type { DerivedWeather, RegionId } from '../types/weather';
+import { REGIONS, REGION_BY_ID, type Region } from '../data/jeju';
+import {
+  HALLA_CENTER,
+  HALLA_ELLIPSE,
+  ISLAND_PATH,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  OUTER_ZONE_IDS,
+  UDO_PATH,
+  ZONE_PATHS,
+  project,
+  type Point,
+} from '../data/jejuGeo';
+import { STRONG_WIND_MS, conditionLabel, precipSummary } from '../lib/weatherLogic';
+import { TONE_STYLES } from '../lib/styles';
+import { round1 } from '../lib/format';
+import { cn } from '../lib/cn';
+import { WeatherIcon } from './WeatherIcon';
+
+export interface MapRoute {
+  from: RegionId;
+  to: RegionId;
+  minutes: number;
+}
+
+interface JejuMapProps {
+  regions: Record<RegionId, DerivedWeather>;
+  selectedId: RegionId;
+  currentId: RegionId;
+  recommendedId: RegionId | null;
+  route: MapRoute | null;
+  night: boolean;
+  onSelect: (id: RegionId) => void;
+}
+
+const pct = (value: number, total: number) => `${(value / total) * 100}%`;
+
+/**
+ * 출발지 → 목적지 2차 베지어 곡선. 한라산(섬 중앙)을 가로지르지 않도록 바깥쪽으로 휘게 하고,
+ * 양 끝은 핀과 겹치지 않게 조금씩 잘라 냅니다.
+ */
+function routeGeometry(a: Point, b: Point) {
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = Math.hypot(dx, dy) || 1;
+  let nx = -dy / length;
+  let ny = dx / length;
+  if (nx * (mid.x - HALLA_CENTER.x) + ny * (mid.y - HALLA_CENTER.y) < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const bulge = Math.min(length * 0.28, 110);
+  const c = { x: mid.x + nx * bulge, y: mid.y + ny * bulge };
+  // 블로섬(blossom) 공식으로 [t0, t1] 구간의 제어점을 구합니다
+  const blossom = (u: number, v: number) => ({
+    x: (1 - u) * (1 - v) * a.x + ((1 - u) * v + u * (1 - v)) * c.x + u * v * b.x,
+    y: (1 - u) * (1 - v) * a.y + ((1 - u) * v + u * (1 - v)) * c.y + u * v * b.y,
+  });
+  const t0 = 0.14;
+  const t1 = 0.84;
+  const q0 = blossom(t0, t0);
+  const q1 = blossom(t0, t1);
+  const q2 = blossom(t1, t1);
+  const f = (value: number) => value.toFixed(1);
+  return {
+    d: `M${f(q0.x)},${f(q0.y)} Q${f(q1.x)},${f(q1.y)} ${f(q2.x)},${f(q2.y)}`,
+    mid: blossom(0.5, 0.5),
+  };
+}
+
+export function JejuMap({ regions, selectedId, currentId, recommendedId, route, night, onSelect }: JejuMapProps) {
+  const uid = `jm${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const ref = (name: string) => `url(#${uid}-${name})`;
+  const [hoveredId, setHoveredId] = useState<RegionId | null>(null);
+
+  const geometry = route
+    ? routeGeometry(project(REGION_BY_ID[route.from].anchor), project(REGION_BY_ID[route.to].anchor))
+    : null;
+
+  const halla = regions.hallasan;
+  const hallaActive = selectedId === 'hallasan' || hoveredId === 'hallasan';
+  const { cx, cy, rx, ry, rotate } = HALLA_ELLIPSE;
+  const hallaTransform = `rotate(${rotate} ${cx.toFixed(1)} ${cy.toFixed(1)})`;
+  const udoLabel = project([33.512, 126.956]);
+
+  return (
+    <div className="relative w-full select-none" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
+      <svg
+        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+        className="absolute inset-0 size-full"
+        role="img"
+        aria-label="제주 6개 권역 날씨 지도"
+      >
+        <defs>
+          <linearGradient id={`${uid}-sea`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#e0f2fe" />
+            <stop offset="1" stopColor="#bae6fd" />
+          </linearGradient>
+          <pattern id={`${uid}-waves`} width="48" height="20" patternUnits="userSpaceOnUse">
+            <path d="M0 10 q6 -5 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="1.2" />
+          </pattern>
+          <pattern id={`${uid}-rain`} width="16" height="16" patternUnits="userSpaceOnUse">
+            <path d="M11 2 L8 10" stroke="#1e40af" strokeOpacity="0.5" strokeWidth="1.6" strokeLinecap="round" />
+          </pattern>
+          <pattern id={`${uid}-rain-heavy`} width="16" height="16" patternUnits="userSpaceOnUse">
+            <path d="M11 1 L7 11" stroke="#1e3a8a" strokeOpacity="0.6" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M4 7 L2 12" stroke="#1e3a8a" strokeOpacity="0.45" strokeWidth="1.4" strokeLinecap="round" />
+          </pattern>
+          <pattern id={`${uid}-snow`} width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="5" cy="6" r="1.9" fill="#ffffff" />
+            <circle cx="16" cy="15" r="1.4" fill="#ffffff" fillOpacity="0.9" />
+          </pattern>
+          <pattern id={`${uid}-wind`} width="60" height="24" patternUnits="userSpaceOnUse">
+            <path d="M4 8 q10 -5 20 0 t20 0" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1.7" strokeLinecap="round" />
+            <path d="M30 19 q8 -4 16 0" fill="none" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="1.3" strokeLinecap="round" />
+          </pattern>
+          <radialGradient id={`${uid}-sun`}>
+            <stop offset="0" stopColor="#fef3c7" stopOpacity="0.95" />
+            <stop offset="0.55" stopColor="#fcd34d" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#fcd34d" stopOpacity="0" />
+          </radialGradient>
+          <filter id={`${uid}-shadow`} x="-10%" y="-10%" width="120%" height="130%">
+            <feGaussianBlur stdDeviation="7" />
+          </filter>
+          <clipPath id={`${uid}-island`}>
+            <path d={ISLAND_PATH} />
+            <path d={UDO_PATH} />
+          </clipPath>
+          {OUTER_ZONE_IDS.map((id) => (
+            <clipPath key={id} id={`${uid}-zone-${id}`}>
+              <path d={ZONE_PATHS[id]} />
+            </clipPath>
+          ))}
+          <clipPath id={`${uid}-zone-hallasan`}>
+            <ellipse cx={cx} cy={cy} rx={rx} ry={ry} transform={hallaTransform} />
+          </clipPath>
+          <marker
+            id={`${uid}-arrow`}
+            viewBox="0 0 10 10"
+            refX="5"
+            refY="5"
+            markerWidth="3.6"
+            markerHeight="3.6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 z" fill="#0284c7" />
+          </marker>
+        </defs>
+
+        {/* 바다 */}
+        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill={ref('sea')} />
+        <rect
+          x={-48}
+          width={MAP_WIDTH + 96}
+          height={MAP_HEIGHT}
+          fill={ref('waves')}
+          className="motion-safe:animate-wave-drift"
+        />
+        <path d={ISLAND_PATH} fill="#0c4a6e" fillOpacity="0.16" transform="translate(0 9)" filter={ref('shadow')} />
+
+        {/* 섬 + 권역 */}
+        <g clipPath={ref('island')}>
+          <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#f8fafc" />
+
+          {OUTER_ZONE_IDS.map((id) => {
+            const tone = TONE_STYLES[regions[id].tone];
+            const active = id === selectedId || id === hoveredId;
+            return (
+              <path
+                key={id}
+                d={ZONE_PATHS[id]}
+                className={cn('cursor-pointer transition-colors duration-300', active ? tone.zoneActive : tone.zone)}
+                onClick={() => onSelect(id)}
+                onMouseEnter={() => setHoveredId(id)}
+                onMouseLeave={() => setHoveredId(null)}
+              />
+            );
+          })}
+
+          {OUTER_ZONE_IDS.map((id) => (
+            <ZoneFx
+              key={id}
+              weather={regions[id]}
+              clip={ref(`zone-${id}`)}
+              anchor={project(REGION_BY_ID[id].anchor)}
+              patternRef={ref}
+              night={night}
+            />
+          ))}
+
+          {OUTER_ZONE_IDS.map((id) => (
+            <path
+              key={id}
+              d={ZONE_PATHS[id]}
+              fill="none"
+              stroke="#ffffff"
+              strokeOpacity="0.9"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+              pointerEvents="none"
+            />
+          ))}
+
+          {selectedId !== 'hallasan' && (
+            <path
+              d={ZONE_PATHS[selectedId]}
+              fill="none"
+              stroke="#0f172a"
+              strokeOpacity="0.85"
+              strokeWidth="4.5"
+              strokeLinejoin="round"
+              pointerEvents="none"
+            />
+          )}
+
+          {/* 한라산·산간 */}
+          <g transform={hallaTransform}>
+            <ellipse
+              cx={cx}
+              cy={cy}
+              rx={rx}
+              ry={ry}
+              className={cn(
+                'cursor-pointer transition-colors duration-300',
+                hallaActive ? TONE_STYLES[halla.tone].zoneActive : TONE_STYLES[halla.tone].zone,
+              )}
+              onClick={() => onSelect('hallasan')}
+              onMouseEnter={() => setHoveredId('hallasan')}
+              onMouseLeave={() => setHoveredId(null)}
+            />
+            {[0.74, 0.48, 0.24].map((k) => (
+              <ellipse
+                key={k}
+                cx={cx}
+                cy={cy}
+                rx={rx * k}
+                ry={ry * k}
+                fill="none"
+                stroke="#ffffff"
+                strokeOpacity="0.55"
+                strokeWidth="1.2"
+                pointerEvents="none"
+              />
+            ))}
+          </g>
+          <ZoneFx
+            weather={halla}
+            clip={ref('zone-hallasan')}
+            anchor={project(REGION_BY_ID.hallasan.anchor)}
+            patternRef={ref}
+            night={night}
+          />
+          <ellipse
+            cx={cx}
+            cy={cy}
+            rx={rx}
+            ry={ry}
+            transform={hallaTransform}
+            fill="none"
+            stroke={selectedId === 'hallasan' ? '#0f172a' : '#ffffff'}
+            strokeOpacity={selectedId === 'hallasan' ? 0.85 : 0.95}
+            strokeWidth={selectedId === 'hallasan' ? 4 : 2.5}
+            pointerEvents="none"
+          />
+        </g>
+
+        {/* 해안선 */}
+        <path d={ISLAND_PATH} fill="none" stroke="#475569" strokeOpacity="0.45" strokeWidth="1.5" />
+        <path d={UDO_PATH} fill="none" stroke="#475569" strokeOpacity="0.45" strokeWidth="1.2" />
+        {selectedId !== 'hallasan' && (
+          <g clipPath={ref(`zone-${selectedId}`)} pointerEvents="none">
+            <path d={ISLAND_PATH} fill="none" stroke="#0f172a" strokeOpacity="0.85" strokeWidth="3.5" />
+            <path d={UDO_PATH} fill="none" stroke="#0f172a" strokeOpacity="0.85" strokeWidth="2.5" />
+          </g>
+        )}
+        <text
+          x={udoLabel.x}
+          y={udoLabel.y - 26}
+          textAnchor="middle"
+          className="fill-slate-500 text-[16px] font-bold"
+        >
+          우도
+        </text>
+
+        {/* 추천 이동 경로 */}
+        {geometry && (
+          <g pointerEvents="none">
+            <path d={geometry.d} fill="none" stroke="#ffffff" strokeOpacity="0.95" strokeWidth="9" strokeLinecap="round" />
+            <path
+              d={geometry.d}
+              fill="none"
+              stroke="#0284c7"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="8 4"
+              markerEnd={ref('arrow')}
+              className="motion-safe:animate-dash-flow"
+            />
+          </g>
+        )}
+      </svg>
+
+      {geometry && route && (
+        <span
+          className="pointer-events-none absolute z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md sm:text-[11px]"
+          style={{ left: pct(geometry.mid.x, MAP_WIDTH), top: pct(geometry.mid.y, MAP_HEIGHT) }}
+        >
+          <Car aria-hidden className="size-3" />약 {route.minutes}분
+        </span>
+      )}
+
+      {REGIONS.map((region) => (
+        <RegionPin
+          key={region.id}
+          region={region}
+          weather={regions[region.id]}
+          selected={region.id === selectedId}
+          isCurrent={region.id === currentId}
+          isRecommended={region.id === recommendedId}
+          night={night}
+          onSelect={onSelect}
+          onHover={setHoveredId}
+        />
+      ))}
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute right-2 top-2 flex flex-col items-center rounded-full bg-white/85 px-1.5 py-1 text-[10px] font-black leading-none text-slate-600 shadow-sm ring-1 ring-slate-200 sm:right-3 sm:top-3"
+      >
+        <ArrowUp className="size-3" strokeWidth={3} />N
+      </div>
+    </div>
+  );
+}
+
+/* ───────── 권역별 날씨 효과 (장식) ───────── */
+
+interface ZoneFxProps {
+  weather: DerivedWeather;
+  clip: string;
+  anchor: Point;
+  patternRef: (name: string) => string;
+  night: boolean;
+}
+
+function ZoneFx({ weather, clip, anchor, patternRef, night }: ZoneFxProps) {
+  const layers: ReactNode[] = [];
+
+  if (weather.condition === 'clear' && !night) {
+    layers.push(
+      <circle
+        key="sun"
+        cx={anchor.x}
+        cy={anchor.y}
+        r={82}
+        fill={patternRef('sun')}
+        className="motion-safe:animate-sun-pulse"
+        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+      />,
+    );
+  }
+
+  if (weather.condition === 'partlyCloudy' || weather.condition === 'overcast') {
+    const opacity = weather.condition === 'overcast' ? 0.7 : 0.55;
+    layers.push(
+      <g key="clouds" fill="#ffffff" fillOpacity={opacity} className="motion-safe:animate-float">
+        <Cloudlet x={anchor.x - 62} y={anchor.y - 34} scale={1} />
+        <Cloudlet x={anchor.x + 58} y={anchor.y + 30} scale={0.8} />
+      </g>,
+    );
+  }
+
+  if (weather.condition === 'rain') {
+    layers.push(
+      <rect
+        key="rain"
+        x={-40}
+        y={-60}
+        width={MAP_WIDTH + 80}
+        height={MAP_HEIGHT + 120}
+        fill={patternRef(weather.rain1h >= 3 ? 'rain-heavy' : 'rain')}
+        className="motion-safe:animate-rain-pan"
+      />,
+    );
+  }
+
+  if (weather.condition === 'snow') {
+    layers.push(
+      <rect
+        key="snow"
+        x={-40}
+        y={-60}
+        width={MAP_WIDTH + 80}
+        height={MAP_HEIGHT + 120}
+        fill={patternRef('snow')}
+        className="motion-safe:animate-snow-pan"
+      />,
+    );
+  }
+
+  if (weather.windSpeed >= STRONG_WIND_MS) {
+    // 바람이 불어 가는 방향으로 흐르도록 회전 (VEC는 불어오는 방향)
+    const angle = weather.windDir + 90;
+    layers.push(
+      <g key="wind" transform={`rotate(${angle} ${anchor.x.toFixed(1)} ${anchor.y.toFixed(1)})`}>
+        <rect
+          x={anchor.x - 700}
+          y={anchor.y - 700}
+          width={1400}
+          height={1400}
+          fill={patternRef('wind')}
+          className="motion-safe:animate-wind-pan"
+        />
+      </g>,
+    );
+  }
+
+  if (layers.length === 0) return null;
+  return (
+    <g clipPath={clip} pointerEvents="none" aria-hidden>
+      {layers}
+    </g>
+  );
+}
+
+function Cloudlet({ x, y, scale }: { x: number; y: number; scale: number }) {
+  return (
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale})`}>
+      <ellipse cx={0} cy={6} rx={30} ry={11} />
+      <ellipse cx={-12} cy={0} rx={14} ry={12} />
+      <ellipse cx={9} cy={-4} rx={17} ry={15} />
+    </g>
+  );
+}
+
+/* ───────── 권역 핀 ───────── */
+
+interface RegionPinProps {
+  region: Region;
+  weather: DerivedWeather;
+  selected: boolean;
+  isCurrent: boolean;
+  isRecommended: boolean;
+  night: boolean;
+  onSelect: (id: RegionId) => void;
+  onHover: (id: RegionId | null) => void;
+}
+
+function RegionPin({ region, weather, selected, isCurrent, isRecommended, night, onSelect, onHover }: RegionPinProps) {
+  const point = project(region.anchor);
+  const tone = TONE_STYLES[weather.tone];
+  const label = `${region.name}: ${conditionLabel(weather)}, 기온 ${round1(weather.temp)}도, 풍속 ${round1(
+    weather.windSpeed,
+  )}m/s, ${precipSummary(weather)}`;
+
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      aria-label={label}
+      title={label}
+      onClick={() => onSelect(region.id)}
+      onMouseEnter={() => onHover(region.id)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={() => onHover(region.id)}
+      onBlur={() => onHover(null)}
+      style={{ left: pct(point.x, MAP_WIDTH), top: pct(point.y, MAP_HEIGHT) }}
+      className={cn(
+        'group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center focus-visible:outline-none',
+        selected ? 'z-20' : 'z-10 hover:z-20',
+      )}
+    >
+      {(isCurrent || isRecommended) && (
+        <span
+          className={cn(
+            'mb-0.5 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-extrabold shadow-sm sm:text-[10px]',
+            isCurrent ? 'bg-blue-600 text-white' : 'bg-amber-400 text-amber-950',
+          )}
+        >
+          {isCurrent ? '📍 현재 위치' : '☀️ 추천'}
+        </span>
+      )}
+      <span
+        className={cn(
+          'flex items-center gap-1 rounded-full bg-white/95 py-0.5 pl-1 pr-1.5 shadow-md transition sm:py-1 sm:pl-1.5 sm:pr-2',
+          selected ? 'scale-110 ring-3 ring-slate-900' : cn('ring-2 group-hover:scale-105', tone.ring),
+          'group-focus-visible:ring-sky-500',
+        )}
+      >
+        <WeatherIcon weather={weather} night={night} className="size-4 sm:size-5" />
+        <span className="text-xs font-extrabold tabular-nums text-slate-900 sm:text-sm">
+          {Math.round(weather.temp)}°
+        </span>
+        <span className="hidden text-[11px] font-semibold tabular-nums text-slate-500 md:inline">
+          {round1(weather.windSpeed)}m/s
+        </span>
+        <Cctv aria-hidden className="hidden size-3.5 text-rose-500 md:block" />
+      </span>
+      <span className="mt-0.5 whitespace-nowrap rounded-md bg-white/80 px-1 text-[10px] font-bold text-slate-800 backdrop-blur-sm sm:text-xs">
+        {region.name}
+      </span>
+    </button>
+  );
+}
