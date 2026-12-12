@@ -56,6 +56,9 @@ function pickVoice(bcp47: string): SpeechSynthesisVoice | null {
 type ChatMessage = { id: number; role: 'user'; text: string } | { id: number; role: 'bot'; reply: AssistantReply };
 
 interface ChatAssistantProps {
+  /** 열림 상태는 바깥(모바일 하단 ‘AI 가이드’ 탭·데스크톱 버튼)이 함께 씁니다 */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   snapshot: WeatherSnapshot;
   currentId: RegionId;
   plan: EscapePlan;
@@ -64,10 +67,18 @@ interface ChatAssistantProps {
   onShowSpots: (regionId: RegionId) => void;
 }
 
-export function ChatAssistant({ snapshot, currentId, plan, spotWeather, onOpenCctv, onShowSpots }: ChatAssistantProps) {
+export function ChatAssistant({
+  open,
+  onOpenChange: setOpen,
+  snapshot,
+  currentId,
+  plan,
+  spotWeather,
+  onOpenCctv,
+  onShowSpots,
+}: ChatAssistantProps) {
   const { t, lang, bcp47, place } = useI18n();
   const panelId = useId();
-  const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [listening, setListening] = useState(false);
@@ -125,6 +136,11 @@ export function ChatAssistant({ snapshot, currentId, plan, spotWeather, onOpenCc
     if (log) log.scrollTop = log.scrollHeight;
   }, [messages, open]);
 
+  // 데스크톱에서 열면 바로 입력할 수 있게 (휴대폰은 키보드가 대화를 가려서 자동 포커스 안 함)
+  useEffect(() => {
+    if (open && window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) inputRef.current?.focus();
+  }, [open]);
+
   // ESC로 닫기
   useEffect(() => {
     if (!open) return;
@@ -157,7 +173,7 @@ export function ChatAssistant({ snapshot, currentId, plan, spotWeather, onOpenCc
     }
     onShowSpots(action.regionId);
     // 좁은 화면에서는 패널이 관광지 목록을 가리므로 닫아 줍니다
-    if (window.matchMedia('(max-width: 639px)').matches) setOpen(false);
+    if (window.matchMedia('(max-width: 767px)').matches) setOpen(false);
   };
 
   const ask = (raw: string) => {
@@ -236,18 +252,15 @@ export function ChatAssistant({ snapshot, currentId, plan, spotWeather, onOpenCc
       {!open && (
         <button
           type="button"
-          onClick={() => {
-            setOpen(true);
-            requestAnimationFrame(() => inputRef.current?.focus());
-          }}
+          onClick={() => setOpen(true)}
           aria-expanded={false}
           aria-controls={panelId}
           aria-label={t.chat.open}
           title={t.chat.open}
-          className="fixed bottom-4 right-4 z-40 inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-sky-600 p-3.5 text-sm sm:py-3 sm:pl-3.5 sm:pr-4 font-bold text-white shadow-lg shadow-sky-900/20 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:bottom-6 sm:right-6"
+          className="fixed bottom-6 right-6 z-40 m-0! hidden max-w-[calc(100vw-3rem)] items-center gap-2 rounded-full bg-sky-600 py-3 pl-3.5 pr-4 text-sm font-bold text-white shadow-lg shadow-sky-900/20 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 md:inline-flex"
         >
-          <Bot aria-hidden className="size-6 shrink-0 sm:size-5" />
-          <span aria-hidden className="hidden truncate sm:inline">{t.chat.open}</span>
+          <Bot aria-hidden className="size-5 shrink-0" />
+          <span aria-hidden className="truncate">{t.chat.open}</span>
         </button>
       )}
 
@@ -255,7 +268,7 @@ export function ChatAssistant({ snapshot, currentId, plan, spotWeather, onOpenCc
         <section
           id={panelId}
           aria-label={t.chat.title}
-          className="fixed inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-200 motion-safe:animate-modal-in sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-h-[min(640px,calc(100dvh-3rem))] sm:w-[400px] sm:rounded-3xl"
+          className="fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] m-0! top-[max(0.5rem,env(safe-area-inset-top))] z-40 flex flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-200 motion-safe:animate-modal-in md:inset-x-auto md:top-auto md:bottom-6 md:right-6 md:h-[min(640px,calc(100dvh-3rem))] md:w-[400px] md:rounded-3xl"
         >
           <header className="flex items-start gap-3 border-b border-slate-100 px-4 py-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700">

@@ -124,9 +124,54 @@
 }
 
 @layer base {
+  :root {
+    /* 모바일 하단 탭 바 높이 (홈 바 영역 env(safe-area-inset-bottom)는 따로 더합니다) */
+    --nav-h: 3.5rem;
+  }
+
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    /* 누를 때 생기는 회색 사각형 대신 각 버튼의 눌림 효과를 씁니다 */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ───────── 휴대폰(터치) 화면 ───────── */
+  @media (pointer: coarse) {
+    /* 손가락으로 누르기 쉬운 최소 크기 44×44px (Apple HIG · WCAG 2.5.5)
+       :where()로 우선순위를 0으로 두어 각 요소의 모양은 그대로 두고 크기만 보장합니다.
+       지도 핀처럼 위치가 정확해야 하는 요소는 data-tap="off"로 뺍니다 */
+    :where(button, select, summary, [role="button"], input:not([type="checkbox"], [type="radio"], [type="range"])):not(
+        [data-tap="off"]
+      ) {
+      min-height: 44px;
+    }
+    :where(button, [role="button"]):not([data-tap="off"]) {
+      min-width: 44px;
+    }
+    /* 더블 탭 확대 대기(300ms) 없이 바로 반응 */
+    :where(button, a, select, summary, input, label) {
+      touch-action: manipulation;
+    }
+  }
+
+  /* iOS Safari는 글자가 16px보다 작은 입력칸을 누르면 화면을 확대합니다 → 입력칸만 16px로.
+     (viewport의 확대 자체는 막지 않습니다: 손가락으로 확대하는 기능은 접근성상 남겨 둡니다) */
+  @media (pointer: coarse), (max-width: 767px) {
+    /* !important: 요소에 붙은 text-xs·text-sm 유틸리티보다 우선해야 확대가 막힙니다 */
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* 홈 화면 앱으로 열었을 때: 당겨서 새로고침·바운스로 화면이 흔들리지 않게 */
+  @media (display-mode: standalone) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
   }
 
   /* 언어별 글꼴 — 한자는 언어마다 글자 모양이 달라 중국어·일본어 전용 글꼴을 앞에 둡니다 */

@@ -110,7 +110,7 @@ export const en: Messages = {
 
   hero: {
     whereAreYou: 'Where are you now?',
-    locate: 'Use my location',
+    locate: '📍 Auto-set my location',
     regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
       `${p.name} (${p.direction}) · ${p.cond} ${p.temp}°C`,
     currentPart: (_name: string) => 'Right now {name} is {cond} ({temp}, {wind}) {emoji}',
@@ -140,6 +140,10 @@ export const en: Messages = {
   },
 
   dashboard: {
+    toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
+      `📍 You’re in ${p.here} → nearest sunny spot: ${p.dest} (about ${p.minutes} min by car)`,
+    toastLocatedSunny: (here: string) => `📍 You’re in ${here} · it’s already sunny here ☀️`,
+    locating: 'Finding your location…',
     regionsTitle: 'Live weather by area',
     regionsHint: 'Tap a card to see the spot weather below',
     travelFrom: (name: string) => `Travel times from ${name}`,
@@ -323,6 +327,32 @@ export const en: Messages = {
       'Travel times are average driving times between each area’s reference points.',
       'Mountain and coastal weather can change fast, so double-check the CCTV before you set off.',
     ],
+  },
+
+  nav: {
+    aria: 'Main screens',
+    home: 'Home',
+    map: 'Jeju map',
+    cctv: 'Live CCTV',
+    ai: 'AI guide',
+  },
+
+  cctvTab: {
+    title: 'Live CCTV',
+    hint: 'Tap a coastal or mountain camera to check the sky and sea right now',
+    coast: 'Coastal cameras',
+    mountain: 'Mountain & road cameras',
+    open: (name: string) => `Open ${name} CCTV`,
+  },
+
+  install: {
+    title: 'Install as an app',
+    body: 'Add it to your home screen to open it like an app, without the address bar.',
+    installButton: 'Install',
+    /** 자리표시자: {share} (공유 아이콘) */
+    iosSteps: 'In Safari, tap the {share} Share button → “Add to Home Screen”.',
+    /** 자리표시자: {menu} (메뉴 아이콘) */
+    androidSteps: 'Open the browser menu {menu} → “Add to Home screen” or “Install app”.',
   },
 
   chat: {

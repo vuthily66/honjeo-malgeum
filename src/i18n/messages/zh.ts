@@ -113,7 +113,7 @@ export const zh: Messages = {
 
   hero: {
     whereAreYou: '您现在在哪里？',
-    locate: '使用我的位置',
+    locate: '📍 自动设置我的位置',
     regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
       `${p.name}（${p.direction}）· ${p.cond} ${p.temp}°C`,
     currentPart: (_name: string) => '{name}现在{cond}（{temp}，{wind}）{emoji}',
@@ -141,6 +141,10 @@ export const zh: Messages = {
   },
 
   dashboard: {
+    toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
+      `📍 您在${p.here} → 最近的晴天地点：${p.dest}（开车约${p.minutes}分钟）`,
+    toastLocatedSunny: (here: string) => `📍 您在${here} · 这里已经是晴天 ☀️`,
+    locating: '正在定位…',
     regionsTitle: '各区域实时天气',
     regionsHint: '点击卡片，下方会切换为该区域的景点天气',
     travelFrom: (name: string) => `行车时间以从${name}出发计算`,
@@ -322,6 +326,32 @@ export const zh: Messages = {
       '行车时间为各区域代表地点之间的平均驾车时间。',
       '山区和海岸天气变化快，出发前请再用 CCTV 确认一下。',
     ],
+  },
+
+  nav: {
+    aria: '主要页面',
+    home: '首页',
+    map: '济州地图',
+    cctv: '实时CCTV',
+    ai: 'AI向导',
+  },
+
+  cctvTab: {
+    title: '实时CCTV',
+    hint: '点击海岸或山区摄像头，立即查看此刻的天空和大海',
+    coast: '海岸摄像头',
+    mountain: '山区·道路摄像头',
+    open: (name: string) => `打开${name}的CCTV`,
+  },
+
+  install: {
+    title: '像App一样安装',
+    body: '添加到主屏幕后，可以像App一样直接打开，没有地址栏。',
+    installButton: '安装',
+    /** 자리표시자: {share} (공유 아이콘) */
+    iosSteps: '在 Safari 中点击 {share} 分享按钮 →「添加到主屏幕」。',
+    /** 자리표시자: {menu} (메뉴 아이콘) */
+    androidSteps: '打开浏览器菜单 {menu} →「添加到主屏幕」或「安装应用」。',
   },
 
   chat: {

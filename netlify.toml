@@ -27,6 +27,17 @@
   [headers.values]
     Cache-Control = "no-store"
 
+# 서비스 워커·매니페스트는 늘 새로 확인 (그래야 새 배포가 앱에 반영됩니다)
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 [[headers]]
   for = "/assets/*"
   [headers.values]

@@ -30,6 +30,8 @@ export interface CctvTarget {
   lat: number;
   lng: number;
   weather: DerivedWeather;
+  /** 처음 보여 줄 카메라 (CCTV 탭에서 고른 카메라, 예: 'jeju:tapdong') */
+  preferCctvId?: string;
 }
 
 interface CctvModalProps {
@@ -96,7 +98,8 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
   }, [onClose]);
 
   const [its, setIts] = useState<ItsState>(HAS_ITS_KEY ? { status: 'loading' } : { status: 'off' });
-  const [camIndex, setCamIndex] = useState(0);
+  // 고른 카메라를 순서가 아닌 id로 기억 (ITS 목록이 늦게 와서 순서가 바뀌어도 그대로)
+  const [camId, setCamId] = useState<string | null>(target.preferCctvId ?? null);
 
   // ESC 닫기 · 포커스 가두기 · 배경 스크롤 잠금 · 닫힌 뒤 원래 위치로 포커스 복귀
   useEffect(() => {
@@ -153,16 +156,20 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
 
   // 실제 영상: 재난안전대책본부 CCTV(키 불필요) + ITS 도로 CCTV(키가 있을 때)를 가까운 순으로
   const itsCams = its.status === 'ready' ? its.list : [];
-  const liveCams = [...findNearbyJejuCctvs(target.lat, target.lng), ...itsCams]
-    .sort((a, b) => a.distanceKm - b.distanceKm)
-    .slice(0, 6);
+  const nearby = findNearbyJejuCctvs(target.lat, target.lng);
+  // CCTV 탭에서 고른 카메라가 가까운 3곳 밖이면 맨 앞에 붙입니다
+  const preferred =
+    target.preferCctvId && !nearby.some((cctv) => cctv.id === target.preferCctvId)
+      ? findNearbyJejuCctvs(target.lat, target.lng, { radiusKm: 200, limit: 50 }).filter((cctv) => cctv.id === target.preferCctvId)
+      : [];
+  const liveCams = [...preferred, ...[...nearby, ...itsCams].sort((a, b) => a.distanceKm - b.distanceKm)].slice(0, 6);
   const simCams = simulatedCams(target, i18n);
   const tabs: CamTab[] = [
     ...liveCams.map((cctv): CamTab => ({ kind: 'live', id: cctv.id, cctv })),
     // 실제 영상이 있으면 시뮬레이션은 비교용으로 하나만 남깁니다
     ...(liveCams.length > 0 ? simCams.slice(0, 1) : simCams).map((cam): CamTab => ({ kind: 'sim', id: cam.id, cam })),
   ];
-  const index = Math.min(camIndex, tabs.length - 1);
+  const index = Math.max(0, tabs.findIndex((tab) => tab.id === camId));
   const current = tabs[index];
   const useLive = current.kind === 'live';
   const weather = target.weather;
@@ -175,7 +182,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
   const subtitle = `${place.regionName(target.regionId)} · ${t.category[target.category]}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 m-0! flex items-end justify-center sm:items-center sm:p-4">
       <div
         aria-hidden
         onClick={onClose}
@@ -210,7 +217,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
           </button>
         </header>
 
-        <div className="overflow-y-auto px-4 py-5 sm:px-6">
+        <div className="overflow-y-auto px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pb-5">
           <div className="grid gap-5 lg:grid-cols-5">
             {/* 화면 */}
             <div className="min-w-0 lg:col-span-3">
@@ -285,7 +292,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
                       key={tab.id}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setCamIndex(camPosition)}
+                      onClick={() => setCamId(tab.id)}
                       className={cn(
                         'shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
                         active ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50',

@@ -470,6 +470,7 @@ function RegionPin({ region, weather, selected, isCurrent, isRecommended, night,
   return (
     <button
       type="button"
+      data-tap="off"
       aria-pressed={selected}
       aria-label={label}
       title={label}

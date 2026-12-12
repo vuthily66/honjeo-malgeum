@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Car, Cctv, ChevronDown, LoaderCircle, LocateFixed, MapPinned, Moon, Sparkles } from 'lucide-react';
+import { Car, Cctv, ChevronDown, LoaderCircle, MapPinned, Moon, Sparkles } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot, WeatherTone } from '../types/weather';
 import { REGIONS, spotsOf } from '../data/jeju';
 import { assessSpot, conditionEmoji, type EscapeOption, type EscapePlan } from '../lib/weatherLogic';
@@ -105,14 +105,11 @@ export function HeroEscape({
               type="button"
               onClick={onLocate}
               disabled={locating}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/80 px-3 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-white hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-60"
+              aria-busy={locating}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-bold text-sky-700 shadow-xs ring-1 ring-sky-200 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-70"
             >
-              {locating ? (
-                <LoaderCircle aria-hidden className="size-4 animate-spin" />
-              ) : (
-                <LocateFixed aria-hidden className="size-4" />
-              )}
-              {t.hero.locate}
+              {locating && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
+              {locating ? t.dashboard.locating : t.hero.locate}
             </button>
           </div>
 

@@ -134,7 +134,7 @@ export const vi: Messages = {
 
   hero: {
     whereAreYou: 'Bạn đang ở đâu?',
-    locate: 'Vị trí của tôi',
+    locate: '📍 Tự động đặt vị trí của tôi',
     regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
       `${p.name} (${p.direction}) · ${p.cond} ${p.temp}°C`,
     /** Chỗ giữ chỗ: {name} {cond} {temp} {wind} {emoji} */
@@ -168,6 +168,10 @@ export const vi: Messages = {
   },
 
   dashboard: {
+    toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
+      `📍 Bạn đang ở ${p.here} → nơi nắng gần nhất: ${p.dest} (khoảng ${p.minutes} phút lái xe)`,
+    toastLocatedSunny: (here: string) => `📍 Bạn đang ở ${here} · ở đây đang nắng ☀️`,
+    locating: 'Đang xác định vị trí…',
     regionsTitle: 'Thời tiết trực tiếp theo vùng',
     regionsHint: 'Chạm vào thẻ để xem thời tiết các điểm tham quan bên dưới',
     travelFrom: (name: string) => `Thời gian di chuyển tính từ ${name}`,
@@ -357,6 +361,32 @@ export const vi: Messages = {
       'Thời gian di chuyển là thời gian lái xe trung bình giữa các điểm đại diện của vùng.',
       'Thời tiết vùng núi·ven biển thay đổi nhanh, hãy kiểm tra lại qua CCTV trước khi đi.',
     ],
+  },
+
+  nav: {
+    aria: 'Màn hình chính',
+    home: 'Trang chủ',
+    map: 'Bản đồ Jeju',
+    cctv: 'CCTV trực tiếp',
+    ai: 'Hướng dẫn AI',
+  },
+
+  cctvTab: {
+    title: 'CCTV trực tiếp',
+    hint: 'Chạm vào camera ven biển hoặc vùng núi để xem bầu trời và biển ngay lúc này',
+    coast: 'Camera ven biển',
+    mountain: 'Camera vùng núi & đường',
+    open: (name: string) => `Mở CCTV ${name}`,
+  },
+
+  install: {
+    title: 'Cài đặt như ứng dụng',
+    body: 'Thêm vào màn hình chính để mở như một ứng dụng, không có thanh địa chỉ.',
+    installButton: 'Cài đặt',
+    /** 자리표시자: {share} (공유 아이콘) */
+    iosSteps: 'Trong Safari, chạm nút Chia sẻ {share} → “Thêm vào MH chính”.',
+    /** 자리표시자: {menu} (메뉴 아이콘) */
+    androidSteps: 'Mở menu trình duyệt {menu} → “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.',
   },
 
   chat: {

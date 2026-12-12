@@ -130,7 +130,7 @@ export const ru: Messages = {
 
   hero: {
     whereAreYou: 'Где вы сейчас?',
-    locate: 'Моё место',
+    locate: '📍 Определить моё местоположение',
     regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
       `${p.name} (${p.direction}) · ${p.cond} ${p.temp}°C`,
     /** плейсхолдеры: {name} {cond} {temp} {wind} {emoji} */
@@ -164,6 +164,10 @@ export const ru: Messages = {
   },
 
   dashboard: {
+    toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
+      `📍 Вы здесь: ${p.here} → ближайшее солнечное место: ${p.dest} (около ${p.minutes} мин на машине)`,
+    toastLocatedSunny: (here: string) => `📍 Вы здесь: ${here} · здесь уже солнечно ☀️`,
+    locating: 'Определяем местоположение…',
     regionsTitle: 'Погода по районам онлайн',
     regionsHint: 'Нажмите на карточку — ниже появится погода по местам района',
     travelFrom: (name: string) => `Время в пути считается от: ${name}`,
@@ -355,6 +359,32 @@ export const ru: Messages = {
       'Время в пути — среднее время на машине между центрами районов.',
       'Погода в горах и на побережье быстро меняется — перед выездом проверьте CCTV.',
     ],
+  },
+
+  nav: {
+    aria: 'Основные экраны',
+    home: 'Главная',
+    map: 'Карта',
+    cctv: 'CCTV онлайн',
+    ai: 'AI-гид',
+  },
+
+  cctvTab: {
+    title: 'CCTV онлайн',
+    hint: 'Нажмите на камеру на побережье или в горах, чтобы увидеть небо и море прямо сейчас',
+    coast: 'Камеры на побережье',
+    mountain: 'Камеры в горах и на дорогах',
+    open: (name: string) => `Открыть CCTV: ${name}`,
+  },
+
+  install: {
+    title: 'Установить как приложение',
+    body: 'Добавьте на главный экран — сайт будет открываться как приложение, без адресной строки.',
+    installButton: 'Установить',
+    /** 자리표시자: {share} (공유 아이콘) */
+    iosSteps: 'В Safari нажмите {share} «Поделиться» → «На экран „Домой“».',
+    /** 자리표시자: {menu} (메뉴 아이콘) */
+    androidSteps: 'Откройте меню браузера {menu} → «Добавить на главный экран» или «Установить приложение».',
   },
 
   chat: {

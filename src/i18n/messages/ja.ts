@@ -116,7 +116,7 @@ export const ja: Messages = {
 
   hero: {
     whereAreYou: '今どこにいますか？',
-    locate: '現在地を使う',
+    locate: '📍 現在地を自動設定',
     regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
       `${p.name}（${p.direction}） · ${p.cond} ${p.temp}°C`,
     /** プレースホルダー: {name} {cond} {temp} {wind} {emoji} */
@@ -150,6 +150,10 @@ export const ja: Messages = {
   },
 
   dashboard: {
+    toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
+      `📍 現在地：${p.here} → いちばん近い晴れの場所：${p.dest}（車で約${p.minutes}分）`,
+    toastLocatedSunny: (here: string) => `📍 現在地：${here} · ここはもう晴れています ☀️`,
+    locating: '現在地を確認中…',
     regionsTitle: '地域別リアルタイム天気',
     regionsHint: 'カードを押すと、下の観光地の天気が切り替わります',
     travelFrom: (name: string) => `移動時間は${name}出発の目安です`,
@@ -338,6 +342,32 @@ export const ja: Messages = {
       '移動時間は、各地域の代表地点間の平均的な車での所要時間です。',
       '山間部や海岸の天気は急変することがあるので、出発前にCCTVでもう一度確認してください。',
     ],
+  },
+
+  nav: {
+    aria: 'メイン画面',
+    home: 'ホーム',
+    map: '済州マップ',
+    cctv: 'ライブCCTV',
+    ai: 'AIガイド',
+  },
+
+  cctvTab: {
+    title: 'ライブCCTV',
+    hint: '海岸・山間部のカメラをタップして、いまの空と海をすぐに確認',
+    coast: '海岸カメラ',
+    mountain: '山間部・道路カメラ',
+    open: (name: string) => `${name}のCCTVを開く`,
+  },
+
+  install: {
+    title: 'アプリとしてインストール',
+    body: 'ホーム画面に追加すると、アドレスバーなしでアプリのように開けます。',
+    installButton: 'インストール',
+    /** 자리표시자: {share} (공유 아이콘) */
+    iosSteps: 'Safariの {share} 共有ボタン →「ホーム画面に追加」をタップ。',
+    /** 자리표시자: {menu} (메뉴 아이콘) */
+    androidSteps: 'ブラウザのメニュー {menu} →「ホーム画面に追加」または「アプリをインストール」をタップ。',
   },
 
   chat: {

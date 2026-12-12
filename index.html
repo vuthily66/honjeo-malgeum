@@ -3,8 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <!-- viewport-fit=cover: 노치·홈 바 영역까지 그리고, 안전 영역은 CSS env(safe-area-inset-*)로 비웁니다.
+         확대 자체는 막지 않습니다(접근성) — 입력칸 자동 확대는 글자 크기 16px로 막습니다 (index.css) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f0f9ff" />
+    <meta name="theme-color" content="#0EA5E9" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- PWA: 홈 화면에 추가 -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="맑음 대피소" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="format-detection" content="telephone=no" />
     <meta
       name="description"
       content="제주 국지성 날씨를 권역별로 실시간 비교해, 비 오는 곳에서 맑은 권역과 관광지로 바로 안내하는 제주 맑음 대피소"

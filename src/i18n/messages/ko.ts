@@ -140,7 +140,7 @@ export const ko = {
 
   hero: {
     whereAreYou: '지금 어디 계세요?',
-    locate: '내 위치로',
+    locate: '📍 내 위치로 자동 설정',
     regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
       `${p.name} (${p.direction}) · ${p.cond} ${p.temp}°C`,
     /** 자리표시자: {name} {cond} {temp} {wind} {emoji} */
@@ -178,6 +178,10 @@ export const ko = {
   },
 
   dashboard: {
+    toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
+      `📍 현재 위치: ${p.here} → 가장 가까운 맑은 곳은 ${p.dest} (차로 약 ${p.minutes}분)`,
+    toastLocatedSunny: (here: string) => `📍 현재 위치: ${here} · 이미 맑은 곳이에요 ☀️`,
+    locating: '위치 확인 중…',
     regionsTitle: '권역별 실시간 날씨',
     regionsHint: '카드를 누르면 아래 관광지 날씨가 바뀌어요',
     travelFrom: (name: string) => `이동 시간은 ${name} 출발 기준`,
@@ -371,6 +375,32 @@ export const ko = {
       '이동 시간은 권역 대표 지점 사이 평균 자동차 소요 시간이에요.',
       '산간·해안 날씨는 급변할 수 있으니 출발 전 CCTV로 한 번 더 확인하세요.',
     ],
+  },
+
+  nav: {
+    aria: '주요 화면',
+    home: '홈 / 대피소',
+    map: '제주 지도',
+    cctv: '실시간 CCTV',
+    ai: 'AI 가이드',
+  },
+
+  cctvTab: {
+    title: '실시간 CCTV',
+    hint: '해안·산간 카메라를 눌러 지금 하늘과 바다를 바로 확인하세요',
+    coast: '해안 카메라',
+    mountain: '산간·도로 카메라',
+    open: (name: string) => `${name} CCTV 열기`,
+  },
+
+  install: {
+    title: '앱처럼 설치하기',
+    body: '홈 화면에 추가하면 주소창 없이 앱처럼 바로 열려요.',
+    installButton: '설치',
+    /** 자리표시자: {share} (공유 아이콘) */
+    iosSteps: 'Safari 아래쪽 {share} 공유 버튼 → ‘홈 화면에 추가’를 누르세요.',
+    /** 자리표시자: {menu} (메뉴 아이콘) */
+    androidSteps: '브라우저 메뉴 {menu} → ‘홈 화면에 추가’ 또는 ‘앱 설치’를 누르세요.',
   },
 
   chat: {

@@ -14,17 +14,19 @@ interface HeaderProps {
   snapshot: WeatherSnapshot | null;
   isLoading: boolean;
   onRefresh: () => void;
+  /** 모바일에서 홈 탭이 아닐 때는 시나리오·상태 줄을 접어 화면을 넓게 씁니다 */
+  compactOnMobile?: boolean;
 }
 
-export function Header({ mode, onModeChange, snapshot, isLoading, onRefresh }: HeaderProps) {
+export function Header({ mode, onModeChange, snapshot, isLoading, onRefresh, compactOnMobile }: HeaderProps) {
   return (
-    <header className="border-b border-slate-200/70 bg-white/85 backdrop-blur-md lg:sticky lg:top-0 lg:z-40">
+    <header className="border-b border-slate-200/70 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:sticky lg:top-0 lg:z-40">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-start justify-between gap-3">
           <Brand />
           <LanguageSwitcher className="pt-1" />
         </div>
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+        <div className={cn('flex-col gap-3 xl:flex-row xl:items-center', compactOnMobile ? 'hidden md:flex' : 'flex')}>
           <ScenarioToggle mode={mode} onChange={onModeChange} />
           <TrustBar snapshot={snapshot} isLoading={isLoading} onRefresh={onRefresh} />
         </div>
