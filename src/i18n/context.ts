@@ -5,6 +5,8 @@ import type { Messages } from './messages';
 import { ko } from './messages/ko';
 
 export interface PlaceNames {
+  /** 이 이름표의 언어 (야간 관광지처럼 데이터에 언어별 이름이 있는 경우) */
+  lang: Lang;
   region: (id: RegionId) => RegionText;
   regionName: (id: RegionId) => string;
   spot: (id: string) => SpotText;
@@ -22,11 +24,12 @@ export interface I18nValue {
 }
 
 /** 번역이 빠진 장소는 한국어 원문으로 대신 보여줍니다 */
-export function placeNames(t: Messages): PlaceNames {
+export function placeNames(t: Messages, lang: Lang): PlaceNames {
   const fallback = ko.places;
   const region = (id: RegionId) => t.places.regions[id] ?? fallback.regions[id];
   const spot = (id: string) => t.places.spots[id] ?? fallback.spots[id] ?? { name: id, description: '' };
   return {
+    lang,
     region,
     regionName: (id) => region(id).name,
     spot,

@@ -1,17 +1,26 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, Cctv, Check, ChevronDown, FlaskConical, LoaderCircle, LocateFixed, Minimize2 } from 'lucide-react';
+import { ArrowDown, Cctv, Check, ChevronDown, LoaderCircle, LocateFixed, MapPin, Minimize2 } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
 import { locateRegion } from '../data/jejuGeo';
 import { useI18n } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
-import { TONE_ORDER, TONE_STYLES } from '../lib/styles';
+import { TONE_ORDER, TONE_STYLES, mapToneGradient } from '../lib/styles';
+
+/** 지도 위 유리 단추 (밤 여행 색상표 전환을 받지 않도록 고정 색) */
+const MAP_GLASS_DAY =
+  'bg-linear-to-b from-[#ffffff]/90 to-[#e6f2ff]/65 text-[#1e293b] ring-1 ring-[#ffffff]/90 shadow-[0_6px_16px_-4px_rgba(6,47,79,0.55),inset_0_1px_0_rgba(255,255,255,0.95)]';
+const MAP_GLASS_NIGHT =
+  'bg-linear-to-b from-[#1e293b]/90 to-[#0f172a]/75 text-[#f1f5f9] ring-1 ring-[#ffffff]/25 shadow-[0_6px_16px_-4px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.18)]';
 import { formatObservedAt, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import type { SunnyRoute } from '../lib/userLocation';
 import { LOCATION_SOURCES, type LocationSource, type UserLocation } from '../hooks/useUserLocation';
 import { JejuMap, type MapRoute } from './JejuMap';
 import { DirectionsMenu } from './DirectionsMenu';
+import { KakaoRoute } from './KakaoRoute';
+import { SPOT_BY_ID } from '../data/jeju';
 import { WeatherIcon } from './WeatherIcon';
+import { NIGHT_CATEGORY_LIGHT } from '../lib/nightColors';
 
 interface MapSectionProps {
   snapshot: WeatherSnapshot;
@@ -28,6 +37,8 @@ interface MapSectionProps {
   sunnyRoute: SunnyRoute | null;
   /** 위치를 새로 확인 (지도 ⌖ 버튼·GPS 테스트 메뉴) */
   onLocate: (source?: LocationSource) => Promise<UserLocation>;
+  /** 🌙 밤 여행 모드 */
+  nightTrip?: boolean;
 }
 
 export function MapSection({
@@ -44,6 +55,7 @@ export function MapSection({
   locating,
   sunnyRoute,
   onLocate,
+  nightTrip = false,
 }: MapSectionProps) {
   const { t, place } = useI18n();
   const selectedWeather = snapshot.regions[selectedId];
@@ -64,7 +76,7 @@ export function MapSection({
   return (
     <section
       aria-labelledby="map-title"
-      className="flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5"
+      className="flex h-full flex-col rounded-[2rem] bg-white p-4 shadow-soft ring-1 ring-slate-100 sm:p-5"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -79,8 +91,8 @@ export function MapSection({
       </header>
 
       {/* 지도 위 조작 버튼은 잘리지 않게 지도(overflow-hidden) 바깥 틀에 얹습니다 */}
-      <div className="relative mt-4">
-        <div className="overflow-hidden rounded-2xl ring-1 ring-sky-100">
+      <div className="@container relative mt-4">
+        <div className="overflow-hidden rounded-3xl shadow-[0_10px_30px_-12px_rgba(6,47,79,0.55)] ring-1 ring-[#0d5aa6]/20">
           <JejuMap
             regions={snapshot.regions}
             selectedId={selectedId}
@@ -92,18 +104,20 @@ export function MapSection({
             userLocation={userLocation}
             sunnyRoute={sunnyRoute}
             zoomed={zoomed && userLocation !== null}
+            nightTrip={nightTrip}
           />
         </div>
 
-        <GpsTestMenu source={locationSource} onPick={pickSource} className="absolute left-2 top-2 z-50 sm:left-3 sm:top-3" />
+        <GpsTestMenu source={locationSource} onPick={pickSource} nightTrip={nightTrip} className="absolute left-[4.5%] top-[2.4%] z-50 min-w-[37.2%]" />
 
-        <div className="absolute bottom-2 right-2 z-50 flex flex-col gap-2 sm:bottom-3 sm:right-3">
+        <div className="absolute bottom-[6.2%] right-[1.3%] z-50 flex flex-col items-center gap-2">
           {zoomed && userLocation && (
-            <MapButton label={t.map.zoomOut} onClick={() => setZoomed(false)}>
+            <MapButton nightTrip={nightTrip} label={t.map.zoomOut} onClick={() => setZoomed(false)}>
               <Minimize2 aria-hidden className="size-5" />
             </MapButton>
           )}
           <MapButton
+            nightTrip={nightTrip}
             label={t.map.recenter}
             onClick={recenter}
             busy={locating}
@@ -120,7 +134,7 @@ export function MapSection({
 
       <MyLocationPanel location={userLocation} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
 
-      <MapLegend showMe={userLocation !== null} />
+      <MapLegend showMe={userLocation !== null} nightTrip={nightTrip} />
 
       <div
         className={cn(
@@ -132,7 +146,7 @@ export function MapSection({
         <button
           type="button"
           onClick={onShowDetail}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-sky-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-sky-200 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
         >
           {t.map.showDetail}
           <ArrowDown aria-hidden className="size-4" />
@@ -149,8 +163,10 @@ function MapButton({
   onClick,
   busy = false,
   active = false,
+  nightTrip = false,
   children,
 }: {
+  nightTrip?: boolean;
   label: string;
   onClick: () => void;
   busy?: boolean;
@@ -166,8 +182,9 @@ function MapButton({
       title={label}
       aria-busy={busy}
       className={cn(
-        'grid size-10 place-items-center rounded-full bg-white shadow-md ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-80',
-        active ? 'text-[#2563EB]' : 'text-slate-700',
+        'grid size-[max(40px,11.2cqw)] place-items-center rounded-full backdrop-blur-md transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-80 [&>svg]:size-[max(20px,4.8cqw)]',
+        nightTrip ? MAP_GLASS_NIGHT : MAP_GLASS_DAY,
+        active && 'text-[#2563EB]!',
       )}
     >
       {children}
@@ -181,10 +198,12 @@ function GpsTestMenu({
   source,
   onPick,
   className,
+  nightTrip = false,
 }: {
   source: LocationSource | null;
   onPick: (source: LocationSource) => void;
   className?: string;
+  nightTrip?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -218,11 +237,14 @@ function GpsTestMenu({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
-        className="relative inline-flex items-center gap-1 rounded-full bg-white/95 py-1 pl-2 pr-1.5 text-[11px] font-bold text-slate-700 shadow-md ring-1 ring-slate-200 transition before:absolute before:-inset-2 before:content-[''] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+        className={cn(
+          "relative flex min-h-[max(28px,7cqw)] w-full items-center justify-between gap-[1cqw] rounded-full px-[max(8px,2cqw)] text-[max(11px,3cqw)] font-extrabold whitespace-nowrap backdrop-blur-md transition before:absolute before:-inset-2 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
+          nightTrip ? MAP_GLASS_NIGHT : MAP_GLASS_DAY,
+        )}
       >
-        <FlaskConical aria-hidden className="size-3.5 text-violet-600" />
-        {t.map.gpsTest}
-        <ChevronDown aria-hidden className={cn('size-3.5 transition', open && 'rotate-180')} />
+        <MapPin aria-hidden className="size-[max(15px,4cqw)] shrink-0 fill-[#a78bfa] text-[#6d28d9]" />
+        <span className="flex-1 text-left">{t.map.gpsTest}</span>
+        <ChevronDown aria-hidden className={cn('size-[max(14px,2.8cqw)] shrink-0 transition', open && 'rotate-180')} />
       </button>
       {open && (
         <ul
@@ -317,7 +339,11 @@ function MyLocationPanel({
           </p>
         </div>
         {sunnyRoute && (
-          <DirectionsMenu name={place.spotName(sunnyRoute.spot.id)} position={sunnyRoute.spot.position} />
+          <div className="flex flex-wrap items-center gap-2">
+            {/* 카카오·네이버 검색은 한국어 이름이 정확함 */}
+            <KakaoRoute name={SPOT_BY_ID[sunnyRoute.spot.id].name} position={sunnyRoute.spot.position} from={location} />
+            <DirectionsMenu name={SPOT_BY_ID[sunnyRoute.spot.id].name} position={sunnyRoute.spot.position} />
+          </div>
         )}
       </div>
     </div>
@@ -342,25 +368,26 @@ function SelectedSummary({ name, weather, night }: { name: string; weather: Deri
   );
 }
 
-export function MapLegend({ showMe = false }: { showMe?: boolean }) {
+export function MapLegend({ showMe = false, nightTrip = false }: { showMe?: boolean; nightTrip?: boolean }) {
   const { t } = useI18n();
   return (
     <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
       {TONE_ORDER.map((tone) => (
         <li key={tone} className="flex items-center gap-1.5">
-          <span aria-hidden className={cn('size-3 rounded-sm ring-1', TONE_STYLES[tone].swatch)} />
+          <span aria-hidden className="size-3 rounded-sm ring-1 ring-slate-900/10" style={{ background: mapToneGradient(tone) }} />
           {t.weather.tone[tone]}
         </li>
       ))}
       {showMe ? (
         <>
           <li className="flex items-center gap-1.5">
-            <span aria-hidden className="size-3 rounded-full border-2 border-white bg-[#2563EB] ring-1 ring-blue-300" />
+            <span aria-hidden className="size-3 rounded-full border-2 border-[#ffffff] bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.8)]" />
             {t.map.legendMe}
           </li>
           <li className="flex items-center gap-1.5">
             <svg aria-hidden width="28" height="8" viewBox="0 0 28 8">
-              <line x1="2" y1="4" x2="26" y2="4" stroke="#2563EB" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" />
+              <line x1="2" y1="4" x2="26" y2="4" stroke="#0f172a" strokeOpacity="0.35" strokeWidth="6" strokeLinecap="round" />
+              <line x1="3" y1="4" x2="25" y2="4" stroke="#ffffff" strokeWidth="3" strokeDasharray="1 5" strokeLinecap="round" />
             </svg>
             {t.map.legendMyRoute}
           </li>
@@ -368,7 +395,8 @@ export function MapLegend({ showMe = false }: { showMe?: boolean }) {
       ) : (
         <li className="flex items-center gap-1.5">
           <svg aria-hidden width="28" height="8" viewBox="0 0 28 8">
-            <line x1="2" y1="4" x2="26" y2="4" stroke="#0284c7" strokeWidth="3" strokeDasharray="6 3" strokeLinecap="round" />
+            <line x1="2" y1="4" x2="26" y2="4" stroke="#0f172a" strokeOpacity="0.35" strokeWidth="6" strokeLinecap="round" />
+            <line x1="3" y1="4" x2="25" y2="4" stroke="#ffffff" strokeWidth="3" strokeDasharray="1 5" strokeLinecap="round" />
           </svg>
           {t.map.legendRoute}
         </li>
@@ -377,6 +405,16 @@ export function MapLegend({ showMe = false }: { showMe?: boolean }) {
         <Cctv aria-hidden className="size-3.5 text-rose-500" />
         {t.map.legendCctv}
       </li>
+      {nightTrip && (
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="flex -space-x-1">
+            {Object.values(NIGHT_CATEGORY_LIGHT).map((color) => (
+              <span key={color} className="size-2.5 rounded-full ring-1 ring-slate-900/40" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
+            ))}
+          </span>
+          {t.night.mapLegend}
+        </li>
+      )}
     </ul>
   );
 }

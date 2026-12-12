@@ -6,12 +6,13 @@
  * dist/ 의 정적 파일을 내보내면서, 브라우저가 직접 부르면 막히는 외부 주소를 같은 출처로 중계합니다.
  * (개발 서버의 vite.config.ts 프록시와 같은 경로)
  *
- *   /api/kma/**    →  https://apis.data.go.kr/**              기상청 단기예보
- *   /api/its/**    →  https://openapi.its.go.kr:9443/**       국가교통정보센터 CCTV 목록
+ *   /api/status    →  키 설정 여부 { kma, its }
+ *   /api/kma/**    →  https://apis.data.go.kr/**              기상청 단기예보 (서버가 KMA_API_KEY를 붙임)
+ *   /api/its/**    →  https://openapi.its.go.kr:9443/**       국가교통정보센터 CCTV 목록 (서버가 ITS_CCTV_API_KEY를 붙임)
  *   /media/api/**  →  http://59.8.86.94:8080/media/api/**     제주 재난안전대책본부 실시간 CCTV(HLS)
  *
  * CCTV 스트림 서버는 CORS 헤더가 없고 http만 지원해서, https로 배포된 페이지에서는 이 중계가 있어야 영상이 나옵니다.
- * 환경 변수: PORT(기본 3000), HOST(기본 0.0.0.0)
+ * 환경 변수: PORT(기본 3000), HOST(기본 0.0.0.0), KMA_API_KEY, ITS_CCTV_API_KEY — 같은 폴더의 .env 도 읽습니다.
  */
 import http from 'node:http';
 import https from 'node:https';
@@ -19,6 +20,14 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handleApiRequest, sendNodeResponse } from './server/apiProxy.mjs';
+
+// .env 의 인증키 (Node 20.12+). 파일이 없으면 시뮬레이션 데이터로 동작합니다
+try {
+  process.loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '.env'));
+} catch {
+  // .env 없음
+}
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
 const PORT = Number(process.env.PORT) || 3000;
@@ -26,8 +35,6 @@ const HOST = process.env.HOST || '0.0.0.0';
 const UPSTREAM_TIMEOUT_MS = 15_000;
 
 const PROXIES = [
-  { prefix: '/api/kma', target: 'https://apis.data.go.kr', stripPrefix: true },
-  { prefix: '/api/its', target: 'https://openapi.its.go.kr:9443', stripPrefix: true },
   { prefix: '/media/api', target: 'http://59.8.86.94:8080', stripPrefix: false },
 ];
 
@@ -68,7 +75,7 @@ function proxy(req, res, route, url) {
   const target = new URL(upstreamPath + url.search, route.target);
   const client = target.protocol === 'https:' ? https : http;
 
-  const headers = { accept: req.headers.accept ?? '*/*', 'user-agent': 'jeju-weather-escape' };
+  const headers = { accept: req.headers.accept ?? '*/*', 'user-agent': 'honjeo-malgeum' };
   if (req.headers.range) headers.range = req.headers.range;
 
   const upstream = client.request(target, { method: req.method, headers, timeout: UPSTREAM_TIMEOUT_MS }, (up) => {
@@ -109,6 +116,11 @@ async function serveStatic(req, res, url) {
 
   let info = await stat(file).catch(() => null);
   if (info?.isDirectory()) {
+    // /console → /console/ (안의 console.css 같은 상대 경로가 맞게 풀리도록)
+    if (!pathname.endsWith('/')) {
+      res.writeHead(301, { location: `${url.pathname}/${url.search}` });
+      return res.end();
+    }
     file = path.join(file, 'index.html');
     info = await stat(file).catch(() => null);
   }
@@ -133,6 +145,15 @@ async function serveStatic(req, res, url) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
+  if (url.pathname.startsWith('/api/')) {
+    handleApiRequest(req.method ?? 'GET', url, process.env)
+      .then((response) => (response ? sendNodeResponse(res, response) : sendText(res, 404, 'Not Found')))
+      .catch((error) => {
+        console.error('[api]', error instanceof Error ? error.name : error);
+        if (!res.headersSent) sendText(res, 500, 'Internal Server Error');
+      });
+    return;
+  }
   const route = PROXIES.find((r) => url.pathname === r.prefix || url.pathname.startsWith(r.prefix + '/'));
   if (route) return proxy(req, res, route, url);
   serveStatic(req, res, url).catch((error) => {
@@ -142,5 +163,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`제주 맑음 대피소 → http://localhost:${PORT}`);
+  console.log(`혼저맑음 → http://localhost:${PORT}`);
 });

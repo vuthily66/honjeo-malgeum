@@ -1,10 +1,12 @@
-import { CloudRain, Clock, FlaskConical, LoaderCircle, RefreshCw, ShieldCheck, Sun, TriangleAlert } from 'lucide-react';
+import { CloudRain, Clock, FlaskConical, LoaderCircle, RefreshCw, ShieldCheck, Smartphone, Sun, TriangleAlert } from 'lucide-react';
 import type { DataMode, WeatherSnapshot } from '../types/weather';
 import { formatObservedAt } from '../lib/format';
 import { cn } from '../lib/cn';
 import { LiveClock } from './LiveClock';
 import { ScenarioToggle } from './ScenarioToggle';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { TripModeToggle } from './TripModeToggle';
+import type { TripMode } from '../hooks/useTripMode';
 import { useI18n } from '../i18n/context';
 import { apiErrorText } from '../i18n/labels';
 
@@ -16,15 +18,36 @@ interface HeaderProps {
   onRefresh: () => void;
   /** 모바일에서 홈 탭이 아닐 때는 시나리오·상태 줄을 접어 화면을 넓게 씁니다 */
   compactOnMobile?: boolean;
+  /** PC 넓은 화면에서만: 폰 목업 화면으로 돌아가기 */
+  onPhoneView?: () => void;
+  /** ☀️ 낮 여행 / 🌙 밤 여행 */
+  tripMode: TripMode;
+  onTripModeChange: (mode: TripMode) => void;
 }
 
-export function Header({ mode, onModeChange, snapshot, isLoading, onRefresh, compactOnMobile }: HeaderProps) {
+export function Header({ mode, onModeChange, snapshot, isLoading, onRefresh, compactOnMobile, onPhoneView, tripMode, onTripModeChange }: HeaderProps) {
+  const { t } = useI18n();
   return (
-    <header className="border-b border-slate-200/70 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:sticky lg:top-0 lg:z-40">
+    <header className="bg-white/90 pt-[var(--safe-top)] backdrop-blur-md lg:sticky lg:top-0 lg:z-40">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-start justify-between gap-3">
           <Brand />
-          <LanguageSwitcher className="pt-1" />
+          {/* 좁은 화면: 언어 선택 아래에 낮/밤 전환을 쌓아 앱 이름 자리를 남김 */}
+          <div className="flex shrink-0 flex-col-reverse items-end gap-1.5 pt-1 sm:flex-row sm:items-center sm:gap-2">
+            {onPhoneView && (
+              <button
+                type="button"
+                onClick={onPhoneView}
+                className="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:inline-flex"
+              >
+                <Smartphone aria-hidden className="size-3.5 text-sky-600" />
+                <span className="hidden md:inline">{t.shell.phoneView}</span>
+                <span className="sr-only md:hidden">{t.shell.phoneView}</span>
+              </button>
+            )}
+            <TripModeToggle mode={tripMode} onChange={onTripModeChange} />
+            <LanguageSwitcher />
+          </div>
         </div>
         <div className={cn('flex-col gap-3 xl:flex-row xl:items-center', compactOnMobile ? 'hidden md:flex' : 'flex')}>
           <ScenarioToggle mode={mode} onChange={onModeChange} />
@@ -35,8 +58,11 @@ export function Header({ mode, onModeChange, snapshot, isLoading, onRefresh, com
   );
 }
 
-function Brand() {
-  const { t, lang } = useI18n();
+/** 브랜드 영문 표기 */
+const BRAND_LATIN = 'Honjeo Malgeum';
+
+export function Brand() {
+  const { t } = useI18n();
   return (
     <div className="flex items-center gap-3">
       <span className="relative grid size-11 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-sky-400 via-sky-300 to-amber-300 shadow-md shadow-sky-200">
@@ -48,10 +74,9 @@ function Brand() {
       <div className="min-w-0">
         <h1 className="flex flex-wrap items-baseline gap-x-2">
           <span className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">{t.common.appName}</span>
-          {lang !== 'en' && (
-            <span className="hidden text-[11px] font-bold uppercase tracking-wider text-sky-600 sm:inline">
-              Jeju Weather Escape
-            </span>
+          {/* 영문 병기 (이름이 이미 로마자인 언어에서는 생략) */}
+          {t.common.appName !== BRAND_LATIN && (
+            <span className="text-[11px] font-bold uppercase tracking-wider text-sky-600">{BRAND_LATIN}</span>
           )}
         </h1>
         <p className="text-sm font-medium text-slate-500">{t.common.tagline}</p>

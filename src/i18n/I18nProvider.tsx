@@ -35,7 +35,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<I18nValue>(() => {
     const t = MESSAGES[lang];
-    return { lang, setLang, t, bcp47: BCP47[lang], place: placeNames(t) };
+    return { lang, setLang, t, bcp47: BCP47[lang], place: placeNames(t, lang) };
   }, [lang, setLang]);
 
   // 문서 언어(lang)를 맞춰야 화면 읽기 프로그램 발음 · 한자 글꼴 · 하이픈 줄바꿈이 올바르게 동작합니다

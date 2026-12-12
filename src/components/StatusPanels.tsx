@@ -48,7 +48,7 @@ export function Toast({ message, onDone }: { message: string | null; onDone: () 
   }, [message, onDone]);
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 m-0! bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+0.75rem)] z-60 flex justify-center px-4 md:bottom-6">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 m-0! bottom-[calc(var(--nav-h)+var(--safe-bottom)+0.75rem)] z-60 flex justify-center px-4 md:bottom-6">
       {message && (
         <div className="max-w-full rounded-2xl bg-slate-900/95 px-4 py-2.5 text-sm font-semibold text-white shadow-xl motion-safe:animate-modal-in">
           {message}

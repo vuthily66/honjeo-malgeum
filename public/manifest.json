@@ -1,9 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/web-manifest-combined.json",
   "id": "/",
-  "name": "제주 맑음 대피소",
-  "short_name": "맑음 대피소",
-  "description": "제주 권역별 실시간 날씨를 비교해, 비 오는 곳에서 가장 가까운 맑은 권역과 관광지로 바로 안내합니다.",
+  "name": "혼저맑음",
+  "short_name": "혼저맑음",
+  "description": "혼저맑음 (Honjeo Malgeum) · 제주 실시간 날씨 대피소 & 여행 가이드 — 비 오는 곳에서 가장 가까운 맑은 권역과 관광지로 바로 안내합니다.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/?source=pwa",
@@ -31,6 +31,12 @@
       "name": "실시간 CCTV",
       "short_name": "CCTV",
       "url": "/?tab=cctv&source=pwa",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "내 티켓",
+      "short_name": "티켓",
+      "url": "/?tab=tickets&source=pwa",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {

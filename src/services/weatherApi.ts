@@ -1,19 +1,17 @@
 /**
- * 제주 맑음 대피소 — 외부 API 연동 레이어
+ * 혼저맑음 — 외부 API 연동 레이어
  *
  * 1) 기상청 단기예보 조회서비스 (공공데이터포털 · VilageFcstInfoService_2.0)
  *    - getUltraSrtNcst  초단기실황 : 기온·습도·풍속·풍향·1시간 강수량·강수형태 (매시 정시 관측)
  *    - getUltraSrtFcst  초단기예보 : 하늘상태(SKY) 보강 — 초단기실황에는 SKY가 없습니다
  *    - getVilageFcst    단기예보   : 강수확률(POP) 보강 — 실황·초단기예보에는 POP가 없습니다
- *    세 오퍼레이션 모두 같은 서비스라 인증키 하나(VITE_KMA_API_KEY)로 호출됩니다.
+ *    세 오퍼레이션 모두 같은 서비스라 인증키 하나(KMA_API_KEY)로 호출됩니다.
  *
- * 2) 국가교통정보센터(ITS) CCTV 오픈API — cctvInfo (VITE_ITS_CCTV_API_KEY)
+ * 2) 국가교통정보센터(ITS) CCTV 오픈API — cctvInfo (ITS_CCTV_API_KEY)
  *
  * 키가 없거나 호출이 실패하면 getJejuWeatherSnapshot()이 시뮬레이션 데이터로 자동 폴백합니다.
- * 브라우저 CORS를 피하려고 기본 주소는 vite.config.ts의 개발 프록시(/api/kma, /api/its)를 사용합니다.
- *
- * ⚠️ VITE_ 로 시작하는 환경 변수는 빌드 결과(JS)에 그대로 포함됩니다.
- *    공개 배포 시에는 키를 서버리스 프록시 쪽에서 붙이도록 바꾸세요. (README 참고)
+ * 브라우저는 같은 출처의 중계 주소(/api/kma, /api/its)만 부르고, 인증키는 서버(server/apiProxy.mjs)가 붙입니다.
+ * 그래서 키는 빌드 결과(JS)에도, 브라우저가 보내는 주소에도 들어가지 않습니다.
  */
 import type {
   DataMode,
@@ -30,20 +28,16 @@ import { JEJU_CCTVS, JEJU_CCTV_PAGE, jejuCctvUrl } from '../data/jejuCctv';
 import { buildSimulationSnapshot } from '../data/simulation';
 import { deriveWeather } from '../lib/weatherLogic';
 import { floorToHour, pad2 } from '../lib/format';
+import { apiStatusReady } from './apiStatus';
 
 /* ───────────────────────── 환경 변수 ───────────────────────── */
 
 const env = import.meta.env;
 const trimSlash = (value: string) => value.replace(/\/+$/, '');
 
-export const KMA_API_KEY = (env.VITE_KMA_API_KEY ?? '').trim();
-export const ITS_CCTV_API_KEY = (env.VITE_ITS_CCTV_API_KEY ?? '').trim();
-export const HAS_KMA_KEY = KMA_API_KEY.length > 0;
-export const HAS_ITS_KEY = ITS_CCTV_API_KEY.length > 0;
-
-/** 기상청 단기예보 조회서비스 엔드포인트 (기본: 개발 프록시 → https://apis.data.go.kr) */
+/** 기상청 단기예보 조회서비스 엔드포인트 (기본: 키를 붙여 주는 같은 출처 중계 → https://apis.data.go.kr) */
 const KMA_BASE_URL = trimSlash(env.VITE_KMA_BASE_URL || '/api/kma/1360000/VilageFcstInfoService_2.0');
-/** ITS CCTV 오픈API 엔드포인트 (기본: 개발 프록시 → https://openapi.its.go.kr:9443) */
+/** ITS CCTV 오픈API 엔드포인트 (기본: 키를 붙여 주는 같은 출처 중계 → https://openapi.its.go.kr:9443) */
 const ITS_BASE_URL = trimSlash(env.VITE_ITS_BASE_URL || '/api/its');
 
 const REQUEST_TIMEOUT_MS = 8_000;
@@ -180,7 +174,14 @@ async function fetchText(url: string): Promise<string> {
   const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new WeatherApiError(`API 서버가 HTTP ${response.status}로 응답했어요`, `HTTP_${response.status}`);
+    if (!response.ok) {
+      // 기상청은 키 오류를 HTTP 401/403 + 본문의 오류 코드로 알려 줍니다 (예: SERVICE_KEY_IS_NOT_REGISTERED_ERROR)
+      const body = await response.text().catch(() => '');
+      const authCode = Object.keys(KMA_AUTH_MESSAGES).find((code) => body.includes(code));
+      if (authCode) throw new WeatherApiError(KMA_AUTH_MESSAGES[authCode], authCode);
+      if (body.includes('"NO_KEY"')) throw new WeatherApiError('서버에 인증키가 설정되지 않았어요', 'NO_KEY');
+      throw new WeatherApiError(`API 서버가 HTTP ${response.status}로 응답했어요`, `HTTP_${response.status}`);
+    }
     return await response.text();
   } catch (error) {
     if (error instanceof WeatherApiError) throw error;
@@ -225,11 +226,10 @@ interface KmaResponse {
 type KmaOperation = 'getUltraSrtNcst' | 'getUltraSrtFcst' | 'getVilageFcst';
 
 async function requestKma(operation: KmaOperation, params: Record<string, string | number>): Promise<KmaItem[]> {
-  // Decoding 키는 인코딩해서, 이미 %로 인코딩된 Encoding 키는 그대로 붙입니다.
-  const serviceKey = KMA_API_KEY.includes('%') ? KMA_API_KEY : encodeURIComponent(KMA_API_KEY);
+  // 인증키(serviceKey)는 중계 서버가 붙입니다
   const query = new URLSearchParams({ pageNo: '1', numOfRows: '100', dataType: 'JSON' });
   for (const [key, value] of Object.entries(params)) query.set(key, String(value));
-  const text = await fetchText(`${KMA_BASE_URL}/${operation}?serviceKey=${serviceKey}&${query.toString()}`);
+  const text = await fetchText(`${KMA_BASE_URL}/${operation}?${query.toString()}`);
 
   let json: KmaResponse;
   try {
@@ -364,7 +364,7 @@ const gridCache = new Map<string, { at: number; promise: Promise<WeatherReading>
  * 키가 없거나 실황 호출이 실패하면 WeatherApiError를 던집니다.
  */
 export async function fetchJejuWeatherByGrid(nx: number, ny: number, options: { now?: Date } = {}): Promise<WeatherReading> {
-  if (!HAS_KMA_KEY) throw new WeatherApiError('VITE_KMA_API_KEY가 설정되지 않았어요', 'NO_KEY');
+  if (!(await apiStatusReady).kma) throw new WeatherApiError('서버에 KMA_API_KEY가 설정되지 않았어요', 'NO_KEY');
   const key = `${nx},${ny}`;
   const cached = gridCache.get(key);
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.promise;
@@ -399,8 +399,8 @@ async function withRetry<T>(task: () => Promise<T>, retries = 1): Promise<T> {
 export async function getJejuWeatherSnapshot(mode: DataMode, now: Date = new Date()): Promise<WeatherSnapshot> {
   if (mode === 'scenarioA') return buildSimulationSnapshot('A', now);
   if (mode === 'scenarioB') return buildSimulationSnapshot('B', now);
-  if (!HAS_KMA_KEY) {
-    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: 'VITE_KMA_API_KEY가 설정되지 않았어요', fallbackCode: 'NO_KEY' };
+  if (!(await apiStatusReady).kma) {
+    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: '서버에 KMA_API_KEY가 설정되지 않았어요', fallbackCode: 'NO_KEY' };
   }
 
   try {
@@ -532,15 +532,14 @@ function normalizeCctv(record: ItsCctvRecord, lat: number, lng: number): CctvInf
 
 /**
  * 좌표 주변의 ITS CCTV 목록(가까운 순).
- * GET {ITS}/cctvInfo?apiKey&type&cctvType&minX&maxX&minY&maxY&getType=json
+ * GET {ITS}/cctvInfo?type&cctvType&minX&maxX&minY&maxY&getType=json  (apiKey는 중계 서버가 붙임)
  */
 export async function fetchNearbyCCTV(lat: number, lng: number, options: NearbyCctvOptions = {}): Promise<CctvInfo[]> {
-  if (!HAS_ITS_KEY) throw new WeatherApiError('VITE_ITS_CCTV_API_KEY가 설정되지 않았어요', 'NO_KEY');
+  if (!(await apiStatusReady).its) throw new WeatherApiError('서버에 ITS_CCTV_API_KEY가 설정되지 않았어요', 'NO_KEY');
   const radiusKm = options.radiusKm ?? 5;
   const dLat = radiusKm / 111;
   const dLng = radiusKm / (111 * Math.cos((lat * Math.PI) / 180));
   const query = new URLSearchParams({
-    apiKey: ITS_CCTV_API_KEY,
     type: options.roadType ?? 'all',
     cctvType: String(options.cctvType ?? 4),
     minX: (lng - dLng).toFixed(6),

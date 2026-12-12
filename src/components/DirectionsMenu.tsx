@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, ExternalLink, Globe, MapPin, Navigation } from 'lucide-react';
+import { ChevronDown, ExternalLink, Globe, MapPin } from 'lucide-react';
 import type { LatLng } from '../data/jeju';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
@@ -9,10 +9,12 @@ interface DirectionsMenuProps {
   name: string;
   position: LatLng;
   className?: string;
+  /** 카드 아래 작은 버튼 크기 */
+  compact?: boolean;
 }
 
-/** 카카오맵 길찾기 · 네이버 지도 · Google 지도로 연결하는 작은 메뉴 */
-export function DirectionsMenu({ name, position, className }: DirectionsMenuProps) {
+/** ‘다른 지도’ 메뉴: 네이버 지도 · Google 지도 */
+export function DirectionsMenu({ name, position, className, compact = false }: DirectionsMenuProps) {
   const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -35,12 +37,8 @@ export function DirectionsMenu({ name, position, className }: DirectionsMenuProp
     };
   }, [open]);
 
+  // 카카오맵은 카드마다 따로 있는 [🗺️ 카카오맵 길찾기] 버튼(KakaoRoute)으로 엽니다
   const links = [
-    {
-      label: t.directions.kakao,
-      href: `https://map.kakao.com/link/to/${encodeURIComponent(name)},${lat},${lng}`,
-      icon: Navigation,
-    },
     {
       label: t.directions.naver,
       href: `https://map.naver.com/p/search/${encodeURIComponent(name)}`,
@@ -62,7 +60,10 @@ export function DirectionsMenu({ name, position, className }: DirectionsMenuProp
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+        className={cn(
+          'inline-flex w-full items-center justify-center gap-1 rounded-full font-bold text-sky-700 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
+          compact ? 'px-2.5 py-1.5 text-xs ring-1 ring-sky-200' : 'border-[1.5px] border-sky-500 bg-white px-3 py-2 text-sm',
+        )}
       >
         {t.directions.button}
         <ChevronDown aria-hidden className={cn('size-4 text-slate-400 transition', open && 'rotate-180')} />

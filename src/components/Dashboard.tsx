@@ -9,6 +9,10 @@ import { kstMonth, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { useNow } from '../hooks/useNow';
+import type { TripMode } from '../hooks/useTripMode';
+import { NightEscape } from './NightEscape';
+import { HomeIntro } from './HomeIntro';
+import { SpotShowcase } from './SpotShowcase';
 import { useSpotWeather } from '../hooks/useSpotWeather';
 import { HeroEscape } from './HeroEscape';
 import { MapSection } from './MapSection';
@@ -22,6 +26,11 @@ import { ChatAssistant } from './ChatAssistant';
 import type { AppTab } from './BottomNav';
 import type { LocationSource, UserLocation, useUserLocation } from '../hooks/useUserLocation';
 import { nearestSunnySpot } from '../lib/userLocation';
+import { BookingContext, type BookingApi, type BookingTab } from '../hooks/useBooking';
+import type { BookTarget } from '../lib/booking';
+import { useTickets } from '../lib/tickets';
+import { BookingSheet } from './BookingSheet';
+import { TicketWallet } from './TicketWallet';
 
 function toCctvTarget(spot: Spot, weather: DerivedWeather, preferCctvId?: string): CctvTarget {
   return {
@@ -55,10 +64,12 @@ interface DashboardProps {
   onChatOpenChange: (open: boolean) => void;
   /** 사용자 GPS 위치 (App에서 한 번만 만들어 넘김) */
   userLocation: ReturnType<typeof useUserLocation>;
+  /** ☀️ 낮 여행 / 🌙 밤 여행 */
+  tripMode: TripMode;
 }
 
 /** 스냅샷 한 벌로 그리는 메인 화면 (데이터 모드가 바뀌면 key로 새로 마운트되어 선택 상태가 초기화됩니다) */
-export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChange, userLocation }: DashboardProps) {
+export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChange, userLocation, tripMode }: DashboardProps) {
   const { t, place } = useI18n();
   const now = useNow(60_000);
   const night = isNightAt(now);
@@ -69,7 +80,13 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
   const [pickedSelected, setPickedSelected] = useState<RegionId | null>(null);
   const [cctvTarget, setCctvTarget] = useState<CctvTarget | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  // 홈 검색창 → AI 도우미 질문
+  const [question, setQuestion] = useState<{ id: number; text: string } | null>(null);
   const detailRef = useRef<HTMLDivElement>(null);
+  const walletRef = useRef<HTMLDivElement>(null);
+  // 관광지 상세·할인 티켓 예매 시트
+  const [booking, setBooking] = useState<{ target: BookTarget; tab: BookingTab; key: number } | null>(null);
+  const tickets = useTickets();
 
   // 기본 ‘현재 위치’: 비·강풍 권역 중 맑은 곳까지 가장 빨리 빠져나갈 수 있는 곳
   const defaultCurrent = useMemo(() => pickDefaultCurrentRegion(snapshot.regions), [snapshot.regions]);
@@ -121,7 +138,41 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
     setCctvTarget(toCctvTarget(spot, spotWeather(spot), `jeju:${cam.id}`));
   };
 
+  const askAssistant = (text: string) => {
+    setQuestion((previous) => ({ id: (previous?.id ?? 0) + 1, text }));
+    onChatOpenChange(true);
+  };
+
   const closeCctv = useCallback(() => setCctvTarget(null), []);
+  const closeBooking = useCallback(() => setBooking(null), []);
+
+  /** 상세 시트의 ‘실시간 CCTV 바로보기’: 밤 관광지는 같은 권역에서 가장 가까운 낮 관광지 카메라로 */
+  const openTargetCctv = (target: BookTarget) => {
+    const [lat, lng] = target.position;
+    const spot =
+      SPOT_BY_ID[target.id] ??
+      SPOTS.filter((candidate) => candidate.regionId === target.regionId).reduce((best, candidate) =>
+        haversineKm(lat, lng, candidate.position[0], candidate.position[1]) < haversineKm(lat, lng, best.position[0], best.position[1])
+          ? candidate
+          : best,
+      );
+    setBooking(null);
+    openSpotCctv(spot, spotWeather(spot));
+  };
+
+  /** 발급 완료 → 내 티켓함 (휴대폰: 티켓 탭, 넓은 화면: 티켓함으로 스크롤) */
+  const showWallet = () => {
+    setBooking(null);
+    if (tab !== 'tickets') onTabChange('tickets');
+    requestAnimationFrame(() => walletRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
+  const bookingApi: BookingApi = {
+    open: (target, bookingTab) => setBooking((previous) => ({ target, tab: bookingTab, key: (previous?.key ?? 0) + 1 })),
+    currentId,
+    currentWeather: snapshot.regions[currentId],
+    userLocation: location,
+  };
   const clearToast = useCallback(() => setToast(null), []);
 
   /** 내 위치에서 직선거리로 가장 가까운 맑은 관광지 (지도 위 파란 점 → ☀️ 점선) */
@@ -170,8 +221,25 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
   };
 
   return (
-    <>
+    <BookingContext value={bookingApi}>
       <InstallCard hiddenOnMobile={tab !== 'home'} />
+
+      <div className={onTab('home')}>
+        <HomeIntro
+          snapshot={snapshot}
+          currentId={currentId}
+          recommendedId={recommendedId}
+          nightTrip={tripMode === 'night'}
+          onAsk={askAssistant}
+          onPickRegion={showRegion}
+        />
+      </div>
+
+      {tripMode === 'night' && (
+        <div className={onTab('home')}>
+          <NightEscape snapshot={snapshot} currentId={currentId} now={now} />
+        </div>
+      )}
 
       <div className={onTab('home')}>
         <HeroEscape
@@ -189,7 +257,19 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
         />
       </div>
 
-      <div className={cn('gap-6 lg:grid-cols-12', tab === 'cctv' ? 'hidden md:grid' : 'grid')}>
+      {tripMode === 'day' && (
+        <div className={onTab('home')}>
+          <SpotShowcase
+            currentId={currentId}
+            night={night}
+            spotWeather={spotWeather}
+            onShowRegion={showRegion}
+            seeAllRegion={recommendedId ?? currentId}
+          />
+        </div>
+      )}
+
+      <div className={cn('gap-6 lg:grid-cols-12', tab === 'cctv' || tab === 'tickets' ? 'hidden md:grid' : 'grid')}>
         <div className={cn('lg:col-span-7', onTab('map'))}>
           <MapSection
             snapshot={snapshot}
@@ -205,6 +285,7 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
             locating={locating}
             sunnyRoute={sunnyRoute}
             onLocate={locateOnMap}
+            nightTrip={tripMode === 'night'}
           />
         </div>
 
@@ -238,18 +319,29 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
       </div>
 
       <div ref={detailRef} className={cn('scroll-mt-4 lg:scroll-mt-36', onTab('map'))}>
-        <SpotDetailPanel
-          snapshot={snapshot}
-          regionId={selectedId}
-          currentId={currentId}
-          plan={plan}
-          spots={spots}
-          loading={loading}
-          now={now}
-          night={night}
-          onSelectRegion={setPickedSelected}
-          onOpenCctv={openSpotCctv}
-        />
+        {tripMode === 'night' ? (
+          // 🌙 밤 여행: 지도에서 고른 권역의 야간 관광지
+          <NightEscape
+            snapshot={snapshot}
+            currentId={currentId}
+            now={now}
+            regionId={selectedId}
+            onSelectRegion={setPickedSelected}
+          />
+        ) : (
+          <SpotDetailPanel
+            snapshot={snapshot}
+            regionId={selectedId}
+            currentId={currentId}
+            plan={plan}
+            spots={spots}
+            loading={loading}
+            now={now}
+            night={night}
+            onSelectRegion={setPickedSelected}
+            onOpenCctv={openSpotCctv}
+          />
+        )}
       </div>
 
       {/* 모바일 전용 ‘실시간 CCTV’ 탭 (데스크톱은 권역 카드·관광지 카드의 CCTV 버튼으로 엽니다) */}
@@ -257,6 +349,29 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
         <CctvTab snapshot={snapshot} night={night} onOpen={openCamera} />
       </div>
 
+      {/* 🎟️ 내 티켓함 — 휴대폰은 ‘내 티켓’ 탭, 넓은 화면은 티켓이 있을 때 맨 아래에 */}
+      <div
+        ref={walletRef}
+        className={cn('scroll-mt-4 lg:scroll-mt-36', tab === 'tickets' ? '' : tickets.length > 0 ? 'hidden md:block' : 'hidden')}
+      >
+        <TicketWallet onBrowse={() => onTabChange('map')} />
+      </div>
+
+      {booking && (
+        <BookingSheet
+          key={booking.key}
+          target={booking.target}
+          initialTab={booking.tab}
+          currentId={currentId}
+          currentWeather={snapshot.regions[currentId]}
+          userLocation={location}
+          now={now}
+          night={night}
+          onClose={closeBooking}
+          onOpenCctv={openTargetCctv}
+          onShowWallet={showWallet}
+        />
+      )}
       {cctvTarget && (
         <CctvModal
           key={cctvTarget.key}
@@ -276,8 +391,10 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
         spotWeather={(spotId) => spotWeather(SPOT_BY_ID[spotId])}
         onOpenCctv={openRegionCctv}
         onShowSpots={showRegion}
+        nightTrip={tripMode === 'night'}
+        question={question}
       />
       <Toast message={toast} onDone={clearToast} />
-    </>
+    </BookingContext>
   );
 }

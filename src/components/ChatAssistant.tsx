@@ -65,6 +65,10 @@ interface ChatAssistantProps {
   spotWeather: (spotId: string) => DerivedWeather;
   onOpenCctv: (regionId: RegionId) => void;
   onShowSpots: (regionId: RegionId) => void;
+  /** 🌙 밤 여행 모드면 ‘오늘 밤’ 질문을 맨 앞 추천 질문으로 */
+  nightTrip?: boolean;
+  /** 홈 검색창에서 보낸 질문 (id가 바뀔 때마다 한 번 묻습니다) */
+  question?: { id: number; text: string } | null;
 }
 
 export function ChatAssistant({
@@ -76,6 +80,8 @@ export function ChatAssistant({
   spotWeather,
   onOpenCctv,
   onShowSpots,
+  nightTrip = false,
+  question = null,
 }: ChatAssistantProps) {
   const { t, lang, bcp47, place } = useI18n();
   const panelId = useId();
@@ -179,7 +185,7 @@ export function ChatAssistant({
   const ask = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
-    const reply = answerQuestion(text, { snapshot, currentId, plan, spotWeather });
+    const reply = answerQuestion(text, { snapshot, currentId, plan, spotWeather, now: new Date() });
     setMessages((list) => [
       ...list,
       { id: nextId.current++, role: 'user', text },
@@ -193,6 +199,17 @@ export function ChatAssistant({
       window.setTimeout(() => runAction(action), 450);
     }
   };
+
+  // 홈 검색창 질문: 최신 ask 함수로 한 번만 보냄
+  const askRef = useRef(ask);
+  useEffect(() => {
+    askRef.current = ask;
+  });
+  const questionId = question?.id;
+  const questionText = question?.text;
+  useEffect(() => {
+    if (questionId !== undefined && questionText) askRef.current(questionText);
+  }, [questionId, questionText]);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -245,7 +262,9 @@ export function ChatAssistant({
     }
   };
 
-  const quickPrompts = [t.chat.quick.sunny, t.chat.quick.coastWind, t.chat.quick.cctv];
+  const quickPrompts = nightTrip
+    ? [t.chat.quick.night, t.chat.quick.sunny, t.chat.quick.cctv]
+    : [t.chat.quick.sunny, t.chat.quick.night, t.chat.quick.coastWind, t.chat.quick.cctv];
 
   return (
     <>
@@ -268,7 +287,7 @@ export function ChatAssistant({
         <section
           id={panelId}
           aria-label={t.chat.title}
-          className="fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] m-0! top-[max(0.5rem,env(safe-area-inset-top))] z-40 flex flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-200 motion-safe:animate-modal-in md:inset-x-auto md:top-auto md:bottom-6 md:right-6 md:h-[min(640px,calc(100dvh-3rem))] md:w-[400px] md:rounded-3xl"
+          className="fixed inset-x-0 bottom-[calc(var(--nav-h)+var(--safe-bottom))] m-0! top-[max(0.5rem,var(--safe-top))] z-40 flex flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-200 motion-safe:animate-modal-in md:inset-x-auto md:top-auto md:bottom-6 md:right-6 md:h-[min(640px,calc(100dvh-3rem))] md:w-[400px] md:rounded-3xl"
         >
           <header className="flex items-start gap-3 border-b border-slate-100 px-4 py-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700">

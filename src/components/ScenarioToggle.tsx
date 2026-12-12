@@ -1,6 +1,6 @@
 import { FlaskConical, Radio, type LucideIcon } from 'lucide-react';
 import type { DataMode } from '../types/weather';
-import { HAS_KMA_KEY } from '../services/weatherApi';
+import { useApiStatus } from '../services/apiStatus';
 import { useI18n } from '../i18n/context';
 import { cn } from '../lib/cn';
 
@@ -18,7 +18,8 @@ interface ScenarioToggleProps {
 /** 실제 API 연결 전에도 바로 테스트할 수 있는 데이터 모드 전환 버튼 */
 export function ScenarioToggle({ mode, onChange }: ScenarioToggleProps) {
   const { t } = useI18n();
-  const text = (option: DataMode) =>
+  const { kma } = useApiStatus();
+  const text =(option: DataMode) =>
     option === 'live'
       ? { title: t.header.live, caption: t.header.liveCaption }
       : option === 'scenarioA'
@@ -33,7 +34,7 @@ export function ScenarioToggle({ mode, onChange }: ScenarioToggleProps) {
       {OPTIONS.map(({ mode: optionMode, icon: Icon }) => {
         const { title, caption } = text(optionMode);
         const active = mode === optionMode;
-        const disabled = optionMode === 'live' && !HAS_KMA_KEY;
+        const disabled = optionMode === 'live' && !kma;
         return (
           <button
             key={optionMode}

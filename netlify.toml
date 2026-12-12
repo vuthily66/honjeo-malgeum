@@ -1,19 +1,9 @@
 # Netlify 배포 설정 — 외부 API·CCTV 스트림을 같은 출처로 중계합니다 (vite.config.ts 프록시와 같은 경로)
+# /api/status · /api/kma/* · /api/its/* 는 netlify/functions/api.mjs 가 인증키를 붙여 중계합니다.
+# 키는 Netlify 사이트 설정 > Environment variables 에 KMA_API_KEY · ITS_CCTV_API_KEY 로 넣으세요.
 [build]
   command = "npm run build"
   publish = "dist"
-
-[[redirects]]
-  from = "/api/kma/*"
-  to = "https://apis.data.go.kr/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/its/*"
-  to = "https://openapi.its.go.kr:9443/:splat"
-  status = 200
-  force = true
 
 # 제주 재난안전대책본부 실시간 CCTV(HLS). 재생목록 안의 조각 주소도 /media/api/... 라 경로를 그대로 넘깁니다
 [[redirects]]

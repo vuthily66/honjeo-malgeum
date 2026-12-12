@@ -5,7 +5,26 @@
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
     "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
 
-  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -16px rgb(15 23 42 / 0.18);
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 14px 34px -18px rgb(13 95 216 / 0.28);
+  --shadow-photo: 0 18px 40px -20px rgb(15 23 42 / 0.55);
+
+  /*
+   * TravelSafe 느낌의 색: 앱 전체의 주 색(sky)을 맑은 로열 블루로 바꾸고,
+   * 제목 강조는 따뜻한 주황(--color-sunset)으로. 날씨 색(맑음 amber · 비 blue)은 그대로 둡니다.
+   * scripts/generate-night-theme.mjs 가 이 값을 읽어 밤 색상표도 맞춰 만듭니다.
+   */
+  --color-sky-50: #eff5ff;
+  --color-sky-100: #dbe8fe;
+  --color-sky-200: #bdd5fd;
+  --color-sky-300: #8fb9fb;
+  --color-sky-400: #5a95f5;
+  --color-sky-500: #2f75ec;
+  --color-sky-600: #0d5fd8;
+  --color-sky-700: #0b4db3;
+  --color-sky-800: #0f418f;
+  --color-sky-900: #123873;
+  --color-sky-950: #0d2349;
+  --color-sunset: #f28c28;
 
   /* 지도 날씨 효과 — 이동 거리는 SVG 패턴 타일 크기의 정수배라 끊김 없이 반복됩니다 */
   --animate-rain-pan: rain-pan 0.7s linear infinite;
@@ -127,6 +146,11 @@
   :root {
     /* 모바일 하단 탭 바 높이 (홈 바 영역 env(safe-area-inset-bottom)는 따로 더합니다) */
     --nav-h: 3.5rem;
+    /* 노치·홈 바 안전영역. 기기 목업 콘솔(/console/) 안에서는 앱이 목업 기기 값으로 바꿉니다 */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
   }
 
   html {
@@ -235,3 +259,159 @@
     display: none;
   }
 }
+
+/* NIGHT-THEME:START — scripts/generate-night-theme.mjs 가 만든 구역입니다. 직접 고치지 마세요 */
+@layer base {
+  /* 🌙 밤 여행 모드: Deep Navy 색상표 */
+  .night-trip {
+    color-scheme: dark;
+    /* 카드 바탕(bg-white)이 쓰는 값 → 남색 패널 */
+    --color-white: oklch(23% 0.045 265);
+    --color-slate-50: oklch(12.9% 0.042 264.695);
+    --color-slate-100: oklch(20.8% 0.042 265.755);
+    --color-slate-200: oklch(27.9% 0.041 260.031);
+    --color-slate-300: oklch(37.2% 0.044 257.287);
+    --color-slate-400: oklch(44.6% 0.043 257.281);
+    --color-slate-500: oklch(55.4% 0.046 257.417);
+    --color-slate-600: oklch(70.4% 0.04 256.788);
+    --color-slate-700: oklch(86.9% 0.022 252.894);
+    --color-slate-800: oklch(92.9% 0.013 255.508);
+    --color-slate-900: oklch(96.8% 0.007 247.896);
+    --color-slate-950: oklch(98.4% 0.003 247.858);
+    --color-sky-50: #0d2349;
+    --color-sky-100: #123873;
+    --color-sky-200: #0f418f;
+    --color-sky-300: #0b4db3;
+    --color-sky-700: #8fb9fb;
+    --color-sky-800: #bdd5fd;
+    --color-sky-900: #dbe8fe;
+    --color-sky-950: #eff5ff;
+    --color-amber-50: oklch(27.9% 0.077 45.635);
+    --color-amber-100: oklch(41.4% 0.112 45.904);
+    --color-amber-200: oklch(47.3% 0.137 46.201);
+    --color-amber-300: oklch(55.5% 0.163 48.998);
+    --color-amber-700: oklch(87.9% 0.169 91.605);
+    --color-amber-800: oklch(92.4% 0.12 95.746);
+    --color-amber-900: oklch(96.2% 0.059 95.617);
+    --color-amber-950: oklch(98.7% 0.022 95.277);
+    --color-blue-50: oklch(28.2% 0.091 267.935);
+    --color-blue-100: oklch(37.9% 0.146 265.522);
+    --color-blue-200: oklch(42.4% 0.199 265.638);
+    --color-blue-300: oklch(48.8% 0.243 264.376);
+    --color-blue-700: oklch(80.9% 0.105 251.813);
+    --color-blue-800: oklch(88.2% 0.059 254.128);
+    --color-blue-900: oklch(93.2% 0.032 255.585);
+    --color-blue-950: oklch(97% 0.014 254.604);
+    --color-emerald-50: oklch(26.2% 0.051 172.552);
+    --color-emerald-100: oklch(37.8% 0.077 168.94);
+    --color-emerald-200: oklch(43.2% 0.095 166.913);
+    --color-emerald-300: oklch(50.8% 0.118 165.612);
+    --color-emerald-700: oklch(84.5% 0.143 164.978);
+    --color-emerald-800: oklch(90.5% 0.093 164.15);
+    --color-emerald-900: oklch(95% 0.052 163.051);
+    --color-emerald-950: oklch(97.9% 0.021 166.113);
+    --color-rose-50: oklch(27.1% 0.105 12.094);
+    --color-rose-100: oklch(41% 0.159 10.272);
+    --color-rose-200: oklch(45.5% 0.188 13.697);
+    --color-rose-300: oklch(51.4% 0.222 16.935);
+    --color-rose-700: oklch(81% 0.117 11.638);
+    --color-rose-800: oklch(89.2% 0.058 10.001);
+    --color-rose-900: oklch(94.1% 0.03 12.58);
+    --color-rose-950: oklch(96.9% 0.015 12.422);
+    --color-orange-50: oklch(26.6% 0.079 36.259);
+    --color-orange-100: oklch(40.8% 0.123 38.172);
+    --color-orange-200: oklch(47% 0.157 37.304);
+    --color-orange-300: oklch(55.3% 0.195 38.402);
+    --color-orange-700: oklch(83.7% 0.128 66.29);
+    --color-orange-800: oklch(90.1% 0.076 70.697);
+    --color-orange-900: oklch(95.4% 0.038 75.164);
+    --color-orange-950: oklch(98% 0.016 73.684);
+    --color-red-50: oklch(25.8% 0.092 26.042);
+    --color-red-100: oklch(39.6% 0.141 25.723);
+    --color-red-200: oklch(44.4% 0.177 26.899);
+    --color-red-300: oklch(50.5% 0.213 27.518);
+    --color-red-700: oklch(80.8% 0.114 19.571);
+    --color-red-800: oklch(88.5% 0.062 18.334);
+    --color-red-900: oklch(93.6% 0.032 17.717);
+    --color-red-950: oklch(97.1% 0.013 17.38);
+    --color-yellow-50: oklch(28.6% 0.066 53.813);
+    --color-yellow-100: oklch(42.1% 0.095 57.708);
+    --color-yellow-200: oklch(47.6% 0.114 61.907);
+    --color-yellow-300: oklch(55.4% 0.135 66.442);
+    --color-yellow-700: oklch(90.5% 0.182 98.111);
+    --color-yellow-800: oklch(94.5% 0.129 101.54);
+    --color-yellow-900: oklch(97.3% 0.071 103.193);
+    --color-yellow-950: oklch(98.7% 0.026 102.212);
+    --color-violet-50: oklch(28.3% 0.141 291.089);
+    --color-violet-100: oklch(38% 0.189 293.745);
+    --color-violet-200: oklch(43.2% 0.232 292.759);
+    --color-violet-300: oklch(49.1% 0.27 292.581);
+    --color-violet-700: oklch(81.1% 0.111 293.571);
+    --color-violet-800: oklch(89.4% 0.057 293.283);
+    --color-violet-900: oklch(94.3% 0.029 294.588);
+    --color-violet-950: oklch(96.9% 0.016 293.756);
+    --color-lime-50: oklch(27.4% 0.072 132.109);
+    --color-lime-100: oklch(40.5% 0.101 131.063);
+    --color-lime-200: oklch(45.3% 0.124 130.933);
+    --color-lime-300: oklch(53.2% 0.157 131.589);
+    --color-lime-700: oklch(89.7% 0.196 126.665);
+    --color-lime-800: oklch(93.8% 0.127 124.321);
+    --color-lime-900: oklch(96.7% 0.067 122.328);
+    --color-lime-950: oklch(98.6% 0.031 120.757);
+    --color-cyan-50: oklch(30.2% 0.056 229.695);
+    --color-cyan-100: oklch(39.8% 0.07 227.392);
+    --color-cyan-200: oklch(45% 0.085 224.283);
+    --color-cyan-300: oklch(52% 0.105 223.128);
+    --color-cyan-700: oklch(86.5% 0.127 207.078);
+    --color-cyan-800: oklch(91.7% 0.08 205.041);
+    --color-cyan-900: oklch(95.6% 0.045 203.388);
+    --color-cyan-950: oklch(98.4% 0.019 200.873);
+    --color-indigo-50: oklch(25.7% 0.09 281.288);
+    --color-indigo-100: oklch(35.9% 0.144 278.697);
+    --color-indigo-200: oklch(39.8% 0.195 277.366);
+    --color-indigo-300: oklch(45.7% 0.24 277.023);
+    --color-indigo-700: oklch(78.5% 0.115 274.713);
+    --color-indigo-800: oklch(87% 0.065 274.039);
+    --color-indigo-900: oklch(93% 0.034 272.788);
+    --color-indigo-950: oklch(96.2% 0.018 272.314);
+    --color-green-50: oklch(26.6% 0.065 152.934);
+    --color-green-100: oklch(39.3% 0.095 152.535);
+    --color-green-200: oklch(44.8% 0.119 151.328);
+    --color-green-300: oklch(52.7% 0.154 150.069);
+    --color-green-700: oklch(87.1% 0.15 154.449);
+    --color-green-800: oklch(92.5% 0.084 155.995);
+    --color-green-900: oklch(96.2% 0.044 156.743);
+    --color-green-950: oklch(98.2% 0.018 155.826);
+  }
+}
+/* 흰 글자·흰 테두리·영상 위 반투명 흰색은 밤에도 진짜 흰색 */
+.night-trip .text-white {
+  color: #fff;
+}
+.night-trip :is(.ring-white) {
+  --tw-ring-color: #fff;
+}
+.night-trip .border-white {
+  border-color: #fff;
+}
+.night-trip .fill-white\/30 {
+  fill: rgb(255 255 255 / 0.3);
+}
+.night-trip .bg-white\/10 {
+  background-color: rgb(255 255 255 / 0.1);
+}
+.night-trip .hover\:bg-white\/20:hover {
+  background-color: rgb(255 255 255 / 0.2);
+}
+/* 진한 버튼(bg-slate-900 + 흰 글자)은 밤에 밝은 버튼이 되므로 글자를 남색으로 */
+.night-trip :is(.bg-slate-700, .bg-slate-800, .bg-slate-900, .bg-slate-950).text-white {
+  color: oklch(20.8% 0.042 265.755);
+}
+/* 영상 위 어두운 덮개·알림 토스트는 밤에도 어둡게 */
+.night-trip .bg-slate-900\/70 {
+  background-color: rgb(15 23 42 / 0.7);
+}
+.night-trip .bg-slate-900\/95 {
+  background-color: rgb(15 23 42 / 0.95);
+}
+/* NIGHT-THEME:END */

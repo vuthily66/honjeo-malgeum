@@ -7,6 +7,8 @@ import { TONE_STYLES } from '../lib/styles';
 import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { WeatherIcon } from './WeatherIcon';
+import { PhotoImg } from './PhotoImg';
+import { regionPhoto } from '../data/photos';
 
 interface RegionCardProps {
   region: Region;
@@ -40,9 +42,8 @@ export function RegionCard({
   return (
     <article
       className={cn(
-        'relative flex flex-col rounded-2xl border p-3 transition duration-200 sm:p-4',
-        tone.surface,
-        selected ? 'shadow-lg ring-2 ring-slate-900 ring-offset-2' : 'shadow-xs hover:-translate-y-0.5 hover:shadow-md',
+        'relative flex flex-col overflow-hidden rounded-3xl bg-white p-3 transition duration-200 sm:p-4',
+        selected ? 'shadow-lg ring-2 ring-sky-600 ring-offset-2' : 'shadow-soft ring-1 ring-slate-100 hover:-translate-y-0.5 hover:shadow-md',
       )}
     >
       {/* 카드 전체를 덮는 선택 버튼 (CCTV 버튼은 위에 겹쳐 따로 누를 수 있음) */}
@@ -51,9 +52,14 @@ export function RegionCard({
         aria-pressed={selected}
         aria-label={t.regionCard.select({ name, cond: conditionLabel(weather, t), temp: round1(weather.temp) })}
         onClick={onSelect}
-        className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+        className="absolute inset-0 z-[1] rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
       />
 
+      {/* 권역 사진 띠 */}
+      <div className="relative -mx-3 -mt-3 mb-2.5 h-20 sm:-mx-4 sm:-mt-4 sm:h-24">
+        <PhotoImg photo={regionPhoto(region.id)} className="absolute inset-0 size-full" />
+        <span aria-hidden className={cn('absolute inset-x-0 bottom-0 h-1.5', tone.swatch)} />
+      </div>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-extrabold text-slate-900 sm:text-base">{name}</h3>

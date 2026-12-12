@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Dashboard } from './components/Dashboard';
@@ -6,24 +6,31 @@ import { BottomNav, type AppTab, type NavItem } from './components/BottomNav';
 import { LoadingPanel, NoticeBanner } from './components/StatusPanels';
 import { useJejuWeather } from './hooks/useJejuWeather';
 import { useUserLocation } from './hooks/useUserLocation';
+import { useTripMode } from './hooks/useTripMode';
+import { NightSuggestion } from './components/TripModeToggle';
 import { useI18n } from './i18n/context';
 import { apiErrorText } from './i18n/labels';
 import { cn } from './lib/cn';
+import { onConsoleCommand, postToConsole, type ConsoleCommand } from './lib/consoleBridge';
 
-/** 홈 화면 바로가기(manifest shortcuts)·공유 주소의 ?tab=map|cctv|ai 로 시작 화면을 고릅니다 */
+/** 홈 화면 바로가기(manifest shortcuts)·공유 주소의 ?tab=map|cctv|tickets|ai 로 시작 화면을 고릅니다 */
 function initialNav(): { tab: AppTab; chat: boolean } {
   const value = new URLSearchParams(window.location.search).get('tab');
-  if (value === 'map' || value === 'cctv') return { tab: value, chat: false };
+  if (value === 'map' || value === 'cctv' || value === 'tickets') return { tab: value, chat: false };
   return { tab: 'home', chat: value === 'ai' };
 }
 
-export default function App() {
-  const { t } = useI18n();
+/** onPhoneView: PC 넓은 화면에서 폰 목업 화면으로 돌아가는 버튼 (Root가 넘겨 줌) */
+export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
+  const { t, lang, setLang } = useI18n();
   const { mode, setMode, snapshot, isLoading, refresh } = useJejuWeather();
   const [tab, setTab] = useState<AppTab>(() => initialNav().tab);
   const [chatOpen, setChatOpen] = useState(() => initialNav().chat);
   // 시나리오를 바꿔 Dashboard가 새로 그려져도 GPS 추적·테스트 위치는 그대로 유지
   const userLocation = useUserLocation();
+  // ☀️ 낮 여행 / 🌙 밤 여행 (저녁 18~05시에는 밤 여행을 제안)
+  const trip = useTripMode();
+  useEffect(() => postToConsole({ type: 'theme', night: trip.mode === 'night' }), [trip.mode]);
   // 다른 모드의 데이터를 불러오는 동안에는 이전 모드 화면 대신 로딩 패널을 보여줍니다
   const switching = isLoading && snapshot !== null && snapshot.mode !== mode;
   const visible = switching ? null : snapshot;
@@ -43,6 +50,31 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
+  // ── 기기 목업 콘솔(/console/) 안에서 열렸을 때: 콘솔의 화면 이동·언어 명령을 받고 지금 화면을 알려 줌 ──
+  const screen = chatOpen ? 'ai' : tab;
+  const consoleHandler = useRef<(command: ConsoleCommand) => void>(() => undefined);
+  useEffect(() => {
+    consoleHandler.current = (command) => {
+      if (command.type === 'lang') setLang(command.value);
+      if (command.type !== 'go') return;
+      if (command.id === 'ai') {
+        setChatOpen(true);
+        return;
+      }
+      setChatOpen(false);
+      changeTab(command.id);
+    };
+  });
+  useEffect(() => {
+    const stop = onConsoleCommand((command) => consoleHandler.current(command));
+    postToConsole({ type: 'ready', lang });
+    return stop;
+    // 처음 한 번만: 그 뒤 언어 변화는 아래 효과가 알림
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => postToConsole({ type: 'screen', id: screen }), [screen]);
+  useEffect(() => postToConsole({ type: 'lang', value: lang }), [lang]);
+
   const selectNav = (item: NavItem) => {
     if (item === 'ai') {
       setChatOpen((open) => !open);
@@ -55,7 +87,7 @@ export default function App() {
 
   // 모바일: 바깥 상자 아래를 하단 탭 바 높이 + 홈 바 영역만큼 비워 마지막 내용이 가리지 않게
   return (
-    <div className="min-h-dvh bg-linear-to-b from-sky-50 via-slate-50 to-slate-50 pb-[calc(var(--nav-h)+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:pb-0">
+    <div className="min-h-dvh bg-white pb-[calc(var(--nav-h)+var(--safe-bottom))] pl-[var(--safe-left)] pr-[var(--safe-right)] md:pb-0">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:shadow-lg"
@@ -69,8 +101,20 @@ export default function App() {
         isLoading={isLoading}
         onRefresh={refresh}
         compactOnMobile={tab !== 'home'}
+        onPhoneView={onPhoneView}
+        tripMode={trip.mode}
+        onTripModeChange={trip.setMode}
       />
       <main id="main" className="mx-auto max-w-7xl space-y-6 px-4 py-4 sm:px-6 md:py-6 lg:px-8">
+        {trip.suggestNight && (
+          <NightSuggestion
+            onAccept={() => {
+              trip.setMode('night');
+              changeTab('home');
+            }}
+            onDismiss={trip.dismissSuggestion}
+          />
+        )}
         {visible?.fallbackReason && (
           <NoticeBanner reason={apiErrorText(visible.fallbackCode, visible.fallbackReason, t)} onRetry={refresh} />
         )}
@@ -83,6 +127,7 @@ export default function App() {
             chatOpen={chatOpen}
             onChatOpenChange={setChatOpen}
             userLocation={userLocation}
+            tripMode={trip.mode}
           />
         ) : (
           <LoadingPanel />

@@ -1,4 +1,4 @@
-# 제주 맑음 대피소 · Jeju Weather Escape
+# 혼저맑음 (Honjeo Malgeum) · 제주 실시간 날씨 대피소 & 여행 가이드
 
 > 지금 비 와도 25분만 가면 햇빛 쨍쨍!
 
@@ -23,9 +23,11 @@ React 19 · TypeScript · Vite 7 · Tailwind CSS v4 · lucide-react
 | 📍 내 위치로 자동 설정 | GPS로 지금 있는 권역(6곳 중)을 찾아 현재 위치로 정하고, 그 자리에서 가장 가까운 맑은 곳을 바로 알려 줌 (HTTPS 또는 localhost에서만 동작) |
 | 지도 위 내 위치 | `watchPosition`으로 따라가는 파란 점(물결 효과) + 지금 맑은 관광지 중 직선거리(하버사인)로 가장 가까운 곳까지 움직이는 점선과 거리·차로 걸리는 시간(직선거리×1.35, 평균 시속 45km 어림). 지도 오른쪽 아래 ⌖ 버튼은 GPS를 새로 받아 그 권역을 고르고 확대. 제주도 밖이거나 위치 권한이 없으면 제주국제공항(제주시권)을 기본 위치로 씀. 왼쪽 위 `GPS 테스트 위치` 메뉴로 실제 GPS · 제주시(공항) · 중문을 바로 바꿔 볼 수 있음 |
 | 앱 설치 (PWA) | `public/manifest.json` + 서비스 워커(`public/sw.js`). 안드로이드 Chrome은 [설치] 버튼, iPhone Safari는 ‘공유 → 홈 화면에 추가’ 안내 카드. 홈 화면에서 열면 주소창 없이 열리고, 화면 파일을 캐시해 바로 뜸 (날씨 API·CCTV 영상은 캐시하지 않고 늘 실시간). 아이콘은 `npm run icons`로 다시 만들 수 있음 |
+| 디자인 · 사진 | TravelSafe 여행 앱 느낌: 흰 바탕 + 로열 블루(`--color-sky-*`를 `src/index.css`에서 바꿈) + 제목 둘째 줄 주황(`text-sunset`), 알약 모양 버튼, 둥근 사진 카드와 반투명 이름표. 홈은 인사 → 큰 제목 → 검색창(→ AI 도우미에게 질문) → 동그란 권역 사진 → 오늘의 맑음 대피소 사진 카드 → 지금 가기 좋은 관광지(분류 칩 + 가로로 넘기는 사진 카드) 순서. 사진 31장은 위키미디어 공용의 자유 라이선스(CC0 · CC BY · CC BY-SA) 사진을 가로 720px로 줄여 `public/photos/`에 넣었고, 목록·저작자·라이선스는 `src/data/photos.ts`와 바닥글 ‘사진 출처’에 있음. 사진이 없는 관광지는 권역 사진을 씀 |
+| 🌙 밤 여행 모드 | 헤더의 `☀️ 낮 여행 \| 🌙 밤 여행` 전환. 기기 시계로 18:00~05:00이면 밤 여행을 권하는 띠가 뜸(자동 전환은 안 함, 고른 모드는 그날 저녁까지만 기억). 켜면 Deep Navy 색상표(`.night-trip`, `scripts/generate-night-theme.mjs`가 `src/index.css`에 생성) + 지도에 야간 관광지 불빛 + 홈에 야간 관광지 13곳 카드(`src/data/nightSpots.ts`): 분류(야시장·야경 명소·빛 테마파크·별 관측), 운영 시간, 영업 상태(영업중 / 입장마감 임박 45분 전 / 영업 전 / 영업 종료 / 상시 개방, 제주 시각 기준), 밤 기온·체감온도·바람·하늘, 날씨 태그(☔ 비 오는 밤 추천 · ☔ 우천 시 실내 추천 · ✨ 별 보기 좋은 밤 · 💨 강풍 주의). 규칙은 `src/lib/nightLogic.ts`. **운영 시간은 대략적인 값**이라 계절·행사에 따라 다를 수 있음 |
 | AI 날씨 도우미 | 오른쪽 아래 버튼 (휴대폰은 하단 `AI 가이드` 탭). 글·음성으로 질문(“지금 제일 맑은 곳은?”, “Sơn San thời tiết?”, “ソンサンの天気は？”) → 화면의 실시간/시뮬레이션 데이터로 답하고 소리로 읽어 줌. 음성 인식·합성 언어가 화면 언어(ko-KR, en-US, vi-VN, zh-CN, ja-JP, ru-RU)를 따름 |
 
-- **AI 날씨 도우미는 외부 AI(LLM)를 쓰지 않는 규칙 기반 도우미**입니다. 6개 언어 핵심어로 질문 의도(맑은 곳·지역 날씨·해변 바람·바람·비·CCTV)를 고르고, 다국어 지명 매처(`src/i18n/placeAliases.ts`)가 “Sơn San”·“城山”·“ソンサン”·“Сонсан”처럼 언어마다 다르게 받아 적힌 지명도 같은 권역으로 알아듣습니다. 읽기 전에 `formatTextForSpeech()`(`src/i18n/speech.ts`)가 `°C`·`m/s`를 언어별 말(도 / degrees Celsius / độ C / 摄氏度 …)로 바꿉니다. 음성 인식은 Chrome·Edge·Safari에서 동작하며, 기기에 해당 언어 음성이 없으면 기본 음성으로 읽고 안내를 띄웁니다.
+- **AI 날씨 도우미는 외부 AI(LLM)를 쓰지 않는 규칙 기반 도우미**입니다. 6개 언어 핵심어로 질문 의도(맑은 곳·지역 날씨·해변 바람·바람·비·CCTV·오늘 밤 갈 곳)를 고르고 — 예: “Tối nay ở Jeju đi đâu chơi không bị dính mưa?” → 지금 영업 중인 야간 관광지 3곳을 운영 시간·상태와 함께, 비가 오면 지붕 있는 곳부터 — 다국어 지명 매처(`src/i18n/placeAliases.ts`)가 “Sơn San”·“城山”·“ソンサン”·“Сонсан”처럼 언어마다 다르게 받아 적힌 지명도 같은 권역으로 알아듣습니다. 읽기 전에 `formatTextForSpeech()`(`src/i18n/speech.ts`)가 `°C`·`m/s`를 언어별 말(도 / degrees Celsius / độ C / 摄氏度 …)로 바꿉니다. 음성 인식은 Chrome·Edge·Safari에서 동작하며, 기기에 해당 언어 음성이 없으면 기본 음성으로 읽고 안내를 띄웁니다.
 - **API 키 없이도 바로 동작**합니다. 키가 없으면 시나리오 A 시뮬레이션으로 시작하고, 실시간 모드에서 호출이 실패해도 시뮬레이션으로 자동 전환되며 화면에 사유를 표시합니다.
 - 시뮬레이션은 제주 평년 기온(월·시각 보간), 권역 기후 편차, 해발고도(0.65°C/100m), 지형별 바람(해안↑·오름↑·숲길↓)을 반영하고 10분마다 미세하게 변합니다. **실제 관측값이 아니므로** 화면에 항상 `시뮬레이션` 표시가 붙습니다.
 
@@ -48,18 +50,39 @@ npm run dev
 | `npm run preview` | 빌드 결과 미리보기 (API 프록시 포함, 포트 4173) |
 | `npm start` | 배포용 서버 실행 — 빌드 결과 + API·CCTV 중계 (포트 3000, 먼저 `npm run build`) |
 
+### PC에서 열면 폰 목업 화면
+
+마우스로 쓰는 PC(창 너비 560px 이상)에서 앱 주소(`/`)를 열면, 휴대폰 목업 안에서 앱이 그대로 돌아갑니다. 창이 1024px보다 좁으면 왼쪽 패널 대신 위쪽 한 줄(기기 선택 · PC 화면으로 보기)만 보입니다. 휴대폰·태블릿 터치 화면과 설치한 앱 창에서는 예전처럼 앱이 화면 가득 열립니다.
+
+- 왼쪽 패널: 화면 바로가기(홈·지도·CCTV·AI) · 기기(iPhone 15 Pro / 13 mini / Galaxy S23) · 6개 언어. 앱 안에서 탭이나 언어를 바꿔도 패널이 따라옵니다.
+- `PC 화면으로 보기`로 넓은 화면으로 바꿀 수 있고, 그 화면 오른쪽 위 `폰 화면으로 보기`로 돌아옵니다 (선택은 브라우저에 저장). 주소에 `?view=desktop` / `?view=phone`을 붙여 바로 고를 수도 있습니다.
+- 코드: `src/Root.tsx` (어느 화면을 보여 줄지) · `src/components/PhoneShell.tsx` (목업) · `src/lib/devices.ts` (기기 치수).
+
+### 기기 목업 콘솔 (`/console/`)
+
+성읍민속마을 안내 서비스 초기 구성(커밋 `17f8c00`)의 콘솔을 가져와 이 앱에 맞춘 미리보기 화면입니다. 개발 서버나 `npm start`를 띄운 뒤 <http://localhost:5173/console/> (또는 `:3000/console/`)을 엽니다.
+
+- 기기 목업: iPhone 15 Pro · iPhone 13 mini · Galaxy S23 (상태바·다이내믹 아일랜드/노치/펀치홀·홈 바 포함). 기기를 바꾸면 앱의 위·아래 안전영역도 그 기기 값으로 바뀝니다.
+- 하단 플로우: 홈 / 대피소 → 제주 지도 → 실시간 CCTV → AI 가이드. 칸을 누르거나 ◀ ▶ (키보드 ← →)로 화면을 옮기고, 앱 안에서 탭을 눌러도 플로우가 따라옵니다.
+- 위쪽 `언어`로 6개 언어를 바로 바꿔 볼 수 있습니다.
+- 파일: `public/console/` (화면 목록은 `flow.js`, 기기는 `devices.js`). 앱과의 연결은 `src/lib/consoleBridge.ts` — 같은 출처의 콘솔 iframe 안(`?console=1`)에서만 동작합니다.
+
 ## 실시간 데이터 연결
 
-`.env.example`을 `.env`로 복사한 뒤 키를 넣고 개발 서버를 다시 시작하세요.
+`.env.example`을 `.env`로 복사한 뒤 키를 넣고 개발 서버(또는 `npm start`)를 다시 시작하세요.
 
 ```dotenv
 # 공공데이터포털 「기상청_단기예보 ((구)_동네예보) 조회서비스」 일반 인증키
 # Encoding 키·Decoding 키 어느 쪽을 넣어도 됩니다.
-VITE_KMA_API_KEY=
+KMA_API_KEY=
 
 # 국가교통정보센터(ITS) 오픈API 인증키 — CCTV 정보
-VITE_ITS_CCTV_API_KEY=
+ITS_CCTV_API_KEY=
 ```
+
+> 🔒 **인증키는 서버에만 있습니다.** 브라우저는 `/api/kma/...`, `/api/its/...`만 부르고, 키는 중계 서버(`server/apiProxy.mjs`)가 붙입니다. 그래서 키는 빌드된 JS에도, 브라우저가 보내는 주소에도 들어가지 않습니다. 이름 앞에 `VITE_`를 붙이지 마세요 — `VITE_` 값은 화면 코드에 들어갈 수 있습니다. (예전 이름 `VITE_KMA_API_KEY`·`VITE_ITS_CCTV_API_KEY`도 서버에서만 읽어 그대로 동작하지만, 새 이름으로 바꾸는 것을 권장합니다.)
+>
+> 중계는 앱이 쓰는 오퍼레이션(`getUltraSrtNcst`·`getUltraSrtFcst`·`getVilageFcst`, ITS `cctvInfo`)만 허용하고, 같은 질문은 잠깐 캐시해 호출 한도를 아낍니다. 화면은 `/api/status`로 키가 *있는지만* 확인합니다.
 
 - 기상청 키는 [공공데이터포털](https://www.data.go.kr)에서 위 서비스를 활용 신청하면 발급됩니다. 승인 직후 한동안은 `SERVICE_KEY_IS_NOT_REGISTERED_ERROR`가 날 수 있어요.
 - ITS 키는 [국가교통정보센터](https://www.its.go.kr) 오픈API에서 발급받습니다.
@@ -103,22 +126,22 @@ VITE_ITS_CCTV_API_KEY=
 
 | 경로 | 중계 대상 |
 | --- | --- |
-| `/api/kma/**` | `https://apis.data.go.kr/**` |
-| `/api/its/**` | `https://openapi.its.go.kr:9443/**` |
+| `/api/status` | 키 설정 여부 `{ kma, its }` (키 값은 보내지 않음) |
+| `/api/kma/**` | `https://apis.data.go.kr/**` (서버가 `serviceKey` 붙임) |
+| `/api/its/**` | `https://openapi.its.go.kr:9443/**` (서버가 `apiKey` 붙임) |
 | `/media/api/**` | `http://59.8.86.94:8080/media/api/**` (재난안전대책본부 CCTV, 경로 그대로) |
 
 개발(`npm run dev`)·미리보기(`npm run preview`)에서는 `vite.config.ts`가 중계하고, 배포할 때는 아래 중 하나를 쓰세요. 셋 다 같은 경로를 중계하도록 설정해 두었습니다.
 
 | 배포 방법 | 설정 파일 | 하는 일 |
 | --- | --- | --- |
-| **Node 서버** (VPS, Render, Railway, Fly.io 등) | `server.mjs` | `npm run build` 후 `npm start` (기본 포트 3000, `PORT`로 변경). 의존성 없이 정적 파일 + 중계를 함께 처리 |
-| **Vercel** | `vercel.json` | 저장소를 연결하면 빌드·중계(rewrites)가 자동 적용 |
-| **Netlify** | `netlify.toml` | 저장소를 연결하면 빌드·중계(proxy redirects)가 자동 적용 |
+| **Node 서버** (VPS, Render, Railway, Fly.io 등) | `server.mjs` | `npm run build` 후 `npm start` (기본 포트 3000, `PORT`로 변경). 의존성 없이 정적 파일 + 중계를 함께 처리. 키는 환경 변수나 같은 폴더의 `.env`에서 읽음 |
+| **Vercel** | `vercel.json` · `api/proxy.mjs` | 저장소를 연결하면 빌드 · API 중계 함수 · CCTV rewrites가 자동 적용 |
+| **Netlify** | `netlify.toml` · `netlify/functions/api.mjs` | 저장소를 연결하면 빌드 · API 중계 함수 · CCTV redirects가 자동 적용 |
 
-- 환경 변수(`VITE_KMA_API_KEY` 등)는 **빌드할 때** 들어가므로, Vercel·Netlify에서는 프로젝트 설정의 Environment Variables에 넣은 뒤 다시 배포하세요.
-- GitHub Pages처럼 중계 기능이 없는 정적 호스팅에서는 영상·실시간 날씨가 나오지 않습니다. 이 경우 위 경로를 중계하는 서버를 따로 두고 `VITE_KMA_BASE_URL` / `VITE_ITS_BASE_URL` / `VITE_JEJU_CCTV_BASE_URL`로 그 주소를 지정하세요. CCTV 중계는 재생목록 안의 조각 주소(`/media/api/v1/ts/...`)도 같은 경로로 넘겨야 합니다. (Cloudflare Workers는 IP 주소로 된 대상에 접속할 수 없어 CCTV 중계에 쓸 수 없습니다.)
+- Vercel·Netlify에서는 프로젝트 설정의 Environment Variables에 `KMA_API_KEY` · `ITS_CCTV_API_KEY`를 넣으세요. 키는 함수가 **요청할 때** 읽으므로 다시 빌드하지 않아도 되지만, 새 값이 함수에 반영되도록 한 번 다시 배포하는 것이 안전합니다.
+- GitHub Pages처럼 중계 기능이 없는 정적 호스팅에서는 영상·실시간 날씨가 나오지 않습니다. 이 경우 위 경로를 중계하는 서버를 따로 두고(그 서버가 인증키를 붙여야 함) `VITE_KMA_BASE_URL` / `VITE_ITS_BASE_URL` / `VITE_JEJU_CCTV_BASE_URL`로 그 주소를 지정하세요. CCTV 중계는 재생목록 안의 조각 주소(`/media/api/v1/ts/...`)도 같은 경로로 넘겨야 합니다. (Cloudflare Workers는 IP 주소로 된 대상에 접속할 수 없어 CCTV 중계에 쓸 수 없습니다.)
 - 공공기관 서버가 해외 IP를 막는 경우가 있어, 중계 서버는 한국 리전(예: Vercel `icn1`, 국내 VPS)에 두는 것이 안전합니다.
-- ⚠️ `VITE_`로 시작하는 변수는 빌드된 JS에 **그대로 포함**됩니다. 공개 배포 시에는 인증키를 프록시 서버 쪽에서 붙이도록 바꾸는 것을 권장합니다.
 
 ### 문제 해결
 
@@ -126,7 +149,8 @@ VITE_ITS_CCTV_API_KEY=
 | --- | --- |
 | `API 미연결 → 시뮬레이션` 배지 | 배지에 마우스를 올리거나 화면 상단 안내에서 실패 사유를 확인하세요 |
 | `SERVICE_KEY_IS_NOT_REGISTERED_ERROR` | 활용 신청 승인 전이거나 키를 잘못 넣은 경우 |
-| ITS 호출 시 인증서 오류 (`unable to verify the first certificate`) | ITS 서버의 인증서 체인 문제로 Node 프록시가 연결을 거부하는 경우입니다. **로컬 개발에서만** `vite.config.ts`의 `/api/its` 항목에 `secure: false`를 추가해 보세요 |
+| ITS 호출 시 인증서 오류 (`unable to verify the first certificate`) | ITS 서버의 인증서 체인 문제로 Node가 연결을 거부하는 경우입니다. 서버 로그의 `[api]` 줄을 확인하고, 빠진 중간 인증서를 받아 `NODE_EXTRA_CA_CERTS`로 지정하세요 (인증서 검사를 끄지는 마세요) |
+| 키를 넣었는데 `실시간`이 꺼져 있음 | `/api/status`를 열어 `"kma": true`인지 확인하세요. `.env`를 고친 뒤에는 서버를 다시 시작해야 합니다 |
 | CCTV 영상이 재생되지 않음 | 중계가 있는 방법(`npm run dev`·`preview`·`start`, Vercel, Netlify)으로 열었는지 확인하세요. 해당 카메라가 송출을 멈춘 경우도 있어요. 화면의 `새 창에서 열기`로 원본 페이지를 확인하세요 |
 
 ## 시뮬레이션 시나리오

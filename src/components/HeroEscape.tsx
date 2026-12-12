@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Car, Cctv, ChevronDown, LoaderCircle, MapPinned, Moon, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Car, Cctv, ChevronDown, LoaderCircle, MapPin, MapPinned, Moon, Sparkles } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot, WeatherTone } from '../types/weather';
 import { REGIONS, spotsOf } from '../data/jeju';
 import { assessSpot, conditionEmoji, type EscapeOption, type EscapePlan } from '../lib/weatherLogic';
@@ -10,6 +10,8 @@ import { useI18n } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
 import { fill } from '../i18n/rich';
 import { WeatherIcon } from './WeatherIcon';
+import { PhotoImg } from './PhotoImg';
+import { regionPhoto } from '../data/photos';
 
 interface HeroEscapeProps {
   snapshot: WeatherSnapshot;
@@ -25,13 +27,6 @@ interface HeroEscapeProps {
   onShowSpots: (id: RegionId) => void;
   onOpenCctv: (id: RegionId) => void;
 }
-
-const HERO_BACKDROP: Record<EscapePlan['kind'], string> = {
-  escape: 'from-blue-100/70 via-white to-amber-100/80',
-  stay: 'from-amber-100/80 via-white to-amber-50',
-  dry: 'from-blue-100/70 via-white to-slate-100',
-  none: 'from-slate-100 via-white to-blue-50',
-};
 
 const temp = (weather: DerivedWeather) => `${Math.round(weather.temp)}°C`;
 
@@ -59,16 +54,21 @@ export function HeroEscape({
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft"
+      className="relative overflow-hidden rounded-[2rem] bg-white shadow-soft ring-1 ring-slate-100"
     >
-      <div aria-hidden className={cn('absolute inset-0 bg-linear-to-br', HERO_BACKDROP[plan.kind])} />
-      <div
-        aria-hidden
-        className="absolute -right-16 -top-16 size-64 rounded-full bg-amber-200/40 blur-3xl motion-safe:animate-sun-pulse"
-      />
+      <div className="relative grid gap-5 p-4 sm:p-6 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
+        {/* 큰 사진 카드: 휴대폰에서는 맨 위, 넓은 화면에서는 오른쪽 위 */}
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+          <DestinationPhoto
+            regionId={targetId}
+            weather={snapshot.regions[targetId]}
+            minutes={plan.primary?.minutes ?? null}
+            night={night}
+            onOpen={() => onShowSpots(targetId)}
+          />
+        </div>
 
-      <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
-        <div className="min-w-0">
+        <div className="min-w-0 px-1 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:px-0">
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="current-region" className="text-sm font-bold text-slate-600">
               {t.hero.whereAreYou}
@@ -78,7 +78,7 @@ export function HeroEscape({
                 id="current-region"
                 value={currentId}
                 onChange={(event) => onCurrentChange(event.target.value as RegionId)}
-                className="w-full max-w-full appearance-none truncate rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm font-bold text-slate-800 shadow-xs transition hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+                className="w-full max-w-full appearance-none truncate rounded-full border-[1.5px] border-sky-300 bg-white py-2 pl-4 pr-9 text-sm font-bold text-slate-800 shadow-xs transition hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
               >
                 {REGIONS.map((region) => {
                   const weather = snapshot.regions[region.id];
@@ -106,7 +106,7 @@ export function HeroEscape({
               onClick={onLocate}
               disabled={locating}
               aria-busy={locating}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-bold text-sky-700 shadow-xs ring-1 ring-sky-200 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-70"
+              className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3.5 py-2 text-sm font-bold text-sky-700 ring-1 ring-sky-200 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-70"
             >
               {locating && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
               {locating ? t.dashboard.locating : t.hero.locate}
@@ -132,7 +132,7 @@ export function HeroEscape({
             <button
               type="button"
               onClick={() => onShowSpots(targetId)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-center text-sm font-bold text-white shadow-md shadow-sky-200 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-600 px-6 py-3.5 text-center text-sm font-bold text-white shadow-md shadow-sky-200 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
             >
               <MapPinned aria-hidden className="size-4 shrink-0" />
               {t.hero.showSpots}
@@ -140,7 +140,7 @@ export function HeroEscape({
             <button
               type="button"
               onClick={() => onOpenCctv(targetId)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-center text-sm font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+              className="inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-sky-500 bg-white px-6 py-3 text-center text-sm font-bold text-sky-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
             >
               <Cctv aria-hidden className="size-4 shrink-0 text-rose-500" />
               {t.hero.checkCctv}
@@ -150,7 +150,7 @@ export function HeroEscape({
           {plan.alternatives.length > 0 && <Alternatives plan={plan} onPick={onShowSpots} />}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2">
           {plan.primary ? (
             <RouteCard currentId={currentId} currentWeather={snapshot.regions[currentId]} option={plan.primary} now={now} night={night} />
           ) : (
@@ -262,6 +262,52 @@ function HeroSubline({ plan, targetId, goodSpotNames, now, night }: HeroSublineP
   );
 }
 
+/* ───────── 목적지 사진 카드 ───────── */
+
+interface DestinationPhotoProps {
+  regionId: RegionId;
+  weather: DerivedWeather;
+  minutes: number | null;
+  night: boolean;
+  onOpen: () => void;
+}
+
+function DestinationPhoto({ regionId, weather, minutes, night, onOpen }: DestinationPhotoProps) {
+  const { t, place } = useI18n();
+  const region = place.region(regionId);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${region.name} · ${t.hero.showSpots}`}
+      className="group relative block h-56 w-full overflow-hidden rounded-[1.75rem] text-left shadow-photo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:h-64"
+    >
+      <PhotoImg photo={regionPhoto(regionId)} className="absolute inset-0 size-full transition duration-700 group-hover:scale-105" />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+      <span className="absolute left-3 top-3 rounded-full bg-white/85 px-3 py-1 text-xs font-extrabold text-sky-700 backdrop-blur-sm">
+        {t.home.destTitle}
+      </span>
+      <span className="absolute right-3 top-3 grid size-9 place-items-center rounded-xl bg-white/85 text-slate-800 shadow-sm backdrop-blur-sm">
+        <ArrowUpRight aria-hidden className="size-5" />
+      </span>
+      <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 rounded-2xl border border-white/25 bg-white/15 px-4 py-3 text-[#ffffff] backdrop-blur-md">
+        <span className="min-w-0">
+          <span className="block truncate text-xl font-extrabold">{region.name}</span>
+          <span className="mt-0.5 flex items-center gap-1 truncate text-xs font-medium opacity-90">
+            <MapPin aria-hidden className="size-3.5 shrink-0" />
+            {region.direction}
+            {minutes ? <> · {t.common.byCar(minutes)}</> : null}
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5">
+          <WeatherIcon weather={weather} night={night} className="size-7" colored={false} />
+          <span className="text-2xl font-extrabold tabular-nums">{Math.round(weather.temp)}°</span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
 /* ───────── 이동 경로 카드 ───────── */
 
 interface RouteCardProps {
@@ -275,7 +321,7 @@ interface RouteCardProps {
 function RouteCard({ currentId, currentWeather, option, now, night }: RouteCardProps) {
   const { t } = useI18n();
   return (
-    <div className="rounded-2xl bg-white/85 p-4 shadow-sm ring-1 ring-slate-200 backdrop-blur-sm">
+    <div className="rounded-3xl bg-slate-50 p-4 ring-1 ring-slate-100">
       <p className="text-xs font-bold text-slate-500">{t.hero.routeTitle}</p>
       <div className="mt-3">
         <RouteStop label={t.hero.here} regionId={currentId} weather={currentWeather} night={night} />
@@ -307,7 +353,7 @@ function RouteStop({ label, regionId, weather, night, highlight }: RouteStopProp
   return (
     <div
       className={cn(
-        'flex items-center gap-3 rounded-xl border px-3 py-2.5',
+        'flex items-center gap-3 rounded-2xl border px-3 py-2.5',
         tone.surface,
         highlight && 'shadow-md shadow-amber-100',
       )}
@@ -365,7 +411,7 @@ interface IslandOverviewProps {
 function IslandOverview({ snapshot, currentId, night, onPick }: IslandOverviewProps) {
   const { t, place } = useI18n();
   return (
-    <div className="rounded-2xl bg-white/85 p-4 shadow-sm ring-1 ring-slate-200 backdrop-blur-sm">
+    <div className="rounded-3xl bg-slate-50 p-4 ring-1 ring-slate-100">
       <p className="text-xs font-bold text-slate-500">{t.hero.overviewTitle}</p>
       <ul className="mt-2 grid grid-cols-2 gap-1.5">
         {REGIONS.map((region) => {

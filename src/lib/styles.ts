@@ -7,6 +7,19 @@ import type { SpotCategory, Suitability, WeatherTone } from '../types/weather';
 
 export const TONE_ORDER: readonly WeatherTone[] = ['sunny', 'cloudy', 'rainy'];
 
+/** 지도 권역 색 (밝은 쪽 → 어두운 쪽 그라데이션). 지도 범례도 같은 색을 씁니다 */
+export const MAP_TONE_COLORS: Record<WeatherTone, readonly [string, string, string]> = {
+  sunny: ['#ffe58a', '#f8b526', '#e2860a'],
+  cloudy: ['#c3d0c6', '#8aa092', '#5d7366'],
+  rainy: ['#86bdff', '#3380f2', '#1a4cc0'],
+};
+
+/** 범례 견본처럼 CSS에서 지도 권역 색을 쓸 때 */
+export const mapToneGradient = (tone: WeatherTone) => {
+  const [a, b, c] = MAP_TONE_COLORS[tone];
+  return `linear-gradient(135deg, ${a}, ${b} 55%, ${c})`;
+};
+
 interface ToneStyle {
   label: string;
   /** 카드 배경 + 테두리 (요구 컬러 시스템) */

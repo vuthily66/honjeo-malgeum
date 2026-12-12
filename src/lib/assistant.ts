@@ -6,6 +6,8 @@ import type { Messages } from '../i18n/messages';
 import type { PlaceNames } from '../i18n/context';
 import { conditionLabel, precipSummary, windDirLabel } from '../i18n/labels';
 import { matchPlace, normalizePlaceText } from '../i18n/placeAliases';
+import { isGoodNow, openState, rankNightSpots } from './nightLogic';
+import { hoursText, openStatusText } from './nightText';
 
 /**
  * 날씨 도우미의 답변 엔진.
@@ -28,11 +30,13 @@ export interface AssistantContext {
   currentId: RegionId;
   plan: EscapePlan;
   spotWeather: (spotId: string) => DerivedWeather;
+  /** 야간 관광지 영업 상태 계산용 (테스트에서 시각을 고정할 수 있게) */
+  now?: Date;
 }
 
 /* ───────── 의도 판별 ───────── */
 
-type Intent = 'help' | 'cctv' | 'coast' | 'wind' | 'rain' | 'sunny' | 'weather';
+type Intent = 'help' | 'cctv' | 'night' | 'coast' | 'wind' | 'rain' | 'sunny' | 'weather';
 
 /**
  * 라틴·키릴 핵심어는 낱말 앞부분이 맞아야 하고(“region” 속 “gio” 같은 오탐 방지),
@@ -46,6 +50,11 @@ const KEYWORDS: Record<Intent, { words: string[]; cjk: string[] }> = {
   cctv: {
     words: ['cctv', 'camera', 'webcam', 'live cam', 'livecam', 'video', 'may quay', 'hinh anh truc tiep', 'камер', 'видео', 'вебкам', 'трансляц'],
     cjk: ['cctv', '씨씨티비', '카메라', '영상', '라이브캠', '摄像', '监控', '監控', '直播', '画面', 'カメラ', 'ライブ', '映像', '監視'],
+  },
+  night: {
+    // 베트남어 'tôi'(나)와 헷갈리지 않게 'tối'는 'tối nay'·'buổi tối'처럼 두 낱말로만
+    words: ['tonight', 'night', 'evening', 'after dark', 'toi nay', 'buoi toi', 'ban dem', 'dem nay', 'cho dem', 've dem', 'вечер', 'ночь', 'ночн', 'ночью'],
+    cjk: ['밤', '저녁', '야간', '야경', '야시장', '今晚', '晚上', '夜', 'ナイト', '晩'],
   },
   coast: {
     words: ['beach', 'beaches', 'sea', 'coast', 'shore', 'ocean', 'wave', 'bien', 'bai bien', 'bo bien', 'пляж', 'море', 'морск', 'побереж', 'волн'],
@@ -271,6 +280,37 @@ function answerRain({ snapshot }: AssistantContext): AssistantReply {
   };
 }
 
+/** 🌙 오늘 밤 갈 곳: 영업 중이고 비·강풍 걱정이 적은 곳 3곳 (비가 오면 지붕 있는 곳 우선) */
+function answerNight(regionId: RegionId | undefined, wantsDry: boolean, { snapshot, currentId, now = new Date() }: AssistantContext): AssistantReply {
+  // 실제로 비가 오는 권역이 있을 때만 ‘비가 와서’라고 말하고, 비 걱정 질문이면 비 없는 곳을 앞으로
+  const raining = REGIONS.some((region) => snapshot.regions[region.id].precipType !== 'none');
+  const preferDry = wantsDry || raining;
+  let picks = rankNightSpots(snapshot.regions, now, { currentId, regionId }).filter(isGoodNow);
+  // 권역을 콕 집었는데 그곳에 갈 곳이 없으면 섬 전체에서
+  if (picks.length === 0 && regionId) picks = rankNightSpots(snapshot.regions, now, { currentId }).filter(isGoodNow);
+  if (preferDry) {
+    // 비 걱정: 지붕 있는 곳(‘비 오는 밤 추천’) → 비 안 오는 권역 순
+    const dryRank = (pick: (typeof picks)[number]) => (pick.tags.includes('rainPick') ? 0 : pick.weather.precipType === 'none' ? 1 : 2);
+    picks = picks.filter((pick) => dryRank(pick) < 2).sort((a, b) => dryRank(a) - dryRank(b) || b.score - a.score);
+  }
+  const top = picks.slice(0, 3);
+  if (top.length === 0) return { render: (t) => t.chat.answers.nightNone, actions: [] };
+
+  return {
+    render: (t, place) => {
+      const list = top
+        .map((pick, index) => {
+          const status = openStatusText(openState(pick.spot.hours, now), t);
+          const tag = pick.tags.length > 0 ? ` · ${pick.tags.map((tag) => t.night.tags[tag]).join(' · ')}` : '';
+          return `${index + 1}) ${pick.spot.name[place.lang]} (${place.regionName(pick.spot.regionId)}, ${hoursText(pick.spot.hours, t)} · ${status}${tag}) ${Math.round(pick.weather.temp)}°C`;
+        })
+        .join(' / ');
+      return raining ? t.chat.answers.nightRainPicks(list) : t.chat.answers.nightPicks(list);
+    },
+    actions: [{ kind: 'cctv', regionId: top[0].spot.regionId }],
+  };
+}
+
 /** 사용자 질문(글 또는 음성 인식 결과)에 대한 답 */
 export function answerQuestion(text: string, context: AssistantContext): AssistantReply {
   const { snapshot, currentId, plan } = context;
@@ -278,7 +318,7 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
   const intents = detectIntents(text, match?.alias);
   const regionId = match?.regionId;
 
-  const help: AssistantReply = { render: (t) => t.chat.answers.help, actions: [] };
+  const help: AssistantReply = { render: (t) => `${t.chat.answers.help} ${t.chat.answers.helpNight}`, actions: [] };
   let reply: AssistantReply;
   if (intents.has('help') && !match) {
     return help;
@@ -286,6 +326,8 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
     const target = regionId ?? plan.primary?.regionId ?? currentId;
     const action: AssistantAction = { kind: 'cctv', regionId: target };
     return { render: (t, place) => t.chat.answers.cctvOpening(place.regionName(target)), actions: [action], autoAction: action };
+  } else if (intents.has('night') && !match?.spotId) {
+    reply = answerNight(regionId, intents.has('rain'), context);
   } else if (intents.has('coast')) {
     reply = answerCoast(regionId, context);
   } else if (intents.has('wind')) {

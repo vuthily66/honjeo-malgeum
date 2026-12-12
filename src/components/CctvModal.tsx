@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Cctv, ExternalLink, Info, LoaderCircle, ShieldCheck, X } from 'lucide-react';
 import type { DataSource, DerivedWeather, RegionId, SpotCategory } from '../types/weather';
 import {
-  HAS_ITS_KEY,
   apiErrorCode,
   describeApiError,
   fetchNearbyCCTV,
@@ -10,6 +9,7 @@ import {
   latLngToKmaGrid,
   type CctvInfo,
 } from '../services/weatherApi';
+import { useApiStatus } from '../services/apiStatus';
 import { assessSpot } from '../lib/weatherLogic';
 import { SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
 import { formatObservedFull, round1 } from '../lib/format';
@@ -97,7 +97,10 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  const [its, setIts] = useState<ItsState>(HAS_ITS_KEY ? { status: 'loading' } : { status: 'off' });
+  // ITS 키는 서버에만 있고, 여기서는 있다/없다만 압니다 (/api/status)
+  const hasItsKey = useApiStatus().its;
+  const [itsResult, setIts] = useState<ItsState>({ status: 'loading' });
+  const its: ItsState = hasItsKey ? itsResult : { status: 'off' };
   // 고른 카메라를 순서가 아닌 id로 기억 (ITS 목록이 늦게 와서 순서가 바뀌어도 그대로)
   const [camId, setCamId] = useState<string | null>(target.preferCctvId ?? null);
 
@@ -140,7 +143,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
 
   // ITS 키가 있으면 주변 5km 도로 CCTV를 찾습니다
   useEffect(() => {
-    if (!HAS_ITS_KEY) return;
+    if (!hasItsKey) return;
     let cancelled = false;
     fetchNearbyCCTV(target.lat, target.lng, { radiusKm: 5, limit: 6 })
       .then((list) => {
@@ -152,7 +155,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
     return () => {
       cancelled = true;
     };
-  }, [target.lat, target.lng]);
+  }, [hasItsKey, target.lat, target.lng]);
 
   // 실제 영상: 재난안전대책본부 CCTV(키 불필요) + ITS 도로 CCTV(키가 있을 때)를 가까운 순으로
   const itsCams = its.status === 'ready' ? its.list : [];
@@ -182,7 +185,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
   const subtitle = `${place.regionName(target.regionId)} · ${t.category[target.category]}`;
 
   return (
-    <div className="fixed inset-0 z-50 m-0! flex items-end justify-center sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 m-0! flex items-end justify-center pt-(--safe-top) sm:items-center sm:p-4 sm:pt-4">
       <div
         aria-hidden
         onClick={onClose}
@@ -217,7 +220,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
           </button>
         </header>
 
-        <div className="overflow-y-auto px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pb-5">
+        <div className="overflow-y-auto px-4 pb-[calc(1.25rem+var(--safe-bottom))] pt-5 sm:px-6 sm:pb-5">
           <div className="grid gap-5 lg:grid-cols-5">
             {/* 화면 */}
             <div className="min-w-0 lg:col-span-3">
@@ -402,7 +405,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
               <li>
                 {fill(t.cctv.guide2, {
                   env: <code className="rounded bg-white px-1">.env</code>,
-                  key: <code className="rounded bg-white px-1">VITE_ITS_CCTV_API_KEY</code>,
+                  key: <code className="rounded bg-white px-1">ITS_CCTV_API_KEY</code>,
                 })}
               </li>
               <li>{t.cctv.guide3}</li>

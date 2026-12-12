@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowUp, Car, Info, Lightbulb } from 'lucide-react';
+import { ArrowUp, Car, Cctv, Info, Lightbulb } from 'lucide-react';
 import type { DerivedWeather, SpotAssessment } from '../types/weather';
 import type { Spot } from '../data/jeju';
 import { useI18n } from '../i18n/context';
@@ -9,6 +9,11 @@ import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { WeatherIcon } from './WeatherIcon';
 import { DirectionsMenu } from './DirectionsMenu';
+import { PriceTag, SpotActions, SpotFacts } from './SpotActions';
+import { spotInfo } from '../data/spotInfo';
+import { dayTarget } from '../lib/booking';
+import { PhotoImg } from './PhotoImg';
+import { spotPhoto } from '../data/photos';
 
 interface SpotCardProps {
   spot: Spot;
@@ -28,30 +33,39 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
   const CategoryIcon = category.icon;
   const tone = TONE_STYLES[weather.tone];
   const suitability = SUITABILITY_STYLES[assessment.level];
+  const target = dayTarget(spot, weather);
+  const info = spotInfo(spot.id);
   const seasonal = spot.seasonal && spot.seasonal.months.includes(month) ? (text.seasonal ?? spot.seasonal.text) : null;
 
   return (
-    <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:shadow-md">
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className={cn(
-            'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ring-1',
-            category.chip,
-          )}
-        >
-          <CategoryIcon aria-hidden className="size-3.5" />
-          {t.category[spot.category]}
-        </span>
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
-          <Car aria-hidden className="size-3.5" />
-          {minutes === 0 ? t.spotCard.inRegion : t.common.byCar(minutes)}
-        </span>
+    <article className="flex flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-soft ring-1 ring-slate-100 transition hover:shadow-md">
+      <div className="relative h-40">
+        <PhotoImg photo={spotPhoto(spot.id, spot.regionId)} className="absolute inset-0 size-full" />
+        <span aria-hidden className="absolute inset-x-0 top-0 h-16 bg-linear-to-b from-black/35 to-transparent" />
+        <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold ring-1 backdrop-blur-sm',
+              category.chip,
+            )}
+          >
+            <CategoryIcon aria-hidden className="size-3.5" />
+            {t.category[spot.category]}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-700 backdrop-blur-sm">
+            <Car aria-hidden className="size-3.5" />
+            {minutes === 0 ? t.spotCard.inRegion : t.common.byCar(minutes)}
+          </span>
+        </div>
       </div>
 
-      <h3 className="mt-2 text-lg font-extrabold text-slate-900">{text.name}</h3>
+      <div className="flex flex-1 flex-col p-4">
+      <h3 className="text-lg font-extrabold text-slate-900">{text.name}</h3>
       <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">{text.description}</p>
+      <SpotFacts target={target} info={info} className="mt-3" />
+      <PriceTag target={target} info={info} className="mt-3" />
 
-      <div className={cn('mt-3 flex items-center gap-3 rounded-xl border px-3 py-2', tone.surface)}>
+      <div className={cn('mt-3 flex items-center gap-3 rounded-2xl border px-3 py-2', tone.surface)}>
         <WeatherIcon weather={weather} night={night} className="size-8 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className={cn('text-sm font-extrabold', tone.text)}>{conditionLabel(weather, t)}</p>
@@ -82,7 +96,7 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
         <Metric label={t.spotCard.pop} value={weather.pop != null ? `${weather.pop}` : '—'} unit={weather.pop != null ? '%' : ''} />
       </dl>
 
-      <div className={cn('mt-3 rounded-xl px-3 py-2 ring-1', suitability.badge)}>
+      <div className={cn('mt-3 rounded-2xl px-3 py-2 ring-1', suitability.badge)}>
         <p className="text-sm font-extrabold">
           {SUITABILITY_EMOJI[assessment.level]} {t.suitability[assessment.level]}
         </p>
@@ -107,15 +121,26 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
         </div>
       )}
 
-      <div className="mt-auto flex gap-2 pt-4">
-        <button
-          type="button"
-          onClick={onOpenCctv}
-          className="inline-flex flex-[1.4] items-center justify-center gap-1 rounded-xl text-center bg-slate-900 px-3 py-2 text-sm font-bold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-        >
-          {t.spotCard.cctv}
-        </button>
-        <DirectionsMenu name={spot.name} position={spot.position} className="flex-1" />
+      <div className="mt-auto pt-4">
+        <SpotActions
+          target={target}
+          extra={
+            <>
+              <button
+                type="button"
+                onClick={onOpenCctv}
+                aria-label={t.spotCard.cctv}
+                title={t.spotCard.cctv}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+              >
+                <Cctv aria-hidden className="size-3.5" />
+                CCTV
+              </button>
+              <DirectionsMenu name={spot.name} position={spot.position} compact />
+            </>
+          }
+        />
+      </div>
       </div>
     </article>
   );
@@ -130,7 +155,7 @@ interface MetricProps {
 
 function Metric({ label, value, unit, sub }: MetricProps) {
   return (
-    <div className="rounded-lg bg-slate-50 px-1 py-1.5">
+    <div className="rounded-xl bg-slate-50 px-1 py-1.5">
       <dt className="truncate text-[11px] font-semibold text-slate-500" title={label}>
         {label}
       </dt>

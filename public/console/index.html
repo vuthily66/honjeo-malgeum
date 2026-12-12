@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>혼저맑음 · 콘솔</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="console.css" />
+</head>
+<body>
+  <!-- 성읍민속마을 안내 서비스 초기 구성(17f8c00)의 콘솔을 가져와 이 앱에 맞춘 것 -->
+  <header class="pv-header">
+    <strong>혼저맑음 · 콘솔</strong>
+    <span class="pv-device-name" id="pv-device-name"></span>
+    <div class="pv-tools">
+      <label>언어
+        <select id="pv-lang" aria-label="앱 언어">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="zh">中文</option>
+          <option value="ja">日本語</option>
+          <option value="ru">Русский</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="pv-fit" checked /> 화면에 맞춤</label>
+      <a href="/" target="_blank" rel="noopener">앱만 새 창으로 ↗</a>
+    </div>
+  </header>
+
+  <main class="pv-stage" id="pv-stage">
+    <div class="pv-scale" id="pv-scale">
+      <div class="device" id="device">
+        <div class="side-buttons" id="side-buttons"></div>
+        <div class="screen" id="screen">
+          <div class="statusbar" id="statusbar" aria-hidden="true">
+            <span class="sb-time">9:41</span>
+            <span class="sb-icons" id="sb-icons"></span>
+          </div>
+          <div class="cutout" id="cutout" aria-hidden="true"></div>
+          <iframe id="app-frame" title="앱 화면" allow="geolocation; microphone; autoplay"></iframe>
+          <div class="home-indicator" id="home-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pv-flow" aria-label="콘솔 하단 패널">
+    <div class="pv-flow-head">
+      <div>
+        <span class="pv-flow-label">플로우</span>
+        <strong id="pv-current-title">-</strong>
+        <span id="pv-current-desc" class="pv-muted"></span>
+      </div>
+      <div class="pv-flow-nav">
+        <button id="pv-prev" title="이전 화면 (←)">◀ 이전</button>
+        <button id="pv-restart" title="처음부터">⟲ 처음부터</button>
+        <button id="pv-next" title="다음 화면 (→)">다음 ▶</button>
+      </div>
+    </div>
+    <ol class="pv-flow-track" id="pv-flow-track"></ol>
+    <div class="pv-device-row">
+      <span class="pv-flow-label">기기</span>
+      <div class="pv-segment" id="pv-devices" role="radiogroup" aria-label="프리뷰 기기"></div>
+    </div>
+  </section>
+
+  <script src="devices.js"></script>
+  <script src="flow.js"></script>
+  <script src="console.js"></script>
+</body>
+</html>
