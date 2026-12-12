@@ -5,6 +5,7 @@ import { Dashboard } from './components/Dashboard';
 import { BottomNav, type AppTab, type NavItem } from './components/BottomNav';
 import { LoadingPanel, NoticeBanner } from './components/StatusPanels';
 import { useJejuWeather } from './hooks/useJejuWeather';
+import { useUserLocation } from './hooks/useUserLocation';
 import { useI18n } from './i18n/context';
 import { apiErrorText } from './i18n/labels';
 import { cn } from './lib/cn';
@@ -21,6 +22,8 @@ export default function App() {
   const { mode, setMode, snapshot, isLoading, refresh } = useJejuWeather();
   const [tab, setTab] = useState<AppTab>(() => initialNav().tab);
   const [chatOpen, setChatOpen] = useState(() => initialNav().chat);
+  // 시나리오를 바꿔 Dashboard가 새로 그려져도 GPS 추적·테스트 위치는 그대로 유지
+  const userLocation = useUserLocation();
   // 다른 모드의 데이터를 불러오는 동안에는 이전 모드 화면 대신 로딩 패널을 보여줍니다
   const switching = isLoading && snapshot !== null && snapshot.mode !== mode;
   const visible = switching ? null : snapshot;
@@ -79,6 +82,7 @@ export default function App() {
             onTabChange={changeTab}
             chatOpen={chatOpen}
             onChatOpenChange={setChatOpen}
+            userLocation={userLocation}
           />
         ) : (
           <LoadingPanel />

@@ -148,11 +148,13 @@ export const zh: Messages = {
     regionsTitle: '各区域实时天气',
     regionsHint: '点击卡片，下方会切换为该区域的景点天气',
     travelFrom: (name: string) => `行车时间以从${name}出发计算`,
-    toastNoGeo: '此浏览器不支持定位 · 请从列表中手动选择',
-    toastOutside: '您似乎不在济州岛 · 请从列表中手动选择',
     toastLocated: (name: string) => `已将当前位置设为${name}`,
-    toastDenied: '定位权限已关闭 · 请从列表中手动选择',
-    toastFailed: '无法获取位置 · 请从列表中手动选择',
+    gpsFallback: {
+      outside: '您似乎不在济州岛，先以济州国际机场（济州市）作为默认位置',
+      denied: '定位权限已关闭，先以济州国际机场（济州市）作为默认位置',
+      unsupported: '此浏览器不支持定位，先以济州国际机场（济州市）作为默认位置',
+      failed: '暂时无法获取位置，先以济州国际机场（济州市）作为默认位置',
+    },
   },
 
   regionCard: {
@@ -177,6 +179,24 @@ export const zh: Messages = {
       `${p.name}：${p.cond}，气温${p.temp}度，风速 ${p.wind}m/s，${p.precip}`,
     pinCurrent: '📍 当前位置',
     pinRecommended: '☀️ 推荐',
+    me: '📍 我的位置',
+    meDefault: '📍 济州机场（默认）',
+    meTest: '📍 我的位置（测试）',
+    recenter: '重新定位',
+    zoomOut: '查看全图',
+    gpsTest: 'GPS 测试位置',
+    gpsSources: { gps: '真实 GPS', airport: '济州市（济州机场）', jungmun: '中文旅游区' },
+    legendMe: '我的位置',
+    legendMyRoute: '前往晴天的路线',
+    nearestTitle: '离你最近的晴天地点',
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} 公里 · 驾车约 ${p.minutes} 分钟`,
+    noSunny: '目前全岛没有晴天的景点',
+    idle: '开启定位后，地图上会显示蓝点和前往最近晴天地点的路线',
+    showMe: '📍 显示我的位置',
+    toastHere: (p: { spot: string; km: number; minutes: number }) =>
+      `📍 最近的晴天地点：${p.spot}（${p.km} 公里 · 驾车约 ${p.minutes} 分钟）`,
+    toastTest: (name: string) => `🧪 测试位置：${name}`,
+    accuracy: (m: number) => `误差约 ${m} 米`,
   },
 
   detail: {

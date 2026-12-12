@@ -175,11 +175,13 @@ export const vi: Messages = {
     regionsTitle: 'Thời tiết trực tiếp theo vùng',
     regionsHint: 'Chạm vào thẻ để xem thời tiết các điểm tham quan bên dưới',
     travelFrom: (name: string) => `Thời gian di chuyển tính từ ${name}`,
-    toastNoGeo: 'Trình duyệt không hỗ trợ định vị · Vui lòng chọn trong danh sách',
-    toastOutside: 'Có vẻ bạn đang ở ngoài đảo Jeju · Vui lòng chọn trong danh sách',
     toastLocated: (name: string) => `Đã đặt vị trí hiện tại là ${name}`,
-    toastDenied: 'Quyền vị trí đang tắt · Vui lòng chọn trong danh sách',
-    toastFailed: 'Không xác định được vị trí · Vui lòng chọn trong danh sách',
+    gpsFallback: {
+      outside: 'Bạn đang ở ngoài đảo Jeju nên tạm đặt vị trí tại Sân bay Quốc tế Jeju (Thành phố Jeju)',
+      denied: 'Quyền vị trí đang tắt nên tạm đặt vị trí tại Sân bay Quốc tế Jeju (Thành phố Jeju)',
+      unsupported: 'Trình duyệt không hỗ trợ định vị nên tạm đặt vị trí tại Sân bay Quốc tế Jeju (Thành phố Jeju)',
+      failed: 'Chưa tìm được vị trí nên tạm đặt tại Sân bay Quốc tế Jeju (Thành phố Jeju)',
+    },
   },
 
   regionCard: {
@@ -204,6 +206,24 @@ export const vi: Messages = {
       `${p.name}: ${p.cond}, nhiệt độ ${p.temp} độ, gió ${p.wind}m/s, ${p.precip}`,
     pinCurrent: '📍 Bạn ở đây',
     pinRecommended: '☀️ Gợi ý',
+    me: '📍 Vị trí của bạn',
+    meDefault: '📍 Sân bay Jeju (mặc định)',
+    meTest: '📍 Vị trí của bạn (thử)',
+    recenter: 'Định vị lại vị trí của tôi',
+    zoomOut: 'Xem toàn bộ bản đồ',
+    gpsTest: 'Thử vị trí GPS',
+    gpsSources: { gps: 'GPS thật', airport: 'Thành phố Jeju (Sân bay)', jungmun: 'Jungmun' },
+    legendMe: 'Vị trí của bạn',
+    legendMyRoute: 'Đường tới nơi nắng',
+    nearestTitle: 'Nơi nắng gần bạn nhất',
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} km · khoảng ${p.minutes} phút lái xe`,
+    noSunny: 'Hiện chưa có điểm du lịch nào nắng trên toàn đảo',
+    idle: 'Bật vị trí để thấy chấm xanh và đường tới nơi nắng gần nhất trên bản đồ',
+    showMe: '📍 Hiện vị trí của tôi',
+    toastHere: (p: { spot: string; km: number; minutes: number }) =>
+      `📍 Nơi nắng gần nhất: ${p.spot} (${p.km} km · khoảng ${p.minutes} phút lái xe)`,
+    toastTest: (name: string) => `🧪 Vị trí thử: ${name}`,
+    accuracy: (m: number) => `sai số ~${m} m`,
   },
 
   detail: {

@@ -185,11 +185,13 @@ export const ko = {
     regionsTitle: '권역별 실시간 날씨',
     regionsHint: '카드를 누르면 아래 관광지 날씨가 바뀌어요',
     travelFrom: (name: string) => `이동 시간은 ${name} 출발 기준`,
-    toastNoGeo: '이 브라우저는 위치 확인을 지원하지 않아요 · 목록에서 직접 골라 주세요',
-    toastOutside: '제주도 밖에 계신 것 같아요 · 목록에서 직접 골라 주세요',
     toastLocated: (name: string) => `현재 위치를 ${으로(name)} 설정했어요`,
-    toastDenied: '위치 권한이 꺼져 있어요 · 목록에서 직접 골라 주세요',
-    toastFailed: '위치를 확인하지 못했어요 · 목록에서 직접 골라 주세요',
+    gpsFallback: {
+      outside: '제주도 밖에 계셔서 제주국제공항(제주시권)을 기본 위치로 보여 드려요',
+      denied: '위치 권한이 꺼져 있어 제주국제공항(제주시권)을 기본 위치로 보여 드려요',
+      unsupported: '이 브라우저는 위치 확인을 지원하지 않아 제주국제공항(제주시권)을 기본 위치로 보여 드려요',
+      failed: '위치를 아직 찾지 못해 제주국제공항(제주시권)을 기본 위치로 보여 드려요',
+    },
   },
 
   regionCard: {
@@ -214,6 +216,24 @@ export const ko = {
       `${p.name}: ${p.cond}, 기온 ${p.temp}도, 풍속 ${p.wind}m/s, ${p.precip}`,
     pinCurrent: '📍 현재 위치',
     pinRecommended: '☀️ 추천',
+    me: '📍 내 위치',
+    meDefault: '📍 제주공항 (기본 위치)',
+    meTest: '📍 내 위치 (테스트)',
+    recenter: '내 위치 다시 찾기',
+    zoomOut: '전체 지도 보기',
+    gpsTest: 'GPS 테스트 위치',
+    gpsSources: { gps: '실제 내 GPS', airport: '제주시 (제주공항)', jungmun: '중문' },
+    legendMe: '내 위치',
+    legendMyRoute: '맑은 곳까지 가는 길',
+    nearestTitle: '내 위치에서 가장 가까운 맑은 곳',
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 차로 약 ${p.minutes}분`,
+    noSunny: '지금은 섬 전체에 맑은 관광지가 없어요',
+    idle: '내 위치를 켜면 지도에 파란 점과 가장 가까운 맑은 곳까지 가는 길을 보여 드려요',
+    showMe: '📍 내 위치 보기',
+    toastHere: (p: { spot: string; km: number; minutes: number }) =>
+      `📍 가장 가까운 맑은 곳: ${p.spot} (${p.km}km · 차로 약 ${p.minutes}분)`,
+    toastTest: (name: string) => `🧪 테스트 위치: ${name}`,
+    accuracy: (m: number) => `오차 약 ${m}m`,
   },
 
   detail: {

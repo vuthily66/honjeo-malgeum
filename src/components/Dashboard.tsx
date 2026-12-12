@@ -5,7 +5,7 @@ import { locateRegion } from '../data/jejuGeo';
 import type { JejuCctv } from '../data/jejuCctv';
 import { haversineKm } from '../services/weatherApi';
 import { isNightAt, pickDefaultCurrentRegion, planEscape } from '../lib/weatherLogic';
-import { kstMonth } from '../lib/format';
+import { kstMonth, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { useNow } from '../hooks/useNow';
@@ -20,6 +20,8 @@ import { InstallCard } from './InstallCard';
 import { Toast } from './StatusPanels';
 import { ChatAssistant } from './ChatAssistant';
 import type { AppTab } from './BottomNav';
+import type { LocationSource, UserLocation, useUserLocation } from '../hooks/useUserLocation';
+import { nearestSunnySpot } from '../lib/userLocation';
 
 function toCctvTarget(spot: Spot, weather: DerivedWeather, preferCctvId?: string): CctvTarget {
   return {
@@ -51,25 +53,31 @@ interface DashboardProps {
   onTabChange: (tab: AppTab) => void;
   chatOpen: boolean;
   onChatOpenChange: (open: boolean) => void;
+  /** 사용자 GPS 위치 (App에서 한 번만 만들어 넘김) */
+  userLocation: ReturnType<typeof useUserLocation>;
 }
 
 /** 스냅샷 한 벌로 그리는 메인 화면 (데이터 모드가 바뀌면 key로 새로 마운트되어 선택 상태가 초기화됩니다) */
-export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChange }: DashboardProps) {
+export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChange, userLocation }: DashboardProps) {
   const { t, place } = useI18n();
   const now = useNow(60_000);
   const night = isNightAt(now);
   const month = kstMonth(now);
 
-  const [pickedCurrent, setPickedCurrent] = useState<RegionId | null>(null);
+  // 직접 고른 ‘현재 위치’는 고를 당시의 GPS 권역(under)과 함께 기억: GPS 권역이 바뀌면 GPS가 우선
+  const [pickedCurrent, setPickedCurrent] = useState<{ id: RegionId; under: RegionId | null } | null>(null);
   const [pickedSelected, setPickedSelected] = useState<RegionId | null>(null);
   const [cctvTarget, setCctvTarget] = useState<CctvTarget | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [locating, setLocating] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
 
   // 기본 ‘현재 위치’: 비·강풍 권역 중 맑은 곳까지 가장 빨리 빠져나갈 수 있는 곳
   const defaultCurrent = useMemo(() => pickDefaultCurrentRegion(snapshot.regions), [snapshot.regions]);
-  const currentId = pickedCurrent ?? defaultCurrent;
+  const { location, source: locationSource, locating, locate: locateUser } = userLocation;
+  // GPS(또는 테스트·기본 위치)가 속한 권역이 자동으로 ‘현재 위치’가 됩니다
+  const gpsRegion = location ? locateRegion(location.position) : null;
+  const manualCurrent = pickedCurrent && pickedCurrent.under === gpsRegion ? pickedCurrent.id : null;
+  const currentId = manualCurrent ?? gpsRegion ?? defaultCurrent;
   const plan = useMemo(() => planEscape(currentId, snapshot.regions), [currentId, snapshot.regions]);
   const recommendedId = plan.primary?.regionId ?? null;
   const selectedId = pickedSelected ?? recommendedId ?? currentId;
@@ -86,7 +94,7 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
   }, []);
 
   const changeCurrent = (id: RegionId) => {
-    setPickedCurrent(id);
+    setPickedCurrent({ id, under: gpsRegion });
     setPickedSelected(null); // 새 출발지 기준 추천 권역을 다시 보여줌
   };
 
@@ -116,41 +124,49 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
   const closeCctv = useCallback(() => setCctvTarget(null), []);
   const clearToast = useCallback(() => setToast(null), []);
 
-  /** 📍 GPS로 지금 있는 권역을 찾고, 그 자리에서 가장 가까운 맑은 곳을 바로 알려 줍니다 */
-  const locate = () => {
-    if (!('geolocation' in navigator)) {
-      setToast(t.dashboard.toastNoGeo);
-      return;
+  /** 내 위치에서 직선거리로 가장 가까운 맑은 관광지 (지도 위 파란 점 → ☀️ 점선) */
+  const sunnyRoute = location ? nearestSunnySpot(location.position, spotWeather) : null;
+
+  /** 위치를 새로 받은 뒤 공통 처리: 직접 고른 출발지는 버리고 GPS 권역을 따릅니다. 권역을 돌려줍니다 */
+  const applyLocation = (result: UserLocation): RegionId | null => {
+    setPickedCurrent(null);
+    setPickedSelected(null);
+    return locateRegion(result.position);
+  };
+
+  /** 📍 내 위치로 자동 설정 (홈): 권역을 정하고 가장 가까운 맑은 권역까지의 계획을 알려 줌 */
+  const locate = async () => {
+    const result = await locateUser('gps');
+    const region = applyLocation(result);
+    if (result.fallback) setToast(t.dashboard.gpsFallback[result.fallback]);
+    else if (region) {
+      const here = place.regionName(region);
+      const next = planEscape(region, snapshot.regions);
+      if (next.kind === 'stay') setToast(t.dashboard.toastLocatedSunny(here));
+      else if (next.kind === 'escape' && next.primary)
+        setToast(
+          t.dashboard.toastLocatedPlan({ here, dest: place.regionName(next.primary.regionId), minutes: next.primary.minutes }),
+        );
+      else setToast(t.dashboard.toastLocated(here));
     }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocating(false);
-        const region = locateRegion([position.coords.latitude, position.coords.longitude]);
-        if (!region) {
-          setToast(t.dashboard.toastOutside);
-          return;
-        }
-        changeCurrent(region);
-        const here = place.regionName(region);
-        const next = planEscape(region, snapshot.regions);
-        if (next.kind === 'stay') setToast(t.dashboard.toastLocatedSunny(here));
-        else if (next.kind === 'escape' && next.primary)
-          setToast(
-            t.dashboard.toastLocatedPlan({ here, dest: place.regionName(next.primary.regionId), minutes: next.primary.minutes }),
-          );
-        else setToast(t.dashboard.toastLocated(here));
-        // 추천이 바뀐 홈 화면 맨 위로
-        if (tab !== 'home') onTabChange('home');
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
-      },
-      (error) => {
-        setLocating(false);
-        setToast(error.code === error.PERMISSION_DENIED ? t.dashboard.toastDenied : t.dashboard.toastFailed);
-      },
-      // 휴대폰에서는 GPS로 정확하게 (권역 판별에는 1분 이내 위치면 충분)
-      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
-    );
+    // 추천이 바뀐 홈 화면 맨 위로
+    if (tab !== 'home') onTabChange('home');
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  /** 지도의 ⌖ 버튼·GPS 테스트 메뉴: 그 위치의 권역을 골라 강조하고, 가장 가까운 맑은 관광지를 알려 줌 */
+  const locateOnMap = async (next: LocationSource = 'gps'): Promise<UserLocation> => {
+    const result = await locateUser(next);
+    const region = applyLocation(result);
+    if (region) setPickedSelected(region);
+    const route = nearestSunnySpot(result.position, spotWeather);
+    const nearest = route
+      ? t.map.toastHere({ spot: place.spotName(route.spot.id), km: round1(route.km), minutes: route.minutes })
+      : t.map.noSunny;
+    if (result.fallback) setToast(t.dashboard.gpsFallback[result.fallback]);
+    else if (next !== 'gps') setToast(`${t.map.toastTest(t.map.gpsSources[next])} · ${nearest}`);
+    else setToast(nearest);
+    return result;
   };
 
   return (
@@ -184,6 +200,11 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
             night={night}
             onSelect={setPickedSelected}
             onShowDetail={scrollToDetail}
+            userLocation={location}
+            locationSource={locationSource}
+            locating={locating}
+            sunnyRoute={sunnyRoute}
+            onLocate={locateOnMap}
           />
         </div>
 

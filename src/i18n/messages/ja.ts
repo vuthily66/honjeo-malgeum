@@ -157,11 +157,13 @@ export const ja: Messages = {
     regionsTitle: '地域別リアルタイム天気',
     regionsHint: 'カードを押すと、下の観光地の天気が切り替わります',
     travelFrom: (name: string) => `移動時間は${name}出発の目安です`,
-    toastNoGeo: 'このブラウザは位置情報に対応していません。リストから選んでください',
-    toastOutside: '済州島の外にいるようです。リストから選んでください',
     toastLocated: (name: string) => `現在地を${name}に設定しました`,
-    toastDenied: '位置情報の許可がオフになっています。リストから選んでください',
-    toastFailed: '位置を確認できませんでした。リストから選んでください',
+    gpsFallback: {
+      outside: '済州島の外にいるようなので、済州国際空港（済州市）を初期位置として表示します',
+      denied: '位置情報の許可がオフのため、済州国際空港（済州市）を初期位置として表示します',
+      unsupported: 'このブラウザは位置情報に対応していないため、済州国際空港（済州市）を初期位置として表示します',
+      failed: '位置をまだ取得できないため、済州国際空港（済州市）を初期位置として表示します',
+    },
   },
 
   regionCard: {
@@ -186,6 +188,24 @@ export const ja: Messages = {
       `${p.name}：${p.cond}、気温 ${p.temp}度、風速 ${p.wind}m/s、${p.precip}`,
     pinCurrent: '📍 現在地',
     pinRecommended: '☀️ おすすめ',
+    me: '📍 現在地',
+    meDefault: '📍 済州空港（初期位置）',
+    meTest: '📍 現在地（テスト）',
+    recenter: '現在地を再取得',
+    zoomOut: '地図全体を表示',
+    gpsTest: 'GPSテスト位置',
+    gpsSources: { gps: '実際のGPS', airport: '済州市（済州空港）', jungmun: '中文' },
+    legendMe: '現在地',
+    legendMyRoute: '晴れの場所への道',
+    nearestTitle: '現在地から一番近い晴れの場所',
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 車で約${p.minutes}分`,
+    noSunny: 'いま島内に晴れている観光地はありません',
+    idle: '位置情報をオンにすると、青い点と一番近い晴れの場所への道を地図に表示します',
+    showMe: '📍 現在地を表示',
+    toastHere: (p: { spot: string; km: number; minutes: number }) =>
+      `📍 一番近い晴れの場所：${p.spot}（${p.km}km・車で約${p.minutes}分）`,
+    toastTest: (name: string) => `🧪 テスト位置：${name}`,
+    accuracy: (m: number) => `誤差 約${m}m`,
   },
 
   detail: {

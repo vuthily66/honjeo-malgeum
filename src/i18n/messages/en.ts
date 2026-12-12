@@ -147,11 +147,13 @@ export const en: Messages = {
     regionsTitle: 'Live weather by area',
     regionsHint: 'Tap a card to see the spot weather below',
     travelFrom: (name: string) => `Travel times from ${name}`,
-    toastNoGeo: 'This browser doesn’t support location · please pick from the list',
-    toastOutside: 'Looks like you’re outside Jeju · please pick from the list',
     toastLocated: (name: string) => `Location set to ${name}`,
-    toastDenied: 'Location permission is off · please pick from the list',
-    toastFailed: 'Couldn’t find your location · please pick from the list',
+    gpsFallback: {
+      outside: 'You seem to be outside Jeju, so we’re showing Jeju International Airport (Jeju City) for now',
+      denied: 'Location permission is off, so we’re showing Jeju International Airport (Jeju City) for now',
+      unsupported: 'This browser can’t share your location, so we’re showing Jeju International Airport (Jeju City) for now',
+      failed: 'We couldn’t find you yet, so we’re showing Jeju International Airport (Jeju City) for now',
+    },
   },
 
   regionCard: {
@@ -176,6 +178,24 @@ export const en: Messages = {
       `${p.name}: ${p.cond}, ${p.temp} degrees, wind ${p.wind}m/s, ${p.precip}`,
     pinCurrent: '📍 You are here',
     pinRecommended: '☀️ Recommended',
+    me: '📍 My location',
+    meDefault: '📍 Jeju Airport (default)',
+    meTest: '📍 My location (test)',
+    recenter: 'Find my location again',
+    zoomOut: 'Show the whole map',
+    gpsTest: 'GPS test location',
+    gpsSources: { gps: 'My real GPS', airport: 'Jeju City (Airport)', jungmun: 'Jungmun' },
+    legendMe: 'My location',
+    legendMyRoute: 'Way to the sun',
+    nearestTitle: 'Nearest sunny spot from you',
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} km · about ${p.minutes} min by car`,
+    noSunny: 'No sunny spots anywhere on the island right now',
+    idle: 'Turn on your location to see a blue dot and the way to the nearest sunny spot',
+    showMe: '📍 Show my location',
+    toastHere: (p: { spot: string; km: number; minutes: number }) =>
+      `📍 Nearest sunny spot: ${p.spot} (${p.km} km · about ${p.minutes} min by car)`,
+    toastTest: (name: string) => `🧪 Test location: ${name}`,
+    accuracy: (m: number) => `±${m} m`,
   },
 
   detail: {
