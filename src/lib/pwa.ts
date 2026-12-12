@@ -1,10 +1,12 @@
 /** PWA 도우미: 서비스 워커 등록 · 설치 상태 · 설치 안내 */
 
+import { withBase } from './basePath';
+
 /** 배포 빌드에서만 서비스 워커를 등록합니다 (개발 서버에서는 Vite 핫 리로드와 부딪혀서 끕니다) */
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+    navigator.serviceWorker.register(withBase('sw.js'), { scope: withBase('') }).catch((error: unknown) => {
       console.warn('서비스 워커 등록 실패', error);
     });
   });

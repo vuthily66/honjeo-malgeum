@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/context';
 import { LANGUAGES, isLang } from '../i18n/types';
 import { useNow } from '../hooks/useNow';
 import { cn } from '../lib/cn';
+import { withBase } from '../lib/basePath';
 import { CONSOLE_SCREENS, isConsoleScreen, type AppMessage, type ConsoleCommand, type ConsoleScreen } from '../lib/consoleBridge';
 import { PHONE_DEVICES, findDevice, type PhoneDevice } from '../lib/devices';
 
@@ -36,7 +37,7 @@ export function PhoneShell({ onDesktopView }: { onDesktopView: () => void }) {
   const [screen, setScreen] = useState(initialScreen);
   // 처음 주소만 쓰고, 그 뒤 기기·화면 변경은 메시지로 (앱 상태가 그대로 유지되도록)
   const [src] = useState(
-    () => `/?console=1&tab=${initialScreen()}&safeTop=${device.safeTop}&safeBottom=${device.safeBottom}`,
+    () => `${withBase('')}?console=1&tab=${initialScreen()}&safeTop=${device.safeTop}&safeBottom=${device.safeBottom}`,
   );
   const [scale, setScale] = useState(1);
   const [night, setNight] = useState(false);

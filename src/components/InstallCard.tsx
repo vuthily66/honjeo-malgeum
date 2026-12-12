@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Download, EllipsisVertical, Share, X } from 'lucide-react';
 import { cn } from '../lib/cn';
+import { withBase } from '../lib/basePath';
 import { useI18n } from '../i18n/context';
 import { fill } from '../i18n/rich';
 import {
@@ -67,7 +68,7 @@ export function InstallCard({ hiddenOnMobile }: { hiddenOnMobile?: boolean }) {
         hiddenOnMobile ? 'hidden md:flex' : 'flex',
       )}
     >
-      <img src="/icons/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl shadow-sm" />
+      <img src={withBase('icons/icon-192.png')} alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl shadow-sm" />
       <div className="min-w-0 flex-1 text-sm">
         <p className="font-extrabold text-slate-900">{t.install.title}</p>
         <p className="mt-0.5 text-slate-600">{t.install.body}</p>

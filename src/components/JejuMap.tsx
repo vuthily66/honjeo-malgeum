@@ -11,6 +11,7 @@ import { conditionLabel, precipSummary } from '../i18n/labels';
 import { MAP_TONE_COLORS } from '../lib/styles';
 import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
+import { withBase } from '../lib/basePath';
 import { WeatherIcon } from './WeatherIcon';
 import { NIGHT_SPOTS } from '../data/nightSpots';
 import { NIGHT_CATEGORY_LIGHT } from '../lib/nightColors';
@@ -46,7 +47,7 @@ interface JejuMapProps {
  */
 const IMG_W = 1635;
 const IMG_H = 962;
-const MAP_IMAGE = '/map/jeju-weather-map.webp';
+const MAP_IMAGE = withBase('map/jeju-weather-map.webp');
 
 /** 지리 좌표(project 결과) → 그림 좌표. 섬 윗면의 가장자리가 맞도록 맞춘 값 */
 const toImage = (p: Point): Point => ({ x: p.x * 1.6926 - 32.7, y: p.y * 1.4016 + 50.8 });

@@ -59,7 +59,7 @@
     // 앱에 안전영역 전달 (처음엔 URL, 이후엔 메시지 → 현재 화면 유지)
     if (!frame.src) {
       const start = FLOW.some((f) => f.id === store.get('pv-screen', 'home')) ? store.get('pv-screen', 'home') : 'home';
-      frame.src = `/?console=1&tab=${start}&safeTop=${dev.safeTop}&safeBottom=${dev.safeBottom}`;
+      frame.src = `../?console=1&tab=${start}&safeTop=${dev.safeTop}&safeBottom=${dev.safeBottom}`;
     } else {
       send({ type: 'device', safeTop: dev.safeTop, safeBottom: dev.safeBottom });
     }

@@ -7,6 +7,8 @@
 
 React 19 · TypeScript · Vite 7 · Tailwind CSS v4 · lucide-react
 
+**바로 열어 보기:** https://vuthily66.github.io/honjeo-malgeum/ (GitHub Pages · 시뮬레이션 날씨) — 휴대폰에서 열고 “홈 화면에 추가”하면 앱으로 설치됩니다.
+
 ## 주요 기능
 
 | 영역 | 내용 |
@@ -138,6 +140,7 @@ ITS_CCTV_API_KEY=
 | **Node 서버** (VPS, Render, Railway, Fly.io 등) | `server.mjs` | `npm run build` 후 `npm start` (기본 포트 3000, `PORT`로 변경). 의존성 없이 정적 파일 + 중계를 함께 처리. 키는 환경 변수나 같은 폴더의 `.env`에서 읽음 |
 | **Vercel** | `vercel.json` · `api/proxy.mjs` | 저장소를 연결하면 빌드 · API 중계 함수 · CCTV rewrites가 자동 적용 |
 | **Netlify** | `netlify.toml` · `netlify/functions/api.mjs` | 저장소를 연결하면 빌드 · API 중계 함수 · CCTV redirects가 자동 적용 |
+| **GitHub Pages** | `.github/workflows/pages.yml` | main에 푸시하면 `/honjeo-malgeum/` 경로로 빌드해 자동 배포. 정적 호스팅이라 API·CCTV 중계가 없어 **시뮬레이션 날씨**로 열림 |
 
 - Vercel·Netlify에서는 프로젝트 설정의 Environment Variables에 `KMA_API_KEY` · `ITS_CCTV_API_KEY`를 넣으세요. 키는 함수가 **요청할 때** 읽으므로 다시 빌드하지 않아도 되지만, 새 값이 함수에 반영되도록 한 번 다시 배포하는 것이 안전합니다.
 - GitHub Pages처럼 중계 기능이 없는 정적 호스팅에서는 영상·실시간 날씨가 나오지 않습니다. 이 경우 위 경로를 중계하는 서버를 따로 두고(그 서버가 인증키를 붙여야 함) `VITE_KMA_BASE_URL` / `VITE_ITS_BASE_URL` / `VITE_JEJU_CCTV_BASE_URL`로 그 주소를 지정하세요. CCTV 중계는 재생목록 안의 조각 주소(`/media/api/v1/ts/...`)도 같은 경로로 넘겨야 합니다. (Cloudflare Workers는 IP 주소로 된 대상에 접속할 수 없어 CCTV 중계에 쓸 수 없습니다.)

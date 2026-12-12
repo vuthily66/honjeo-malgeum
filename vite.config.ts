@@ -36,6 +36,8 @@ const mediaProxy = {
 };
 
 export default defineConfig(({ mode }) => ({
+  // 앱이 놓일 경로. 보통은 /, GitHub Pages 빌드는 BASE_PATH=/honjeo-malgeum/ (.github/workflows/pages.yml)
+  base: process.env.BASE_PATH || '/',
   // VITE_ 가 붙지 않은 키도 서버 쪽(위 플러그인)에서만 읽습니다
   plugins: [react(), tailwindcss(), apiKeyProxy({ ...loadEnv(mode, process.cwd(), ''), ...process.env })],
   server: { port: 5173, proxy: mediaProxy },

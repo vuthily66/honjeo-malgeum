@@ -6,17 +6,14 @@
  * - 날씨 API(/api/*)·CCTV 영상(/media/*)·외부 주소는 절대 캐시하지 않습니다 (항상 실시간).
  * 배포할 때 화면이 바뀌면 VERSION을 올리지 않아도 됩니다. 새 index.html이 새 해시 파일을 가리키기 때문입니다.
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
+// 앱이 놓인 경로 (/ 또는 GitHub Pages의 /honjeo-malgeum/). 모든 주소를 이 경로 기준으로 씁니다
+const BASE = new URL(self.registration.scope).pathname;
+const at = (path) => BASE + path;
+const ASSET_LINK = new RegExp(`(?:src|href)="(${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}assets/[^"]+)"`, 'g');
 const SHELL_CACHE = `jeju-shell-${VERSION}`;
 const ASSET_CACHE = `jeju-assets-${VERSION}`;
-const SHELL_URLS = [
-  '/',
-  '/manifest.json',
-  '/favicon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png',
-];
+const SHELL_URLS = ['', 'manifest.json', 'favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'].map(at);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,8 +21,8 @@ self.addEventListener('install', (event) => {
       const shell = await caches.open(SHELL_CACHE);
       await shell.addAll(SHELL_URLS);
       // index.html이 가리키는 빌드 파일도 미리 받아 둬서 두 번째 실행부터 오프라인에서도 열리게
-      const html = await (await shell.match('/')).text();
-      const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]);
+      const html = await (await shell.match(BASE)).text();
+      const assets = [...html.matchAll(ASSET_LINK)].map((match) => match[1]);
       if (assets.length) await (await caches.open(ASSET_CACHE)).addAll(assets);
       await self.skipWaiting();
     })(),
@@ -49,20 +46,20 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) return;
+  if (url.pathname.startsWith(at('api/')) || url.pathname.startsWith(at('media/')) || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) return;
   // 기기 목업 콘솔은 앱 화면이 아니므로 그대로 네트워크로 (앱 index.html로 바꿔치기하지 않게)
-  if (url.pathname.startsWith('/console/') || url.pathname === '/console') return;
+  if (url.pathname.startsWith(at('console/')) || url.pathname === at('console')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(event, '/'));
+    event.respondWith(networkFirst(event, BASE));
     return;
   }
   // 관광지 사진(public/photos)은 한 번 본 뒤로는 저장해 둔 것을 씀 — 파일을 바꾸면 이름을 바꿀 것
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/photos/')) {
+  if (url.pathname.startsWith(at('assets/')) || url.pathname.startsWith(at('photos/')) || url.pathname.startsWith(at('map/'))) {
     event.respondWith(cacheFirst(request));
     return;
   }
-  if (url.pathname.startsWith('/icons/') || url.pathname === '/manifest.json' || url.pathname === '/favicon.svg') {
+  if (url.pathname.startsWith(at('icons/')) || url.pathname === at('manifest.json') || url.pathname === at('favicon.svg')) {
     event.respondWith(staleWhileRevalidate(event, url.pathname));
   }
 });
@@ -84,7 +81,7 @@ async function staleWhileRevalidate(event, key) {
     .then(async (response) => {
       if (response.ok && response.type === 'basic') {
         await cache.put(key, response.clone());
-        if (key === '/') await precacheAssetsOf(response.clone());
+        if (key === BASE) await precacheAssetsOf(response.clone());
       }
       return response;
     })
@@ -121,7 +118,7 @@ async function networkFirst(event, key) {
 /** 새 index.html이 가리키는 빌드 파일을 미리 받아 둡니다 (다음 실행 때 새 화면이 바로 뜨도록) */
 async function precacheAssetsOf(response) {
   const html = await response.text();
-  const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]);
+  const assets = [...html.matchAll(ASSET_LINK)].map((match) => match[1]);
   const cache = await caches.open(ASSET_CACHE);
   for (const asset of assets) {
     if (!(await cache.match(asset))) await cache.add(asset).catch(() => {});

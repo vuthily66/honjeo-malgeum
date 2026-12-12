@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { withBase } from '../lib/basePath';
 
 /**
  * 서버에 인증키가 설정돼 있는지 (키 값은 브라우저로 오지 않고, 있다/없다만 옵니다).
@@ -30,7 +31,7 @@ const listeners = new Set<() => void>();
 export const apiStatusReady: Promise<ApiStatus> =
   typeof window === 'undefined'
     ? Promise.resolve(OFF)
-    : fetch('/api/status', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    : fetch(withBase('api/status'), { headers: { Accept: 'application/json' }, cache: 'no-store' })
         .then(async (response) => (response.ok ? ((await response.json()) as Partial<ApiStatus>) : OFF))
         .catch(() => OFF)
         .then((value) => {
