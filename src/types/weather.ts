@@ -74,9 +74,30 @@ export interface DerivedWeather extends WeatherReading {
 
 export type Suitability = 'good' | 'caution' | 'avoid';
 
+/** 판정 이유 — 문장은 화면에서 고른 언어로 만듭니다 (i18n 사전의 assess 항목) */
+export type AssessReasonCode =
+  | 'indoorDanger'
+  | 'indoorRain'
+  | 'indoorWindy'
+  | 'indoorGood'
+  | 'forestLightRain'
+  | 'snowing'
+  | 'raining'
+  | 'coastStorm'
+  | 'ridgeStorm'
+  | 'forestStorm'
+  | 'windy'
+  | 'highPop'
+  | 'clearCalm'
+  | 'cloudyOk';
+
 export interface SpotAssessment {
   level: Suitability;
-  reason: string;
+  reason: AssessReasonCode;
+  /** 판정에 쓴 값: 풍속(m/s) · 1시간 강수(mm) · 강수확률(%) */
+  wind: number;
+  rain: number;
+  pop: number;
 }
 
 export type DataMode = 'live' | 'scenarioA' | 'scenarioB';
@@ -95,6 +116,8 @@ export interface WeatherSnapshot {
   /** 관측 기준(정시) */
   observedAt: string;
   fetchedAt: string;
-  /** 실시간 → 시뮬레이션으로 폴백한 사유 */
+  /** 실시간 → 시뮬레이션으로 폴백한 사유 (원문) */
   fallbackReason?: string;
+  /** 폴백 사유 코드 — 화면 언어로 안내할 때 씁니다 */
+  fallbackCode?: string;
 }

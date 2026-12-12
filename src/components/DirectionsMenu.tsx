@@ -1,16 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, ExternalLink, MapPin, Navigation } from 'lucide-react';
+import { ChevronDown, ExternalLink, Globe, MapPin, Navigation } from 'lucide-react';
 import type { LatLng } from '../data/jeju';
 import { cn } from '../lib/cn';
+import { useI18n } from '../i18n/context';
 
 interface DirectionsMenuProps {
+  /** 국내 지도 검색에 쓰는 한국어 이름 (카카오·네이버는 한국어 검색이 정확합니다) */
   name: string;
   position: LatLng;
   className?: string;
 }
 
-/** 카카오맵 길찾기 · 네이버 지도 검색으로 연결하는 작은 메뉴 */
+/** 카카오맵 길찾기 · 네이버 지도 · Google 지도로 연결하는 작은 메뉴 */
 export function DirectionsMenu({ name, position, className }: DirectionsMenuProps) {
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -34,16 +37,23 @@ export function DirectionsMenu({ name, position, className }: DirectionsMenuProp
 
   const links = [
     {
-      label: '카카오맵 길찾기',
+      label: t.directions.kakao,
       href: `https://map.kakao.com/link/to/${encodeURIComponent(name)},${lat},${lng}`,
       icon: Navigation,
     },
     {
-      label: '네이버 지도에서 보기',
+      label: t.directions.naver,
       href: `https://map.naver.com/p/search/${encodeURIComponent(name)}`,
       icon: MapPin,
     },
+    {
+      label: t.directions.google,
+      href: `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}&hl=${lang}`,
+      icon: Globe,
+    },
   ];
+  // 외국어 화면에서는 Google 지도를 맨 위로
+  if (lang !== 'ko') links.unshift(...links.splice(-1));
 
   return (
     <div ref={rootRef} className={cn('relative', className)}>
@@ -54,13 +64,13 @@ export function DirectionsMenu({ name, position, className }: DirectionsMenuProp
         onClick={() => setOpen((value) => !value)}
         className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
       >
-        🗺️ 길찾기
+        {t.directions.button}
         <ChevronDown aria-hidden className={cn('size-4 text-slate-400 transition', open && 'rotate-180')} />
       </button>
       {open && (
         <ul
           id={menuId}
-          className="absolute bottom-full right-0 z-30 mb-2 w-52 rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-slate-200 motion-safe:animate-fade-in"
+          className="absolute bottom-full right-0 z-30 mb-2 w-60 max-w-[80vw] rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-slate-200 motion-safe:animate-fade-in"
         >
           {links.map(({ label, href, icon: Icon }) => (
             <li key={label}>

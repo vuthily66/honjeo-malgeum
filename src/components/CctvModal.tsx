@@ -1,19 +1,22 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Cctv, ExternalLink, Info, LoaderCircle, ShieldCheck, X } from 'lucide-react';
 import type { DataSource, DerivedWeather, RegionId, SpotCategory } from '../types/weather';
-import { REGION_BY_ID } from '../data/jeju';
 import {
   HAS_ITS_KEY,
+  apiErrorCode,
   describeApiError,
   fetchNearbyCCTV,
   findNearbyJejuCctvs,
   latLngToKmaGrid,
   type CctvInfo,
 } from '../services/weatherApi';
-import { assessSpot, conditionLabel, precipLabel, precipSummary, skyLabel } from '../lib/weatherLogic';
+import { assessSpot } from '../lib/weatherLogic';
 import { SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
-import { formatObservedFull, round1, windDirLabel } from '../lib/format';
+import { formatObservedFull, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
+import { useI18n, type I18nValue } from '../i18n/context';
+import { apiErrorText, assessText, conditionLabel, precipLabel, precipSummary, skyLabel, windDirLabel } from '../i18n/labels';
+import { fill } from '../i18n/rich';
 import { LiveClock } from './LiveClock';
 import { LiveCctvPlayer } from './LiveCctvPlayer';
 import { SkyCamScene, type SceneKind } from './SkyCamScene';
@@ -21,8 +24,7 @@ import { SkyCamScene, type SceneKind } from './SkyCamScene';
 export interface CctvTarget {
   /** 모달을 다시 마운트할 때 쓰는 고유 키 */
   key: string;
-  title: string;
-  subtitle: string;
+  spotId: string;
   regionId: RegionId;
   category: SpotCategory;
   lat: number;
@@ -42,7 +44,7 @@ type ItsState =
   | { status: 'off' }
   | { status: 'loading' }
   | { status: 'ready'; list: CctvInfo[] }
-  | { status: 'error'; message: string };
+  | { status: 'error'; code: string | undefined; message: string };
 
 type CamTab = { kind: 'live'; id: string; cctv: CctvInfo } | { kind: 'sim'; id: string; cam: SimCam };
 
@@ -59,22 +61,23 @@ const PRIMARY_SCENE: Record<SpotCategory, SceneKind> = {
   '실내/전시': 'town',
 };
 
-function simulatedCams(target: CctvTarget): SimCam[] {
+function simulatedCams(target: CctvTarget, { t, place }: Pick<I18nValue, 't' | 'place'>): SimCam[] {
   const primary = PRIMARY_SCENE[target.category];
-  const region = REGION_BY_ID[target.regionId];
+  const regionName = place.regionName(target.regionId);
+  const sim = t.cctv.sim;
   let third: SceneKind;
   if (target.regionId === 'hallasan') third = primary === 'oreum' ? 'forest' : 'oreum';
   else third = primary === 'coast' ? 'town' : 'coast';
   const thirdName: Record<SceneKind, string> = {
-    coast: `${region.name} 해안`,
-    town: `${region.name} 시가지`,
-    oreum: '산간 능선',
-    forest: '숲길 입구',
-    road: `${region.name} 도로`,
+    coast: sim.coast(regionName),
+    town: sim.town(regionName),
+    oreum: sim.ridge,
+    forest: sim.forest,
+    road: sim.road(regionName),
   };
   return [
-    { id: 'cam1', name: `${target.title} 방면`, scene: primary },
-    { id: 'cam2', name: `${region.name} 진입 도로`, scene: 'road' },
+    { id: 'cam1', name: sim.toward(place.spotName(target.spotId)), scene: primary },
+    { id: 'cam2', name: sim.entryRoad(regionName), scene: 'road' },
     { id: 'cam3', name: thirdName[third], scene: third },
   ];
 }
@@ -83,6 +86,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), summary, select, input, vide
 
 /** 관광지 주변 CCTV 화면 + 기상청 수치를 나란히 놓고 하늘 상태를 교차 확인하는 모달 */
 export function CctvModal({ target, source, month, night, onClose }: CctvModalProps) {
+  const i18n = useI18n();
+  const { t, place } = i18n;
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -139,7 +144,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
         if (!cancelled) setIts({ status: 'ready', list });
       })
       .catch((error: unknown) => {
-        if (!cancelled) setIts({ status: 'error', message: describeApiError(error) });
+        if (!cancelled) setIts({ status: 'error', code: apiErrorCode(error), message: describeApiError(error) });
       });
     return () => {
       cancelled = true;
@@ -151,7 +156,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
   const liveCams = [...findNearbyJejuCctvs(target.lat, target.lng), ...itsCams]
     .sort((a, b) => a.distanceKm - b.distanceKm)
     .slice(0, 6);
-  const simCams = simulatedCams(target);
+  const simCams = simulatedCams(target, i18n);
   const tabs: CamTab[] = [
     ...liveCams.map((cctv): CamTab => ({ kind: 'live', id: cctv.id, cctv })),
     // 실제 영상이 있으면 시뮬레이션은 비교용으로 하나만 남깁니다
@@ -164,7 +169,10 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
   const grid = weather.grid ?? latLngToKmaGrid(target.lat, target.lng);
   const assessment = assessSpot(weather, target.category);
   const suitability = SUITABILITY_STYLES[assessment.level];
-  const camName = current.kind === 'live' ? current.cctv.name : current.cam.name;
+  const liveName = (cctv: CctvInfo) => place.cctvName(cctv.id.replace(/^jeju:/, ''), cctv.name);
+  const camName = current.kind === 'live' ? liveName(current.cctv) : current.cam.name;
+  const title = place.spotName(target.spotId);
+  const subtitle = `${place.regionName(target.regionId)} · ${t.category[target.category]}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
@@ -185,17 +193,17 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
             <Cctv aria-hidden className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-rose-500">실시간 CCTV 하늘 검증</p>
-            <h2 id={titleId} className="truncate text-lg font-extrabold text-slate-900">
-              {target.title}
+            <p className="text-xs font-bold text-rose-500">{t.cctv.eyebrow}</p>
+            <h2 id={titleId} className="text-lg font-extrabold leading-snug text-slate-900 [overflow-wrap:anywhere]">
+              {title}
             </h2>
-            <p className="truncate text-sm text-slate-500">{target.subtitle}</p>
+            <p className="truncate text-sm text-slate-500">{subtitle}</p>
           </div>
           <button
             type="button"
             data-autofocus
             onClick={onClose}
-            aria-label="닫기"
+            aria-label={t.common.close}
             className="grid size-9 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
           >
             <X aria-hidden className="size-5" />
@@ -254,7 +262,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
                   </span>
                   {!useLive && (
                     <span className="rounded bg-amber-400/90 px-2 py-1 font-sans font-bold text-amber-950">
-                      시뮬레이션 화면 · 실제 영상 아님
+                      {t.cctv.simBadge}
                     </span>
                   )}
                 </div>
@@ -263,13 +271,13 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
                   <div className="absolute inset-0 grid place-items-center bg-slate-900/70 text-sm font-semibold text-white">
                     <span className="inline-flex items-center gap-2">
                       <LoaderCircle aria-hidden className="size-5 animate-spin" />
-                      주변 도로 CCTV를 찾는 중…
+                      {t.cctv.loadingIts}
                     </span>
                   </div>
                 )}
               </div>
 
-              <div role="group" aria-label="카메라 선택" className="scrollbar-none mt-3 flex gap-2 overflow-x-auto">
+              <div role="group" aria-label={t.cctv.camGroup} className="scrollbar-none mt-3 flex gap-2 overflow-x-auto">
                 {tabs.map((tab, camPosition) => {
                   const active = camPosition === index;
                   return (
@@ -286,7 +294,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
                       {tab.kind === 'live' ? (
                         <>
                           <span aria-hidden className={cn('mr-1 inline-block size-1.5 rounded-full align-middle', active ? 'bg-red-400' : 'bg-red-500')} />
-                          {tab.cctv.name} · {tab.cctv.distanceKm.toFixed(1)}km
+                          {liveName(tab.cctv)} · {tab.cctv.distanceKm.toFixed(1)}km
                         </>
                       ) : (
                         <>SIM · {tab.cam.name}</>
@@ -303,44 +311,44 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
             <div className="min-w-0 space-y-4 lg:col-span-2">
               <section className="rounded-2xl border border-slate-200 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-extrabold text-slate-900">기상청 수치</h3>
+                  <h3 className="text-sm font-extrabold text-slate-900">{t.cctv.readingsTitle}</h3>
                   <span
                     className={cn(
                       'rounded-full px-2 py-0.5 text-[11px] font-bold',
                       source === 'kma' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800',
                     )}
                   >
-                    {source === 'kma' ? '초단기실황' : '시뮬레이션'}
+                    {source === 'kma' ? t.cctv.readingsLive : t.cctv.readingsSim}
                   </span>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-2">
-                  <Reading label="기온 T1H" value={`${round1(weather.temp)}°C`} />
-                  <Reading label="체감온도" value={`${round1(weather.feelsLike)}°C`} />
+                  <Reading label={t.cctv.labels.temp} value={`${round1(weather.temp)}°C`} />
+                  <Reading label={t.cctv.labels.feels} value={`${round1(weather.feelsLike)}°C`} />
                   <Reading
-                    label="풍속 WSD"
+                    label={t.cctv.labels.wind}
                     value={`${round1(weather.windSpeed)}m/s`}
-                    sub={`${windDirLabel(weather.windDir)} · VEC ${Math.round(weather.windDir)}°`}
+                    sub={`${windDirLabel(weather.windDir, t)} · VEC ${Math.round(weather.windDir)}°`}
                   />
-                  <Reading label="1시간 강수 RN1" value={`${round1(weather.rain1h)}mm`} />
-                  <Reading label="강수형태 PTY" value={precipLabel(weather.precipType)} />
-                  <Reading label="습도 REH" value={`${Math.round(weather.humidity)}%`} />
+                  <Reading label={t.cctv.labels.rain} value={`${round1(weather.rain1h)}mm`} />
+                  <Reading label={t.cctv.labels.pty} value={precipLabel(weather.precipType, t)} />
+                  <Reading label={t.cctv.labels.reh} value={`${Math.round(weather.humidity)}%`} />
                   <Reading
-                    label="하늘상태 SKY"
-                    value={skyLabel(weather.sky)}
-                    sub={weather.skyEstimated ? '습도·강수로 추정' : undefined}
+                    label={t.cctv.labels.sky}
+                    value={skyLabel(weather.sky, t)}
+                    sub={weather.skyEstimated ? t.cctv.skyEstimated : undefined}
                   />
-                  <Reading label="강수확률 POP" value={weather.pop != null ? `${weather.pop}%` : '—'} />
+                  <Reading label={t.cctv.labels.pop} value={weather.pop != null ? `${weather.pop}%` : '—'} />
                 </dl>
                 <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                  관측 기준 {formatObservedFull(weather.observedAt)} · 격자 nx {grid.nx}, ny {grid.ny}
-                  {weather.approximate && ' · 권역 대표 관측값'}
+                  {t.cctv.observed({ time: formatObservedFull(weather.observedAt), nx: grid.nx, ny: grid.ny })}
+                  {weather.approximate && t.cctv.approximate}
                 </p>
               </section>
 
               <section className="rounded-2xl border border-slate-200 p-4">
                 <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
                   <ShieldCheck aria-hidden className="size-4 text-emerald-600" />
-                  교차 검증
+                  {t.cctv.crossTitle}
                 </h3>
                 <ol className="mt-3 space-y-2 text-sm text-slate-700">
                   <li className="flex gap-2">
@@ -348,9 +356,9 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
                       1
                     </span>
                     <span>
-                      기상청 수치:{' '}
-                      <b className={cn('font-bold', TONE_STYLES[weather.tone].text)}>{conditionLabel(weather)}</b> ·{' '}
-                      {precipSummary(weather)} · 바람 {round1(weather.windSpeed)}m/s
+                      {t.cctv.crossKma}{' '}
+                      <b className={cn('font-bold', TONE_STYLES[weather.tone].text)}>{conditionLabel(weather, t)}</b> ·{' '}
+                      {precipSummary(weather, t)} · {t.weather.wind(round1(weather.windSpeed))}
                     </span>
                   </li>
                   <li className="flex gap-2">
@@ -358,23 +366,20 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
                       2
                     </span>
                     <span>
-                      CCTV 화면:{' '}
-                      {useLive
-                        ? '실제 CCTV 영상에서 하늘·노면·파도를 직접 확인하세요'
-                        : '수치를 바탕으로 그린 시뮬레이션 화면이에요'}
+                      {t.cctv.crossCctv} {useLive ? t.cctv.crossCctvLive : t.cctv.crossCctvSim}
                     </span>
                   </li>
                 </ol>
                 <div className={cn('mt-3 rounded-xl px-3 py-2 ring-1', suitability.badge)}>
                   <p className="text-sm font-extrabold">
-                    판정: {SUITABILITY_EMOJI[assessment.level]} {suitability.label}
+                    {t.cctv.verdict} {SUITABILITY_EMOJI[assessment.level]} {t.suitability[assessment.level]}
                   </p>
-                  <p className="mt-0.5 text-xs opacity-85">{assessment.reason}</p>
+                  <p className="mt-0.5 text-xs opacity-85">{assessText(assessment, t)}</p>
                 </div>
                 <ul className="mt-3 space-y-1 text-xs text-slate-500">
-                  <li>☀️ 하늘이 밝고 그림자가 또렷하면 → 맑음</li>
-                  <li>🌧️ 노면이 번들거리고 빗줄기·와이퍼가 보이면 → 비</li>
-                  <li>💨 깃발·나뭇가지·파도가 크게 흔들리면 → 강풍</li>
+                  {t.cctv.hints.map((hint) => (
+                    <li key={hint}>{hint}</li>
+                  ))}
                 </ul>
               </section>
             </div>
@@ -383,26 +388,24 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
           <details className="mt-5 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
             <summary className="flex items-center gap-1.5 font-bold text-slate-800">
               <Info aria-hidden className="size-4 text-sky-600" />
-              실제 CCTV 영상 출처 · 더 많은 CCTV 보는 법
+              {t.cctv.guideTitle}
             </summary>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 leading-relaxed">
+              <li>{t.cctv.guide1}</li>
               <li>
-                기본 영상은 제주특별자치도 재난안전대책본부가 공개하는 실시간 CCTV(해안 재해위험지구 12곳 · 산간
-                적설감시 7곳) 중 관광지에서 가까운 카메라예요. 인증키 없이 바로 재생돼요.
+                {fill(t.cctv.guide2, {
+                  env: <code className="rounded bg-white px-1">.env</code>,
+                  key: <code className="rounded bg-white px-1">VITE_ITS_CCTV_API_KEY</code>,
+                })}
               </li>
-              <li>
-                국가교통정보센터(ITS) CCTV 인증키를 <code className="rounded bg-white px-1">.env</code>의{' '}
-                <code className="rounded bg-white px-1">VITE_ITS_CCTV_API_KEY</code>에 넣으면 반경 5km 안의 도로
-                CCTV도 함께 나와요.
-              </li>
-              <li>제주 시내·해안도로 교통 CCTV는 제주특별자치도 교통정보센터 누리집에서 더 볼 수 있어요.</li>
+              <li>{t.cctv.guide3}</li>
             </ol>
             <div className="mt-3 flex flex-wrap gap-2">
               <ExternalButton href="https://bangjae.jeju.go.kr/realtimeinfor/cctv/danger.htm">
-                제주 재난안전대책본부 CCTV
+                {t.cctv.linkBangjae}
               </ExternalButton>
-              <ExternalButton href="https://www.its.go.kr">국가교통정보센터</ExternalButton>
-              <ExternalButton href="https://www.jejuits.go.kr">제주 교통정보센터</ExternalButton>
+              <ExternalButton href="https://www.its.go.kr">{t.cctv.linkIts}</ExternalButton>
+              <ExternalButton href="https://www.jejuits.go.kr">{t.cctv.linkJejuIts}</ExternalButton>
             </div>
           </details>
         </div>
@@ -412,11 +415,18 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
 }
 
 function CamSourceNote({ current, its }: { current: CamTab; its: ItsState }) {
+  const { t } = useI18n();
+  const provider =
+    current.kind !== 'live'
+      ? ''
+      : current.cctv.providerKind === 'its'
+        ? t.cctv.providerIts
+        : t.cctv.providerJeju(t.cctv.kinds[current.cctv.providerKind === 'jeju-mountain' ? 'mountain' : 'coast']);
   const itsError =
     its.status === 'error' ? (
       <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
         <Info aria-hidden className="mt-px size-3.5 shrink-0 text-amber-500" />
-        ITS 도로 CCTV는 불러오지 못했어요 ({its.message})
+        {t.cctv.itsError(apiErrorText(its.code, its.message, t))}
       </p>
     ) : null;
 
@@ -424,10 +434,10 @@ function CamSourceNote({ current, its }: { current: CamTab; its: ItsState }) {
     return (
       <>
         <p className="mt-2 text-xs leading-relaxed text-slate-500">
-          <b className="font-bold text-slate-700">실제 영상</b> · {current.cctv.provider} · 관광지에서 약{' '}
-          {current.cctv.distanceKm.toFixed(1)}km
+          <b className="font-bold text-slate-700">{t.cctv.liveTag}</b> · {provider} ·{' '}
+          {t.cctv.liveDistance(current.cctv.distanceKm.toFixed(1))}
           <br />
-          감시용 카메라라 관광지 바로 앞 모습은 아닐 수 있어요. 주변 하늘과 바다·노면 상태를 확인하는 용도로 봐 주세요.
+          {t.cctv.liveNote}
         </p>
         {itsError}
       </>
@@ -437,7 +447,7 @@ function CamSourceNote({ current, its }: { current: CamTab; its: ItsState }) {
     <>
       <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
         <Info aria-hidden className="mt-px size-3.5 shrink-0 text-amber-500" />
-        기상청 수치로 그린 시뮬레이션 화면이에요. 앞쪽의 빨간 점 탭을 누르면 실제 CCTV 영상을 볼 수 있어요.
+        {t.cctv.simNote}
       </p>
       {itsError}
     </>
@@ -447,7 +457,7 @@ function CamSourceNote({ current, its }: { current: CamTab; its: ItsState }) {
 function Reading({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-xl bg-slate-50 px-3 py-2">
-      <dt className="text-[11px] font-semibold text-slate-500">{label}</dt>
+      <dt className="text-[11px] font-semibold leading-tight text-slate-500">{label}</dt>
       <dd className="text-sm font-extrabold tabular-nums text-slate-900">{value}</dd>
       {sub && <dd className="text-[11px] text-slate-500">{sub}</dd>}
     </div>

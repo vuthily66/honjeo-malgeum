@@ -1,8 +1,8 @@
 import type {
+  AssessReasonCode,
   DerivedWeather,
   PrecipType,
   RegionId,
-  SkyState,
   SpotAssessment,
   SpotCategory,
   Suitability,
@@ -76,34 +76,6 @@ function stullWetBulb(temp: number, rh: number): number {
   );
 }
 
-const SKY_LABEL: Record<SkyState, string> = { clear: '맑음', partlyCloudy: '구름많음', overcast: '흐림' };
-
-const PRECIP_LABEL: Record<Exclude<PrecipType, 'none'>, string> = {
-  rain: '비',
-  rainSnow: '비/눈',
-  snow: '눈',
-  shower: '소나기',
-  drizzle: '빗방울',
-  drizzleSnow: '빗방울·눈날림',
-  snowFlurry: '눈날림',
-};
-
-export const skyLabel = (sky: SkyState) => SKY_LABEL[sky];
-
-export function precipLabel(precipType: PrecipType): string {
-  return precipType === 'none' ? '없음' : PRECIP_LABEL[precipType];
-}
-
-/** 맑음 / 구름많음 / 흐림 / 비 / 비·강풍 / 눈 / 강풍 … */
-export function conditionLabel(weather: DerivedWeather): string {
-  if (weather.precipType !== 'none') {
-    const base = PRECIP_LABEL[weather.precipType];
-    return weather.windSpeed >= STRONG_WIND_MS ? `${base}·강풍` : base;
-  }
-  if (weather.condition === 'windy') return '강풍';
-  return SKY_LABEL[weather.sky];
-}
-
 export function conditionEmoji(weather: DerivedWeather): string {
   switch (weather.condition) {
     case 'clear':
@@ -119,13 +91,6 @@ export function conditionEmoji(weather: DerivedWeather): string {
     case 'windy':
       return '💨';
   }
-}
-
-/** 강수 없음 / 비 2.5mm */
-export function precipSummary(weather: DerivedWeather): string {
-  if (weather.precipType === 'none') return '강수 없음';
-  const label = PRECIP_LABEL[weather.precipType];
-  return weather.rain1h > 0 ? `${label} ${round1(weather.rain1h)}mm` : label;
 }
 
 /* ───────── 관광지 방문 적합도 ─────────
@@ -144,43 +109,41 @@ export const SUITABILITY_RANK: Record<Suitability, number> = { good: 0, caution:
 export function assessSpot(weather: DerivedWeather, category: SpotCategory): SpotAssessment {
   const limit = WIND_LIMITS[category];
   const wind = round1(weather.windSpeed);
+  const rain = round1(weather.rain1h);
+  const pop = weather.pop ?? 0;
   const snowy = isSnowy(weather.precipType);
-  const rainText = weather.rain1h > 0 ? ` (${round1(weather.rain1h)}mm/h)` : '';
+  const result = (level: SpotAssessment['level'], reason: AssessReasonCode): SpotAssessment => ({
+    level,
+    reason,
+    wind,
+    rain,
+    pop,
+  });
 
   if (category === '실내/전시') {
-    if (wind >= limit.avoid || weather.rain1h >= 10) {
-      return { level: 'avoid', reason: `폭우·강풍(${wind}m/s)으로 이동 자체가 위험해요` };
-    }
-    if (weather.isPrecipitating) {
-      return { level: 'caution', reason: '실내 관람은 OK · 주차장에서 걸어갈 땐 우산을 챙기세요' };
-    }
-    if (wind >= limit.caution) return { level: 'caution', reason: `바람이 강해요(${wind}m/s) · 실내 위주로 둘러보세요` };
-    return { level: 'good', reason: '실내 관람지라 날씨 걱정이 적어요' };
+    if (wind >= limit.avoid || weather.rain1h >= 10) return result('avoid', 'indoorDanger');
+    if (weather.isPrecipitating) return result('caution', 'indoorRain');
+    if (wind >= limit.caution) return result('caution', 'indoorWindy');
+    return result('good', 'indoorGood');
   }
 
   if (weather.isPrecipitating) {
     if (category === '숲길' && !snowy && weather.rain1h < 3 && wind < limit.caution) {
-      return { level: 'caution', reason: `약한 비${rainText} · 숲이 비바람을 막아 줘 우비면 충분해요` };
+      return result('caution', 'forestLightRain');
     }
-    return {
-      level: 'avoid',
-      reason: snowy ? '눈이 내리고 있어요 · 길이 미끄럽고 시야가 나빠요' : `비가 내리고 있어요${rainText}`,
-    };
+    return result('avoid', snowy ? 'snowing' : 'raining');
   }
 
   if (wind >= limit.avoid) {
-    if (category === '해변') return { level: 'avoid', reason: `해안 강풍 ${wind}m/s · 파도와 물보라가 거세요` };
-    if (category === '오름') return { level: 'avoid', reason: `강풍 ${wind}m/s · 능선·정상부가 위험해요` };
-    return { level: 'avoid', reason: `강풍 ${wind}m/s · 나뭇가지 낙하에 주의하세요` };
+    if (category === '해변') return result('avoid', 'coastStorm');
+    if (category === '오름') return result('avoid', 'ridgeStorm');
+    return result('avoid', 'forestStorm');
   }
-  if (wind >= limit.caution) return { level: 'caution', reason: `바람 ${wind}m/s · 바람막이와 우비를 챙기세요` };
-  if (weather.pop != null && weather.pop >= 60) {
-    return { level: 'caution', reason: `강수확률 ${weather.pop}% · 우비를 챙겨 가세요` };
-  }
-  if (weather.condition === 'clear') return { level: 'good', reason: '맑고 바람이 잔잔해요 · 지금이 기회예요' };
-  return { level: 'good', reason: '구름은 있어도 비·바람 걱정은 없어요' };
+  if (wind >= limit.caution) return result('caution', 'windy');
+  if (weather.pop != null && weather.pop >= 60) return result('caution', 'highPop');
+  if (weather.condition === 'clear') return result('good', 'clearCalm');
+  return result('good', 'cloudyOk');
 }
-
 /* ───────── 맑음 대피소 매칭 ───────── */
 export interface EscapeOption {
   regionId: RegionId;

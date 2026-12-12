@@ -14,7 +14,9 @@ import {
   project,
   type Point,
 } from '../data/jejuGeo';
-import { STRONG_WIND_MS, conditionLabel, precipSummary } from '../lib/weatherLogic';
+import { STRONG_WIND_MS } from '../lib/weatherLogic';
+import { useI18n } from '../i18n/context';
+import { conditionLabel, precipSummary } from '../i18n/labels';
 import { TONE_STYLES } from '../lib/styles';
 import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -73,6 +75,7 @@ function routeGeometry(a: Point, b: Point) {
 }
 
 export function JejuMap({ regions, selectedId, currentId, recommendedId, route, night, onSelect }: JejuMapProps) {
+  const { t } = useI18n();
   const uid = `jm${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const ref = (name: string) => `url(#${uid}-${name})`;
   const [hoveredId, setHoveredId] = useState<RegionId | null>(null);
@@ -93,7 +96,7 @@ export function JejuMap({ regions, selectedId, currentId, recommendedId, route, 
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         className="absolute inset-0 size-full"
         role="img"
-        aria-label="제주 6개 권역 날씨 지도"
+        aria-label={t.map.aria}
       >
         <defs>
           <linearGradient id={`${uid}-sea`} x1="0" y1="0" x2="0" y2="1">
@@ -283,7 +286,7 @@ export function JejuMap({ regions, selectedId, currentId, recommendedId, route, 
           textAnchor="middle"
           className="fill-slate-500 text-[16px] font-bold"
         >
-          우도
+          {t.places.udo}
         </text>
 
         {/* 추천 이동 경로 */}
@@ -309,7 +312,8 @@ export function JejuMap({ regions, selectedId, currentId, recommendedId, route, 
           className="pointer-events-none absolute z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md sm:text-[11px]"
           style={{ left: pct(geometry.mid.x, MAP_WIDTH), top: pct(geometry.mid.y, MAP_HEIGHT) }}
         >
-          <Car aria-hidden className="size-3" />약 {route.minutes}분
+          <Car aria-hidden className="size-3" />
+          {t.common.aboutMinutes(route.minutes)}
         </span>
       )}
 
@@ -453,9 +457,15 @@ interface RegionPinProps {
 function RegionPin({ region, weather, selected, isCurrent, isRecommended, night, onSelect, onHover }: RegionPinProps) {
   const point = project(region.anchor);
   const tone = TONE_STYLES[weather.tone];
-  const label = `${region.name}: ${conditionLabel(weather)}, 기온 ${round1(weather.temp)}도, 풍속 ${round1(
-    weather.windSpeed,
-  )}m/s, ${precipSummary(weather)}`;
+  const { t, place } = useI18n();
+  const name = place.regionName(region.id);
+  const label = t.map.pinLabel({
+    name,
+    cond: conditionLabel(weather, t),
+    temp: round1(weather.temp),
+    wind: round1(weather.windSpeed),
+    precip: precipSummary(weather, t),
+  });
 
   return (
     <button
@@ -481,7 +491,7 @@ function RegionPin({ region, weather, selected, isCurrent, isRecommended, night,
             isCurrent ? 'bg-blue-600 text-white' : 'bg-amber-400 text-amber-950',
           )}
         >
-          {isCurrent ? '📍 현재 위치' : '☀️ 추천'}
+          {isCurrent ? t.map.pinCurrent : t.map.pinRecommended}
         </span>
       )}
       <span
@@ -501,7 +511,7 @@ function RegionPin({ region, weather, selected, isCurrent, isRecommended, night,
         <Cctv aria-hidden className="hidden size-3.5 text-rose-500 md:block" />
       </span>
       <span className="mt-0.5 whitespace-nowrap rounded-md bg-white/80 px-1 text-[10px] font-bold text-slate-800 backdrop-blur-sm sm:text-xs">
-        {region.name}
+        {name}
       </span>
     </button>
   );

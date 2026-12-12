@@ -3,6 +3,10 @@ import type Hls from 'hls.js';
 import { ExternalLink, VideoOff } from 'lucide-react';
 import type { CctvInfo } from '../services/weatherApi';
 import { cn } from '../lib/cn';
+import { useI18n } from '../i18n/context';
+import type { Messages } from '../i18n/messages';
+
+type PlayerError = Exclude<keyof Messages['player'], 'imageAlt' | 'mixedContent'>;
 
 type MediaKind = 'hls' | 'video' | 'image';
 
@@ -26,7 +30,8 @@ interface LiveCctvPlayerProps {
  */
 export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { t, place } = useI18n();
+  const [error, setError] = useState<PlayerError | null>(null);
   const kind = mediaKindOf(cctv);
   const blockedByMixedContent = window.location.protocol === 'https:' && cctv.url.startsWith('http://');
 
@@ -44,7 +49,7 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
         .then(({ default: HlsPlayer }) => {
           if (cancelled) return;
           if (!HlsPlayer.isSupported()) {
-            setError('이 브라우저는 HLS 실시간 스트리밍을 지원하지 않아요');
+            setError('noHls');
             return;
           }
           hls = new HlsPlayer({ enableWorker: true, lowLatencyMode: true });
@@ -62,12 +67,12 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
               hls?.recoverMediaError();
               return;
             }
-            setError('CCTV 스트림을 불러오지 못했어요 (송출 중단 또는 외부 접근 제한)');
+            setError('streamFailed');
           });
           hls.loadSource(cctv.url);
           hls.attachMedia(video);
         })
-        .catch(() => setError('영상 플레이어를 불러오지 못했어요'));
+        .catch(() => setError('playerFailed'));
     }
 
     return () => {
@@ -83,20 +88,20 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
     return (
       <PlayerFallback
         className={className}
-        message="이 CCTV는 http 주소라 보안(https) 페이지 안에서는 바로 재생할 수 없어요"
+        message={t.player.mixedContent}
         url={fallbackUrl}
       />
     );
   }
-  if (error) return <PlayerFallback className={className} message={error} url={fallbackUrl} />;
+  if (error) return <PlayerFallback className={className} message={t.player[error]} url={fallbackUrl} />;
 
   if (kind === 'image') {
     return (
       <img
         src={cctv.url}
-        alt={`${cctv.name} CCTV 화면`}
+        alt={t.player.imageAlt(place.cctvName(cctv.id.replace(/^jeju:/, ""), cctv.name))}
         className={cn('object-cover', className)}
-        onError={() => setError('CCTV 이미지를 불러오지 못했어요')}
+        onError={() => setError('imageFailed')}
       />
     );
   }
@@ -110,12 +115,13 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
       autoPlay
       playsInline
       controls
-      onError={kind === 'video' ? () => setError('CCTV 영상을 불러오지 못했어요') : undefined}
+      onError={kind === 'video' ? () => setError('videoFailed') : undefined}
     />
   );
 }
 
 function PlayerFallback({ message, url, className }: { message: string; url: string; className?: string }) {
+  const { t } = useI18n();
   return (
     <div className={cn('grid place-items-center bg-slate-900 p-6 text-center text-slate-200', className)}>
       <div>
@@ -127,7 +133,7 @@ function PlayerFallback({ message, url, className }: { message: string; url: str
           rel="noopener noreferrer"
           className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
         >
-          새 창에서 열기
+          {t.common.openNewWindow}
           <ExternalLink aria-hidden className="size-3.5" />
         </a>
       </div>

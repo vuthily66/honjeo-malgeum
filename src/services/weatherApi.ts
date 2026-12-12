@@ -60,6 +60,11 @@ export class WeatherApiError extends Error {
   }
 }
 
+/** 화면 언어로 안내할 때 쓰는 오류 코드 */
+export function apiErrorCode(error: unknown): string {
+  return error instanceof WeatherApiError ? error.code : 'UNKNOWN';
+}
+
 export function describeApiError(error: unknown): string {
   if (error instanceof Error) return error.message;
   return '알 수 없는 오류가 발생했어요';
@@ -395,7 +400,7 @@ export async function getJejuWeatherSnapshot(mode: DataMode, now: Date = new Dat
   if (mode === 'scenarioA') return buildSimulationSnapshot('A', now);
   if (mode === 'scenarioB') return buildSimulationSnapshot('B', now);
   if (!HAS_KMA_KEY) {
-    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: 'VITE_KMA_API_KEY가 설정되지 않았어요' };
+    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: 'VITE_KMA_API_KEY가 설정되지 않았어요', fallbackCode: 'NO_KEY' };
   }
 
   try {
@@ -414,7 +419,7 @@ export async function getJejuWeatherSnapshot(mode: DataMode, now: Date = new Dat
         .at(-1) ?? floorToHour(now).toISOString();
     return { mode: 'live', source: 'kma', scenario: null, regions, spots: null, observedAt, fetchedAt: now.toISOString() };
   } catch (error) {
-    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: describeApiError(error) };
+    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: describeApiError(error), fallbackCode: apiErrorCode(error) };
   }
 }
 
@@ -467,8 +472,10 @@ export interface CctvInfo {
   distanceKm: number;
   resolution: string | null;
   updatedAt: string | null;
-  /** 영상 제공처 (화면 표시용) */
+  /** 영상 제공처 (화면 표시용, 한국어) */
   provider: string;
+  /** 제공처 종류 — 화면 언어로 바꿔 보여줄 때 씁니다 */
+  providerKind: 'jeju-coast' | 'jeju-mountain' | 'its';
   /** 재생이 안 될 때 열어 줄 원본 페이지 (없으면 url) */
   pageUrl?: string;
 }
@@ -519,6 +526,7 @@ function normalizeCctv(record: ItsCctvRecord, lat: number, lng: number): CctvInf
     resolution: record.cctvresolution ?? null,
     updatedAt: record.filecreatetime ?? null,
     provider: '국가교통정보센터 도로 CCTV',
+    providerKind: 'its',
   };
 }
 
@@ -575,6 +583,7 @@ export function findNearbyJejuCctvs(lat: number, lng: number, { radiusKm = 30, l
       resolution: null,
       updatedAt: null,
       provider: `제주 재난안전대책본부 · ${cctv.kind}`,
+      providerKind: cctv.kind === '산간 적설감시' ? 'jeju-mountain' : 'jeju-coast',
       pageUrl: JEJU_CCTV_PAGE[cctv.kind],
     }),
   )

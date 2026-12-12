@@ -129,11 +129,45 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* 언어별 글꼴 — 한자는 언어마다 글자 모양이 달라 중국어·일본어 전용 글꼴을 앞에 둡니다 */
+  :root:lang(zh) {
+    --font-sans:
+      -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei",
+      "Noto Sans SC", "Source Han Sans SC", system-ui, "Segoe UI", sans-serif;
+  }
+  :root:lang(ja) {
+    --font-sans:
+      -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+      Meiryo, "Noto Sans JP", "Source Han Sans JP", system-ui, "Segoe UI", sans-serif;
+  }
+  :root:lang(vi),
+  :root:lang(ru),
+  :root:lang(en) {
+    --font-sans:
+      Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
+  }
+
   body {
     @apply bg-slate-50 font-sans text-slate-900 antialiased;
-    /* 한국어는 어절 단위로 줄바꿈 */
-    word-break: keep-all;
+    /* 긴 단어(러시아어·베트남어 복합어, URL)가 칸을 밀어내지 않게 */
     overflow-wrap: break-word;
+  }
+
+  /* 한국어는 어절 단위로 줄바꿈 (중국어·일본어에 쓰면 문장부호에서만 줄이 바뀌어 넘칩니다) */
+  :root:lang(ko) body {
+    word-break: keep-all;
+  }
+
+  /* 러시아어·영어는 사전 기반 하이픈으로 긴 단어를 나눕니다 */
+  :root:lang(ru) body,
+  :root:lang(en) body {
+    hyphens: auto;
+  }
+
+  /* 일본어는 금칙 처리를 엄격하게 */
+  :root:lang(ja) body {
+    line-break: strict;
   }
 
   /* Tailwind v4 기본값은 cursor: default 이므로 클릭 가능한 요소에 포인터를 되돌립니다 */

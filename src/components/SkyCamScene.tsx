@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import type { DerivedWeather } from '../types/weather';
+import { useI18n } from '../i18n/context';
 
 /**
  * API 키 없이도 동작하는 ‘시뮬레이션 CCTV 화면’.
@@ -81,6 +82,7 @@ interface SkyCamSceneProps {
 }
 
 export function SkyCamScene({ scene, weather, night, month, className }: SkyCamSceneProps) {
+  const { t } = useI18n();
   const uid = `cam${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const url = (name: string) => `url(#${uid}-${name})`;
   const cover = coverOf(weather);
@@ -90,7 +92,7 @@ export function SkyCamScene({ scene, weather, night, month, className }: SkyCamS
   const haze = cover === 'rain' ? 0.55 : weather.humidity >= 90 ? 0.45 : weather.humidity >= 80 ? 0.25 : 0;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={className} role="img" aria-label="시뮬레이션 CCTV 화면">
+    <svg viewBox={`0 0 ${W} ${H}`} className={className} role="img" aria-label={t.cctv.sim.sceneAria}>
       <defs>
         <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={palette.sky[0]} />

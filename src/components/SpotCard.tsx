@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import { ArrowUp, Car, Info, Lightbulb } from 'lucide-react';
 import type { DerivedWeather, SpotAssessment } from '../types/weather';
 import type { Spot } from '../data/jeju';
-import { conditionLabel, precipSummary } from '../lib/weatherLogic';
+import { useI18n } from '../i18n/context';
+import { assessText, conditionLabel, precipSummary, windDirLabel } from '../i18n/labels';
 import { CATEGORY_STYLES, SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
-import { round1, windDirLabel } from '../lib/format';
+import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { WeatherIcon } from './WeatherIcon';
 import { DirectionsMenu } from './DirectionsMenu';
@@ -21,11 +22,13 @@ interface SpotCardProps {
 }
 
 export function SpotCard({ spot, weather, assessment, minutes, month, night, onOpenCctv }: SpotCardProps) {
+  const { t, place } = useI18n();
+  const text = place.spot(spot.id);
   const category = CATEGORY_STYLES[spot.category];
   const CategoryIcon = category.icon;
   const tone = TONE_STYLES[weather.tone];
   const suitability = SUITABILITY_STYLES[assessment.level];
-  const seasonal = spot.seasonal && spot.seasonal.months.includes(month) ? spot.seasonal.text : null;
+  const seasonal = spot.seasonal && spot.seasonal.months.includes(month) ? (text.seasonal ?? spot.seasonal.text) : null;
 
   return (
     <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:shadow-md">
@@ -37,32 +40,32 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
           )}
         >
           <CategoryIcon aria-hidden className="size-3.5" />
-          {spot.category}
+          {t.category[spot.category]}
         </span>
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
           <Car aria-hidden className="size-3.5" />
-          {minutes === 0 ? '지금 계신 권역' : `차로 약 ${minutes}분`}
+          {minutes === 0 ? t.spotCard.inRegion : t.common.byCar(minutes)}
         </span>
       </div>
 
-      <h3 className="mt-2 text-lg font-extrabold text-slate-900">{spot.name}</h3>
-      <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">{spot.description}</p>
+      <h3 className="mt-2 text-lg font-extrabold text-slate-900">{text.name}</h3>
+      <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">{text.description}</p>
 
       <div className={cn('mt-3 flex items-center gap-3 rounded-xl border px-3 py-2', tone.surface)}>
         <WeatherIcon weather={weather} night={night} className="size-8 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className={cn('text-sm font-extrabold', tone.text)}>{conditionLabel(weather)}</p>
+          <p className={cn('text-sm font-extrabold', tone.text)}>{conditionLabel(weather, t)}</p>
           <p className="truncate text-xs text-slate-500">
-            {precipSummary(weather)} · 습도 {Math.round(weather.humidity)}%
+            {precipSummary(weather, t)} · {t.weather.humidity(Math.round(weather.humidity))}
           </p>
         </div>
       </div>
 
       <dl className="mt-3 grid grid-cols-4 gap-1.5 text-center">
-        <Metric label="기온" value={`${round1(weather.temp)}°`} />
-        <Metric label="체감" value={`${round1(weather.feelsLike)}°`} />
+        <Metric label={t.spotCard.temp} value={`${round1(weather.temp)}°`} />
+        <Metric label={t.spotCard.feels} value={`${round1(weather.feelsLike)}°`} />
         <Metric
-          label="풍속"
+          label={t.spotCard.wind}
           value={`${round1(weather.windSpeed)}`}
           unit="m/s"
           sub={
@@ -72,33 +75,33 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
                 className="size-3 text-slate-400"
                 style={{ transform: `rotate(${(weather.windDir + 180) % 360}deg)` }}
               />
-              {windDirLabel(weather.windDir)}
+              {windDirLabel(weather.windDir, t)}
             </span>
           }
         />
-        <Metric label="강수확률" value={weather.pop != null ? `${weather.pop}` : '—'} unit={weather.pop != null ? '%' : ''} />
+        <Metric label={t.spotCard.pop} value={weather.pop != null ? `${weather.pop}` : '—'} unit={weather.pop != null ? '%' : ''} />
       </dl>
 
       <div className={cn('mt-3 rounded-xl px-3 py-2 ring-1', suitability.badge)}>
         <p className="text-sm font-extrabold">
-          {SUITABILITY_EMOJI[assessment.level]} {suitability.label}
+          {SUITABILITY_EMOJI[assessment.level]} {t.suitability[assessment.level]}
         </p>
-        <p className="mt-0.5 text-xs opacity-85">{assessment.reason}</p>
+        <p className="mt-0.5 text-xs opacity-85">{assessText(assessment, t)}</p>
       </div>
 
-      {(seasonal || spot.tip || weather.approximate) && (
+      {(seasonal || text.tip || weather.approximate) && (
         <div className="mt-3 space-y-1.5 text-xs">
           {seasonal && <p className="font-bold text-rose-600">{seasonal}</p>}
-          {spot.tip && (
+          {text.tip && (
             <p className="flex items-start gap-1.5 text-slate-500">
               <Lightbulb aria-hidden className="mt-px size-3.5 shrink-0 text-amber-500" />
-              {spot.tip}
+              {text.tip}
             </p>
           )}
           {weather.approximate && (
             <p className="flex items-start gap-1.5 text-slate-400">
               <Info aria-hidden className="mt-px size-3.5 shrink-0" />
-              관광지 격자 조회에 실패해 권역 대표 관측값을 보여드려요
+              {t.spotCard.approximate}
             </p>
           )}
         </div>
@@ -108,9 +111,9 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
         <button
           type="button"
           onClick={onOpenCctv}
-          className="inline-flex flex-[1.4] items-center justify-center gap-1 rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+          className="inline-flex flex-[1.4] items-center justify-center gap-1 rounded-xl text-center bg-slate-900 px-3 py-2 text-sm font-bold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
         >
-          📹 실시간 CCTV 확인
+          {t.spotCard.cctv}
         </button>
         <DirectionsMenu name={spot.name} position={spot.position} className="flex-1" />
       </div>
@@ -128,7 +131,9 @@ interface MetricProps {
 function Metric({ label, value, unit, sub }: MetricProps) {
   return (
     <div className="rounded-lg bg-slate-50 px-1 py-1.5">
-      <dt className="text-[11px] font-semibold text-slate-500">{label}</dt>
+      <dt className="truncate text-[11px] font-semibold text-slate-500" title={label}>
+        {label}
+      </dt>
       <dd className="mt-0.5 text-sm font-extrabold tabular-nums text-slate-900">
         {value}
         {unit && <span className="ml-px text-[10px] font-bold text-slate-500">{unit}</span>}

@@ -3,7 +3,8 @@ import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather
 import { REGIONS, REGION_BY_ID, SPOT_BY_ID, driveMinutes, type Spot } from '../data/jeju';
 import { locateRegion } from '../data/jejuGeo';
 import { isNightAt, pickDefaultCurrentRegion, planEscape } from '../lib/weatherLogic';
-import { kstMonth, withJosa } from '../lib/format';
+import { kstMonth } from '../lib/format';
+import { useI18n } from '../i18n/context';
 import { useNow } from '../hooks/useNow';
 import { useSpotWeather } from '../hooks/useSpotWeather';
 import { HeroEscape } from './HeroEscape';
@@ -12,13 +13,12 @@ import { RegionCard } from './RegionCard';
 import { SpotDetailPanel } from './SpotDetailPanel';
 import { CctvModal, type CctvTarget } from './CctvModal';
 import { Toast } from './StatusPanels';
+import { ChatAssistant } from './ChatAssistant';
 
 function toCctvTarget(spot: Spot, weather: DerivedWeather): CctvTarget {
-  const region = REGION_BY_ID[spot.regionId];
   return {
     key: `${spot.id}-${weather.observedAt}`,
-    title: spot.name,
-    subtitle: `${region.name} · ${spot.category}`,
+    spotId: spot.id,
     regionId: spot.regionId,
     category: spot.category,
     lat: spot.position[0],
@@ -29,6 +29,7 @@ function toCctvTarget(spot: Spot, weather: DerivedWeather): CctvTarget {
 
 /** 스냅샷 한 벌로 그리는 메인 화면 (데이터 모드가 바뀌면 key로 새로 마운트되어 선택 상태가 초기화됩니다) */
 export function Dashboard({ snapshot }: { snapshot: WeatherSnapshot }) {
+  const { t, place } = useI18n();
   const now = useNow(60_000);
   const night = isNightAt(now);
   const month = kstMonth(now);
@@ -80,7 +81,7 @@ export function Dashboard({ snapshot }: { snapshot: WeatherSnapshot }) {
 
   const locate = () => {
     if (!('geolocation' in navigator)) {
-      setToast('이 브라우저는 위치 확인을 지원하지 않아요 · 목록에서 직접 골라 주세요');
+      setToast(t.dashboard.toastNoGeo);
       return;
     }
     setLocating(true);
@@ -89,18 +90,18 @@ export function Dashboard({ snapshot }: { snapshot: WeatherSnapshot }) {
         setLocating(false);
         const region = locateRegion([position.coords.latitude, position.coords.longitude]);
         if (!region) {
-          setToast('제주도 밖에 계신 것 같아요 · 목록에서 직접 골라 주세요');
+          setToast(t.dashboard.toastOutside);
           return;
         }
         changeCurrent(region);
-        setToast(`현재 위치를 ${withJosa(REGION_BY_ID[region].name, '으로/로')} 설정했어요`);
+        setToast(t.dashboard.toastLocated(place.regionName(region)));
       },
       (error) => {
         setLocating(false);
         setToast(
           error.code === error.PERMISSION_DENIED
-            ? '위치 권한이 꺼져 있어요 · 목록에서 직접 골라 주세요'
-            : '위치를 확인하지 못했어요 · 목록에서 직접 골라 주세요',
+            ? t.dashboard.toastDenied
+            : t.dashboard.toastFailed,
         );
       },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
@@ -141,11 +142,11 @@ export function Dashboard({ snapshot }: { snapshot: WeatherSnapshot }) {
           <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
             <div>
               <h2 id="regions-title" className="text-lg font-extrabold text-slate-900">
-                권역별 실시간 날씨
+                {t.dashboard.regionsTitle}
               </h2>
-              <p className="text-sm text-slate-500">카드를 누르면 아래 관광지 날씨가 바뀌어요</p>
+              <p className="text-sm text-slate-500">{t.dashboard.regionsHint}</p>
             </div>
-            <p className="text-xs font-medium text-slate-500">이동 시간은 {REGION_BY_ID[currentId].name} 출발 기준</p>
+            <p className="text-xs font-medium text-slate-500">{t.dashboard.travelFrom(place.regionName(currentId))}</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {REGIONS.map((region) => (
@@ -191,6 +192,14 @@ export function Dashboard({ snapshot }: { snapshot: WeatherSnapshot }) {
           onClose={closeCctv}
         />
       )}
+      <ChatAssistant
+        snapshot={snapshot}
+        currentId={currentId}
+        plan={plan}
+        spotWeather={(spotId) => spotWeather(SPOT_BY_ID[spotId])}
+        onOpenCctv={openRegionCctv}
+        onShowSpots={showRegion}
+      />
       <Toast message={toast} onDone={clearToast} />
     </>
   );
