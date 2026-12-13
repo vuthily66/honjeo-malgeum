@@ -1,4 +1,4 @@
-// 콘솔 하단 플로우 정의 — 앱의 하단 탭 5개
+// 콘솔 하단 플로우 정의 — 앱의 하단 탭 6개
 // id는 앱이 알아듣는 화면 이름(src/lib/consoleBridge.ts 의 ConsoleScreen)과 같아야 합니다.
 window.FLOW = [
   {
@@ -23,6 +23,12 @@ window.FLOW = [
     id: 'tickets',
     title: '내 티켓',
     desc: '날씨 연동 할인으로 예매한 데모 티켓 · 현장용 QR · 사용 완료 처리',
+    edge: '하단 탭',
+  },
+  {
+    id: 'community',
+    title: '커뮤니티',
+    desc: '여행자 날씨 제보 · 권역별 실시간 제보 · 맑음 포인트를 할인 쿠폰으로 교환 (데모)',
     edge: '하단 탭',
   },
   {

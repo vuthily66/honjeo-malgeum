@@ -31,6 +31,7 @@ import type { BookTarget } from '../lib/booking';
 import { useTickets } from '../lib/tickets';
 import { BookingSheet } from './BookingSheet';
 import { TicketWallet } from './TicketWallet';
+import { CommunityTab } from './CommunityTab';
 
 function toCctvTarget(spot: Spot, weather: DerivedWeather, preferCctvId?: string): CctvTarget {
   return {
@@ -269,7 +270,7 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
         </div>
       )}
 
-      <div className={cn('gap-6 lg:grid-cols-12', tab === 'cctv' || tab === 'tickets' ? 'hidden md:grid' : 'grid')}>
+      <div className={cn('gap-6 lg:grid-cols-12', tab === 'cctv' || tab === 'tickets' || tab === 'community' ? 'hidden md:grid' : 'grid')}>
         <div className={cn('lg:col-span-7', onTab('map'))}>
           <MapSection
             snapshot={snapshot}
@@ -355,6 +356,11 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
         className={cn('scroll-mt-4 lg:scroll-mt-36', tab === 'tickets' ? '' : tickets.length > 0 ? 'hidden md:block' : 'hidden')}
       >
         <TicketWallet onBrowse={() => onTabChange('map')} />
+      </div>
+
+      {/* 💬 커뮤니티 날씨 제보 · ☀️ 맑음 포인트 — 휴대폰은 ‘커뮤니티’ 탭, 넓은 화면은 맨 아래에 */}
+      <div className={onTab('community')}>
+        <CommunityTab snapshot={snapshot} currentId={currentId} now={now} night={night} onToast={setToast} />
       </div>
 
       {booking && (

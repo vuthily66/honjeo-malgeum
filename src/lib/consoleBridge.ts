@@ -6,8 +6,8 @@ import { isLang, type Lang } from '../i18n/types';
  * 같은 출처(origin)의 부모 창이 보낸 메시지만 받습니다. 콘솔 밖에서 열면 아무 일도 하지 않습니다.
  */
 
-export type ConsoleScreen = 'home' | 'map' | 'cctv' | 'tickets' | 'ai';
-export const CONSOLE_SCREENS: readonly ConsoleScreen[] = ['home', 'map', 'cctv', 'tickets', 'ai'];
+export type ConsoleScreen = 'home' | 'map' | 'cctv' | 'tickets' | 'community' | 'ai';
+export const CONSOLE_SCREENS: readonly ConsoleScreen[] = ['home', 'map', 'cctv', 'tickets', 'community', 'ai'];
 export const isConsoleScreen = (value: unknown): value is ConsoleScreen => CONSOLE_SCREENS.includes(value as ConsoleScreen);
 
 export type ConsoleCommand =

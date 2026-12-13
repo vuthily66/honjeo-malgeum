@@ -31,6 +31,7 @@ import { WeatherIcon } from './WeatherIcon';
 import { DistanceText, KakaoLink } from './KakaoRoute';
 import { SpotFacts, targetText } from './SpotActions';
 import { TicketCard } from './TicketWallet';
+import { spendVoucher, useHasVoucher } from '../lib/community';
 
 interface BookingSheetProps {
   target: BookTarget;
@@ -310,7 +311,8 @@ function TicketPanel({ target, currentId, currentWeather, now, onIssued }: Ticke
   const dates = useMemo(() => Array.from({ length: DAYS }, (_, i) => kstDateKey(now, i)), [now]);
   const [date, setDate] = useState(dates[0]);
   const [counts, setCounts] = useState<Counts>({ adult: 1, youth: 0, child: 0 });
-  const eligible = eligibleCoupons({ target, currentId, currentWeather });
+  const hasPointsVoucher = useHasVoucher();
+  const eligible = eligibleCoupons({ target, currentId, currentWeather, hasPointsVoucher });
   // 처음엔 쓸 수 있는 쿠폰 중 가장 큰 것을 자동 적용
   const autoCoupon = bestCoupon(eligible);
   const [coupon, setCoupon] = useState<CouponId | null>(autoCoupon);
@@ -340,6 +342,8 @@ function TicketPanel({ target, currentId, currentWeather, now, onIssued }: Ticke
         saved: result.saved,
         couponId: activeCoupon,
       });
+      // ☀️ 맑음 포인트 쿠폰은 한 장 쓰면 없어짐
+      if (activeCoupon === 'points') spendVoucher(ticket.id);
       onIssued(ticket);
     }, 900);
   };
@@ -475,7 +479,7 @@ function TicketPanel({ target, currentId, currentWeather, now, onIssued }: Ticke
           <Row label={t.booking.regular} value={format.won(result.regular)} muted />
           <Row label={t.booking.appDiscount(price.appOff)} value={`-${format.won(result.appDiscount)}`} accent />
           {activeCoupon && (
-            <Row label={t.booking.couponDiscount(COUPON_OFF[activeCoupon])} value={`-${format.won(result.couponDiscount)}`} accent />
+            <Row label={activeCoupon === 'points' ? `${t.booking.coupon.points.title} (-${COUPON_OFF.points}%)` : t.booking.couponDiscount(COUPON_OFF[activeCoupon])} value={`-${format.won(result.couponDiscount)}`} accent />
           )}
           <div className="flex items-baseline justify-between gap-3 border-t border-slate-200 pt-2">
             <dt className="font-extrabold text-slate-900">{t.booking.total}</dt>

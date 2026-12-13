@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Bot, Cctv, House, Map as MapIcon, Monitor, Smartphone, Ticket, type LucideIcon } from 'lucide-react';
+import { Bot, Cctv, House, Map as MapIcon, MessagesSquare, Monitor, Smartphone, Ticket, type LucideIcon } from 'lucide-react';
 import { Brand } from './Header';
 import { useI18n } from '../i18n/context';
 import { LANGUAGES, isLang } from '../i18n/types';
@@ -10,7 +10,7 @@ import { CONSOLE_SCREENS, isConsoleScreen, type AppMessage, type ConsoleCommand,
 import { PHONE_DEVICES, findDevice, type PhoneDevice } from '../lib/devices';
 
 const DEVICE_KEY = 'jeju-weather-escape:device';
-const SCREEN_ICONS: Record<ConsoleScreen, LucideIcon> = { home: House, map: MapIcon, cctv: Cctv, tickets: Ticket, ai: Bot };
+const SCREEN_ICONS: Record<ConsoleScreen, LucideIcon> = { home: House, map: MapIcon, cctv: Cctv, tickets: Ticket, community: MessagesSquare, ai: Bot };
 
 function readDevice(): PhoneDevice {
   try {

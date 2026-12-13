@@ -15,11 +15,18 @@ export function useFormat() {
       minute: '2-digit',
       timeZone: 'Asia/Seoul',
     });
+    const relative = new Intl.RelativeTimeFormat(bcp47, { numeric: 'always', style: 'short' });
     return {
       won: (amount: number) => t.spotInfo.won(number.format(amount)),
       /** 'YYYY-MM-DD' → 12월 12일 (토) */
       day: (key: string) => day.format(dateFromKey(key)),
       dateTime: (iso: string) => dateTime.format(new Date(iso)),
+      /** 5분 전 · 2시간 전 (1분 안이면 null → 화면에서 ‘방금’) */
+      ago: (iso: string, now: Date): string | null => {
+        const minutes = Math.floor((now.getTime() - Date.parse(iso)) / 60_000);
+        if (minutes < 1) return null;
+        return minutes < 60 ? relative.format(-minutes, 'minute') : relative.format(-Math.floor(minutes / 60), 'hour');
+      },
     };
   }, [t, bcp47]);
 }

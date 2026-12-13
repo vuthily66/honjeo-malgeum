@@ -4,10 +4,10 @@ import { TICKET_TYPES, spotInfo, type SpotPrice, type TicketType } from '../data
 import { pad2, toKst } from './format';
 import type { NightSpot } from '../data/nightSpots';
 
-/** 날씨 연동 자동 할인 쿠폰 */
-export type CouponId = 'escape' | 'rainIndoor' | 'nightEarly';
-export const COUPON_IDS: readonly CouponId[] = ['escape', 'rainIndoor', 'nightEarly'];
-export const COUPON_OFF: Record<CouponId, number> = { escape: 15, rainIndoor: 15, nightEarly: 20 };
+/** 날씨 연동 자동 할인 쿠폰 + ☀️ 맑음 포인트로 교환한 쿠폰(points) */
+export type CouponId = 'escape' | 'rainIndoor' | 'nightEarly' | 'points';
+export const COUPON_IDS: readonly CouponId[] = ['escape', 'rainIndoor', 'nightEarly', 'points'];
+export const COUPON_OFF: Record<CouponId, number> = { escape: 15, rainIndoor: 15, nightEarly: 20, points: 10 };
 
 /** 상세·예매 시트가 여는 관광지 (낮·밤 관광지 공용) */
 export interface BookTarget {
@@ -28,12 +28,14 @@ export interface CouponContext {
   target: Pick<BookTarget, 'kind' | 'regionId' | 'indoor' | 'weather'>;
   currentId: RegionId;
   currentWeather: DerivedWeather;
+  /** 커뮤니티 맑음 포인트로 교환한 쿠폰이 남아 있는지 */
+  hasPointsVoucher?: boolean;
 }
 
 const wet = (weather: DerivedWeather) => weather.precipType !== 'none';
 
 /** 지금 날씨에서 쓸 수 있는 쿠폰 */
-export function eligibleCoupons({ target, currentId, currentWeather }: CouponContext): CouponId[] {
+export function eligibleCoupons({ target, currentId, currentWeather, hasPointsVoucher = false }: CouponContext): CouponId[] {
   const result: CouponId[] = [];
   // ☀️ 비 오는 권역(내 위치)에서 비 안 오는 다른 권역 관광지로 피할 때
   if (wet(currentWeather) && !wet(target.weather) && target.regionId !== currentId) result.push('escape');
@@ -41,6 +43,8 @@ export function eligibleCoupons({ target, currentId, currentWeather }: CouponCon
   if (wet(target.weather) && target.indoor) result.push('rainIndoor');
   // 🌙 밤 여행 모드 관광지
   if (target.kind === 'night') result.push('nightEarly');
+  // ☀️ 맑음 포인트 쿠폰 (날씨와 상관없이)
+  if (hasPointsVoucher) result.push('points');
   return result;
 }
 

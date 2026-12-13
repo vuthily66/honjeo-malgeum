@@ -1,9 +1,9 @@
-import { Bot, Cctv, House, Map as MapIcon, Ticket, type LucideIcon } from 'lucide-react';
+import { Bot, Cctv, House, Map as MapIcon, MessagesSquare, Ticket, type LucideIcon } from 'lucide-react';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 
 /** 모바일 하단 탭 (AI 가이드는 화면이 아니라 채팅 패널을 여는 탭) */
-export type AppTab = 'home' | 'map' | 'cctv' | 'tickets';
+export type AppTab = 'home' | 'map' | 'cctv' | 'tickets' | 'community';
 export type NavItem = AppTab | 'ai';
 
 const ITEMS: ReadonlyArray<{ id: NavItem; icon: LucideIcon }> = [
@@ -11,6 +11,7 @@ const ITEMS: ReadonlyArray<{ id: NavItem; icon: LucideIcon }> = [
   { id: 'map', icon: MapIcon },
   { id: 'cctv', icon: Cctv },
   { id: 'tickets', icon: Ticket },
+  { id: 'community', icon: MessagesSquare },
   { id: 'ai', icon: Bot },
 ];
 
@@ -31,7 +32,7 @@ export function BottomNav({ tab, chatOpen, onSelect }: BottomNavProps) {
       aria-label={t.nav.aria}
       className="fixed inset-x-0 bottom-0 z-40 rounded-t-[1.75rem] bg-white/95 pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)] shadow-[0_-8px_28px_-12px_rgb(13_95_216/0.28)] backdrop-blur-md md:hidden"
     >
-      <ul className="grid h-(--nav-h) grid-cols-5">
+      <ul className="grid h-(--nav-h) grid-cols-6">
         {ITEMS.map(({ id, icon: Icon }) => {
           const active = id === 'ai' ? chatOpen : !chatOpen && tab === id;
           return (
@@ -42,7 +43,7 @@ export function BottomNav({ tab, chatOpen, onSelect }: BottomNavProps) {
                 aria-current={id !== 'ai' && active ? 'page' : undefined}
                 aria-pressed={id === 'ai' ? chatOpen : undefined}
                 className={cn(
-                  'flex size-full flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-bold leading-tight transition focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sky-500',
+                  'flex size-full flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-bold leading-tight transition focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sky-500',
                   active ? 'text-sky-600' : 'text-slate-400 active:text-slate-900',
                 )}
               >
