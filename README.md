@@ -7,7 +7,8 @@
 
 React 19 · TypeScript · Vite 7 · Tailwind CSS v4 · lucide-react
 
-**바로 열어 보기:** https://vuthily66.github.io/honjeo-malgeum/ (GitHub Pages · 시뮬레이션 날씨) — 휴대폰에서 열고 “홈 화면에 추가”하면 앱으로 설치됩니다.
+**바로 열어 보기:** https://honjeo-malgeum.vercel.app (Vercel · 실시간 CCTV 영상) — 휴대폰에서 열고 “홈 화면에 추가”하면 앱으로 설치됩니다.
+(GitHub Pages 사본: https://vuthily66.github.io/honjeo-malgeum/ — 중계 서버가 없어 CCTV 영상은 나오지 않고 날씨는 시뮬레이션)
 
 ## 주요 기능
 
