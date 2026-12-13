@@ -524,6 +524,20 @@ export const ja: Messages = {
     },
   },
 
+  /** 天気の正確さ：例の天気の警告 · いまの空をすぐ投稿 */
+  accuracy: {
+    simTitle: 'いまは実際の天気ではなく例の天気です',
+    simNoKey: '気象庁のリアルタイム天気がまだ接続されていないため、あらかじめ用意した例（シミュレーション）の天気を表示しています。おすすめが実際の空と違うことがあるので、出発前に必ず確認してください。',
+    simChosen: '自分で選んだシナリオ（例）の天気です。実際の天気と違うことがあります。',
+    goLive: 'リアルタイムの天気を見る',
+    ask: (region: string) => `いまの${region}の空はアプリと違いますか？`,
+    askHint: 'タップして教えてください。1時間おすすめにすぐ反映します',
+    appShows: (condition: string) => `アプリ：${condition}`,
+    applied: (points: number) => (points > 0 ? `反映しました！おすすめを計算し直しました（+${points}P）` : '反映しました！おすすめを計算し直しました'),
+    usingReport: (kind: string, ago: string) => `自分の投稿を反映中 · ${kind} · ${ago}（1時間）`,
+    usingGps: '現在地（5km格子）の気象庁実況で補正しました',
+  },
+
   nav: {
     aria: 'メイン画面',
     home: 'ホーム',

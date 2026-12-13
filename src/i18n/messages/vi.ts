@@ -543,6 +543,20 @@ export const vi: Messages = {
     },
   },
 
+  /** Độ chính xác thời tiết: cảnh báo thời tiết ví dụ · báo nhanh bầu trời */
+  accuracy: {
+    simTitle: 'Đây là thời tiết ví dụ, không phải thời tiết thật',
+    simNoKey: 'Chưa kết nối thời tiết trực tiếp của Cục Khí tượng Hàn Quốc nên ứng dụng đang hiển thị thời tiết ví dụ (mô phỏng). Gợi ý có thể khác bầu trời thật — hãy kiểm tra trước khi đi.',
+    simChosen: 'Bạn đã chọn thời tiết theo kịch bản (ví dụ). Có thể khác thời tiết thật.',
+    goLive: 'Xem thời tiết trực tiếp',
+    ask: (region: string) => `Bầu trời ở ${region} có khác với ứng dụng không?`,
+    askHint: 'Chạm để báo — gợi ý sẽ cập nhật ngay trong 1 giờ',
+    appShows: (condition: string) => `Ứng dụng: ${condition}`,
+    applied: (points: number) => (points > 0 ? `Đã ghi nhận! Đã tính lại gợi ý (+${points}P)` : 'Đã ghi nhận! Đã tính lại gợi ý'),
+    usingReport: (kind: string, ago: string) => `Đang dùng báo cáo của bạn · ${kind} · ${ago} (trong 1 giờ)`,
+    usingGps: 'Đã điều chỉnh theo quan trắc chính thức tại vị trí của bạn (lưới 5 km)',
+  },
+
   nav: {
     aria: 'Màn hình chính',
     home: 'Trang chủ',

@@ -32,6 +32,10 @@ import { useTickets } from '../lib/tickets';
 import { BookingSheet } from './BookingSheet';
 import { TicketWallet } from './TicketWallet';
 import { CommunityTab } from './CommunityTab';
+import { useCommunity } from '../lib/community';
+import { adjustSnapshot, adjustSpot, myActiveReports } from '../lib/weatherAdjust';
+import { useHereWeather } from '../hooks/useHereWeather';
+import { AccuracyBar } from './WeatherAccuracy';
 
 function toCctvTarget(spot: Spot, weather: DerivedWeather, preferCctvId?: string): CctvTarget {
   return {
@@ -70,7 +74,7 @@ interface DashboardProps {
 }
 
 /** 스냅샷 한 벌로 그리는 메인 화면 (데이터 모드가 바뀌면 key로 새로 마운트되어 선택 상태가 초기화됩니다) */
-export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChange, userLocation, tripMode }: DashboardProps) {
+export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, onChatOpenChange, userLocation, tripMode }: DashboardProps) {
   const { t, place } = useI18n();
   const now = useNow(60_000);
   const night = isNightAt(now);
@@ -89,17 +93,40 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
   const [booking, setBooking] = useState<{ target: BookTarget; tab: BookingTab; key: number } | null>(null);
   const tickets = useTickets();
 
+  // 날씨 정확도 보정: 내 최근 제보(1시간) > 내 GPS 위치 격자 실황 > 권역 대표값
+  const { location, source: locationSource, locating, locate: locateUser } = userLocation;
+  const gpsRegion = location ? locateRegion(location.position) : null;
+  const community = useCommunity();
+  const myReports = useMemo(() => myActiveReports(community.reports, now), [community.reports, now]);
+  const hereWeather = useHereWeather(location, baseSnapshot.source === 'kma', baseSnapshot.fetchedAt);
+  const snapshot = useMemo(
+    () =>
+      adjustSnapshot(baseSnapshot, {
+        reports: myReports,
+        here: hereWeather && gpsRegion ? { regionId: gpsRegion, weather: hereWeather } : null,
+      }),
+    [baseSnapshot, myReports, hereWeather, gpsRegion],
+  );
+
   // 기본 ‘현재 위치’: 비·강풍 권역 중 맑은 곳까지 가장 빨리 빠져나갈 수 있는 곳
   const defaultCurrent = useMemo(() => pickDefaultCurrentRegion(snapshot.regions), [snapshot.regions]);
-  const { location, source: locationSource, locating, locate: locateUser } = userLocation;
-  // GPS(또는 테스트·기본 위치)가 속한 권역이 자동으로 ‘현재 위치’가 됩니다
-  const gpsRegion = location ? locateRegion(location.position) : null;
+  // GPS(또는 테스트·기본 위치)가 속한 권역이 자동으로 ‘현재 위치’가 됩니다 (gpsRegion은 위에서 계산)
   const manualCurrent = pickedCurrent && pickedCurrent.under === gpsRegion ? pickedCurrent.id : null;
   const currentId = manualCurrent ?? gpsRegion ?? defaultCurrent;
   const plan = useMemo(() => planEscape(currentId, snapshot.regions), [currentId, snapshot.regions]);
   const recommendedId = plan.primary?.regionId ?? null;
   const selectedId = pickedSelected ?? recommendedId ?? currentId;
-  const { spots, loading } = useSpotWeather(selectedId, snapshot);
+  const { spots: rawSpots, loading } = useSpotWeather(selectedId, baseSnapshot);
+  // 관광지 날씨에도 그 권역의 내 제보를 적용
+  const spots = useMemo(
+    () =>
+      rawSpots
+        ? Object.fromEntries(
+            Object.entries(rawSpots).map(([id, weather]) => [id, SPOT_BY_ID[id] ? adjustSpot(weather, SPOT_BY_ID[id].regionId, myReports) : weather]),
+          )
+        : rawSpots,
+    [rawSpots, myReports],
+  );
 
   /** 모바일에서 지금 탭이 아니면 숨김 (md 이상은 항상 보임) */
   const onTab = (target: AppTab) => (tab === target ? '' : 'hidden md:block');
@@ -124,7 +151,9 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
   };
 
   const spotWeather = (spot: Spot): DerivedWeather =>
-    spots?.[spot.id] ?? snapshot.spots?.[spot.id] ?? { ...snapshot.regions[spot.regionId], approximate: true };
+    spots?.[spot.id] ??
+    (baseSnapshot.spots?.[spot.id] ? adjustSpot(baseSnapshot.spots[spot.id], spot.regionId, myReports) : null) ??
+    { ...snapshot.regions[spot.regionId], approximate: true };
 
   const openSpotCctv = (spot: Spot, weather: DerivedWeather) => setCctvTarget(toCctvTarget(spot, weather));
 
@@ -224,6 +253,11 @@ export function Dashboard({ snapshot, tab, onTabChange, chatOpen, onChatOpenChan
   return (
     <BookingContext value={bookingApi}>
       <InstallCard hiddenOnMobile={tab !== 'home'} />
+
+      {/* 날씨가 실제와 다를 때: 지금 하늘을 바로 제보해 추천을 바로잡기 · 보정 중인 내용 */}
+      <div className={onTab('home')}>
+        <AccuracyBar snapshot={snapshot} regionId={currentId} myReports={myReports} now={now} onToast={setToast} />
+      </div>
 
       <div className={onTab('home')}>
         <HomeIntro

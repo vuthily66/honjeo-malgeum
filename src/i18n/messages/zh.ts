@@ -508,6 +508,20 @@ export const zh: Messages = {
     },
   },
 
+  /** 天气准确度：示例天气提醒 · 快速报告天空 */
+  accuracy: {
+    simTitle: '现在显示的是示例天气，不是实际天气',
+    simNoKey: '尚未连接韩国气象厅的实时天气，因此应用正在显示预设的示例（模拟）天气。推荐可能与实际天空不符，出发前请务必确认。',
+    simChosen: '这是你选择的情景（示例）天气，可能与实际天气不同。',
+    goLive: '查看实时天气',
+    ask: (region: string) => `${region}的天空和应用显示的不一样吗？`,
+    askHint: '点一下告诉我们，1 小时内推荐会立即调整',
+    appShows: (condition: string) => `应用：${condition}`,
+    applied: (points: number) => (points > 0 ? `已反映！已重新计算推荐（+${points}P）` : '已反映！已重新计算推荐'),
+    usingReport: (kind: string, ago: string) => `正在使用你的报告 · ${kind} · ${ago}（1 小时内）`,
+    usingGps: '已按你所在位置（5km 网格）的气象厅实况校正',
+  },
+
   nav: {
     aria: '主要页面',
     home: '首页',

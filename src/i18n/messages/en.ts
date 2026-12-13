@@ -509,6 +509,20 @@ export const en: Messages = {
     },
   },
 
+  /** Weather accuracy: example-weather warning · quick sky report */
+  accuracy: {
+    simTitle: 'This is example weather, not the real weather',
+    simNoKey: 'Live weather from the Korea Meteorological Administration isn’t connected yet, so the app is showing pre-made example (simulated) weather. Recommendations may not match the real sky — please check before you go.',
+    simChosen: 'You picked a scenario (example) weather. It may differ from the real weather.',
+    goLive: 'Show live weather',
+    ask: (region: string) => `Is the sky in ${region} different from the app?`,
+    askHint: 'Tap to tell us — recommendations update right away for 1 hour',
+    appShows: (condition: string) => `App: ${condition}`,
+    applied: (points: number) => (points > 0 ? `Got it! Recommendations recalculated (+${points}P)` : 'Got it! Recommendations recalculated'),
+    usingReport: (kind: string, ago: string) => `Using your report · ${kind} · ${ago} (for 1 hour)`,
+    usingGps: 'Adjusted with official observations for your location (5 km grid)',
+  },
+
   nav: {
     aria: 'Main screens',
     home: 'Home',

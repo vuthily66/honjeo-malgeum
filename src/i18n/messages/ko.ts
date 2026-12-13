@@ -560,6 +560,20 @@ export const ko = {
     },
   },
 
+  /** 날씨 정확도: 예시 날씨 경고 · 지금 하늘 바로 제보 */
+  accuracy: {
+    simTitle: '지금은 실제 날씨가 아닌 예시 날씨예요',
+    simNoKey: '실시간 기상청 날씨가 아직 연결되지 않아 미리 만든 예시(시뮬레이션) 날씨를 보여 주고 있어요. 추천이 실제 하늘과 다를 수 있으니 이동 전에 꼭 확인하세요.',
+    simChosen: '직접 고른 시나리오(예시) 날씨예요. 실제 날씨와 다를 수 있어요.',
+    goLive: '실시간 날씨로 보기',
+    ask: (region: string) => `지금 ${region} 하늘이 앱과 다른가요?`,
+    askHint: '눌러서 알려 주시면 1시간 동안 추천에 바로 반영해요',
+    appShows: (condition: string) => `앱: ${condition}`,
+    applied: (points: number) => (points > 0 ? `반영했어요! 추천을 다시 계산했어요 (+${points}P)` : '반영했어요! 추천을 다시 계산했어요'),
+    usingReport: (kind: string, ago: string) => `내 제보 반영 중 · ${kind} · ${ago} (1시간 동안)`,
+    usingGps: '내 위치(5km 격자)의 기상청 실황으로 보정했어요',
+  },
+
   nav: {
     aria: '주요 화면',
     home: '홈 / 대피소',

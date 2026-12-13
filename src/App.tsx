@@ -12,6 +12,8 @@ import { useI18n } from './i18n/context';
 import { apiErrorText } from './i18n/labels';
 import { cn } from './lib/cn';
 import { onConsoleCommand, postToConsole, type ConsoleCommand } from './lib/consoleBridge';
+import { useApiStatus } from './services/apiStatus';
+import { SimulationBanner } from './components/WeatherAccuracy';
 
 /** 홈 화면 바로가기(manifest shortcuts)·공유 주소의 ?tab=map|cctv|tickets|community|ai 로 시작 화면을 고릅니다 */
 function initialNav(): { tab: AppTab; chat: boolean } {
@@ -24,6 +26,7 @@ function initialNav(): { tab: AppTab; chat: boolean } {
 export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
   const { t, lang, setLang } = useI18n();
   const { mode, setMode, snapshot, isLoading, refresh } = useJejuWeather();
+  const { kma } = useApiStatus();
   const [tab, setTab] = useState<AppTab>(() => initialNav().tab);
   const [chatOpen, setChatOpen] = useState(() => initialNav().chat);
   // 시나리오를 바꿔 Dashboard가 새로 그려져도 GPS 추적·테스트 위치는 그대로 유지
@@ -117,6 +120,10 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
         )}
         {visible?.fallbackReason && (
           <NoticeBanner reason={apiErrorText(visible.fallbackCode, visible.fallbackReason, t)} onRetry={refresh} />
+        )}
+        {/* 실제 날씨가 아닌 예시(시뮬레이션) 날씨일 때 크게 경고 */}
+        {visible?.source === 'simulation' && !visible.fallbackReason && (
+          <SimulationBanner canGoLive={kma} onGoLive={() => setMode('live')} />
         )}
         {visible ? (
           <Dashboard

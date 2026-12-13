@@ -70,6 +70,8 @@ export interface DerivedWeather extends WeatherReading {
   isPrecipitating: boolean;
   /** 관광지 격자 조회에 실패해 권역 대표값으로 대신 표시 중 */
   approximate?: boolean;
+  /** 원래 값을 바로잡은 이유: 최근 1시간 내 제보(myReport) · 내 GPS 위치 격자의 기상청 실황(gps) */
+  adjustedBy?: 'myReport' | 'gps';
 }
 
 export type Suitability = 'good' | 'caution' | 'avoid';
