@@ -31,6 +31,7 @@ import { WeatherIcon } from './WeatherIcon';
 import { DistanceText, KakaoLink } from './KakaoRoute';
 import { SpotFacts, targetText } from './SpotActions';
 import { TicketCard } from './TicketWallet';
+import { DEMO } from '../lib/demo';
 import { spendVoucher, useHasVoucher } from '../lib/community';
 
 interface BookingSheetProps {
@@ -70,7 +71,7 @@ export function BookingSheet({
 
   const info = spotInfo(target.id);
   const text = targetText(target, t, place);
-  const [tab, setTab] = useState<BookingTab>(initialTab);
+  const [tab, setTab] = useState<BookingTab>(DEMO ? initialTab : 'info');
   const [issued, setIssued] = useState<Ticket | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   // 탭을 바꾸면 내용 맨 위부터
@@ -121,6 +122,7 @@ export function BookingSheet({
           </button>
         </header>
 
+        {DEMO && (
         <div role="tablist" aria-label={text.name} className="flex shrink-0 gap-1 border-b border-slate-100 px-3 pt-2">
           {tabs.map(({ id, label }) => {
             const active = tab === id;
@@ -152,12 +154,13 @@ export function BookingSheet({
             );
           })}
         </div>
+        )}
 
         <div
           ref={bodyRef}
-          role="tabpanel"
+          role={DEMO ? "tabpanel" : undefined}
           id={`${tabsId}-${tab}-panel`}
-          aria-labelledby={`${tabsId}-${tab}`}
+          aria-labelledby={DEMO ? `${tabsId}-${tab}` : undefined}
           className="overflow-y-auto overscroll-contain px-4 pb-[calc(1.25rem+var(--safe-bottom))] pt-4 sm:px-5 sm:pb-5"
         >
           {tab === 'info' ? (
@@ -278,7 +281,7 @@ function InfoPanel({ target, text, night, userLocation, onOpenCctv, onBook }: In
         <DistanceText position={target.position} from={userLocation} />
       </div>
 
-      {info.price && (
+      {DEMO && info.price && (
         <button
           type="button"
           onClick={onBook}

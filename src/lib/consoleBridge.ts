@@ -1,4 +1,5 @@
 import { isLang, type Lang } from '../i18n/types';
+import { DEMO } from './demo';
 
 /**
  * 기기 목업 콘솔(public/console/) · PC용 폰 목업 화면(PhoneShell)과 그 안 iframe 앱 사이의 연결.
@@ -7,7 +8,10 @@ import { isLang, type Lang } from '../i18n/types';
  */
 
 export type ConsoleScreen = 'home' | 'map' | 'cctv' | 'tickets' | 'community' | 'ai';
-export const CONSOLE_SCREENS: readonly ConsoleScreen[] = ['home', 'map', 'cctv', 'tickets', 'community', 'ai'];
+// ‘내 티켓’은 데모 기능이라 데모 모드(?demo=1)에서만
+export const CONSOLE_SCREENS: readonly ConsoleScreen[] = (['home', 'map', 'cctv', 'tickets', 'community', 'ai'] as const).filter(
+  (id) => DEMO || id !== 'tickets',
+);
 export const isConsoleScreen = (value: unknown): value is ConsoleScreen => CONSOLE_SCREENS.includes(value as ConsoleScreen);
 
 export type ConsoleCommand =

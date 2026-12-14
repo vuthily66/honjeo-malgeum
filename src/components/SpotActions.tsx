@@ -7,6 +7,7 @@ import { COUPON_OFF, appUnitPrice, bestCoupon, eligibleCoupons, type BookTarget 
 import { hoursText } from '../lib/nightText';
 import { cn } from '../lib/cn';
 import { useBooking } from '../hooks/useBooking';
+import { DEMO } from '../lib/demo';
 import { useI18n, type PlaceNames } from '../i18n/context';
 import type { Messages } from '../i18n/messages';
 import { useFormat } from '../i18n/formatters';
@@ -80,6 +81,15 @@ export function PriceTag({ target, info, className }: { target: BookTarget; info
       </p>
     );
   }
+  // 데모가 아니면 앱 전용 할인가·쿠폰 없이 정가(참고 값)만
+  if (!DEMO) {
+    return (
+      <p className={cn('flex flex-wrap items-baseline gap-x-1.5 text-xs text-slate-500', className)}>
+        <span className="font-semibold">{t.spotInfo.perAdult} · {t.spotInfo.regularPrice}</span>
+        <strong className="text-sm font-extrabold text-slate-900 tabular-nums">{format.won(price.adult)}</strong>
+      </p>
+    );
+  }
   return (
     <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
       <span className="text-[11px] font-semibold text-slate-500">{t.spotInfo.perAdult}</span>
@@ -117,7 +127,7 @@ export function SpotActions({ target, extra }: SpotActionsProps) {
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className={cn('grid gap-1.5', DEMO ? 'grid-cols-3' : 'grid-cols-2')}>
         <button
           type="button"
           disabled={!booking}
@@ -127,7 +137,7 @@ export function SpotActions({ target, extra }: SpotActionsProps) {
           <Info aria-hidden className="size-3.5 shrink-0" />
           {t.spotInfo.detail}
         </button>
-        {info.price ? (
+        {!DEMO ? null : info.price ? (
           <button
             type="button"
             disabled={!booking}

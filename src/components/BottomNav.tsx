@@ -1,12 +1,13 @@
 import { Bot, Cctv, House, Map as MapIcon, MessagesSquare, Ticket, type LucideIcon } from 'lucide-react';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
+import { DEMO } from '../lib/demo';
 
 /** 모바일 하단 탭 (AI 가이드는 화면이 아니라 채팅 패널을 여는 탭) */
 export type AppTab = 'home' | 'map' | 'cctv' | 'tickets' | 'community';
 export type NavItem = AppTab | 'ai';
 
-const ITEMS: ReadonlyArray<{ id: NavItem; icon: LucideIcon }> = [
+const ALL_ITEMS: ReadonlyArray<{ id: NavItem; icon: LucideIcon }> = [
   { id: 'home', icon: House },
   { id: 'map', icon: MapIcon },
   { id: 'cctv', icon: Cctv },
@@ -14,6 +15,8 @@ const ITEMS: ReadonlyArray<{ id: NavItem; icon: LucideIcon }> = [
   { id: 'community', icon: MessagesSquare },
   { id: 'ai', icon: Bot },
 ];
+// ‘내 티켓’은 데모 기능이라 데모 모드(?demo=1)에서만 보여 줍니다
+const ITEMS = ALL_ITEMS.filter(({ id }) => DEMO || id !== 'tickets');
 
 interface BottomNavProps {
   tab: AppTab;
@@ -32,7 +35,7 @@ export function BottomNav({ tab, chatOpen, onSelect }: BottomNavProps) {
       aria-label={t.nav.aria}
       className="fixed inset-x-0 bottom-0 z-40 rounded-t-[1.75rem] bg-white/95 pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)] shadow-[0_-8px_28px_-12px_rgb(13_95_216/0.28)] backdrop-blur-md md:hidden"
     >
-      <ul className="grid h-(--nav-h) grid-cols-6">
+      <ul className={cn('grid h-(--nav-h)', ITEMS.length === 6 ? 'grid-cols-6' : 'grid-cols-5')}>
         {ITEMS.map(({ id, icon: Icon }) => {
           const active = id === 'ai' ? chatOpen : !chatOpen && tab === id;
           return (

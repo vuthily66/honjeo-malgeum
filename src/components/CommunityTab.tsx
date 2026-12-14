@@ -20,6 +20,7 @@ import {
   type ReportKind,
 } from '../lib/community';
 import { COUPON_OFF } from '../lib/booking';
+import { DEMO } from '../lib/demo';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { useFormat } from '../i18n/formatters';
@@ -55,7 +56,11 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
   const helped = useMemo(() => new Set(store.helped), [store.helped]);
   // 예시 제보는 30분마다 바뀌므로 분 단위로만 다시 만듭니다
   const minute = Math.floor(now.getTime() / 60_000);
-  const samples = useMemo(() => sampleReports(snapshot.regions, new Date(minute * 60_000)), [snapshot.regions, minute]);
+  // 예시(가짜) 여행자 제보는 데모 모드에서만 — 실제 이용자가 진짜 제보로 오해하지 않도록
+  const samples = useMemo(
+    () => (DEMO ? sampleReports(snapshot.regions, new Date(minute * 60_000)) : []),
+    [snapshot.regions, minute],
+  );
 
   const feed = useMemo(() => {
     const all: Array<Report & { text: string }> = [
@@ -102,9 +107,10 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
             <h2 id="community-title" className="text-xl font-extrabold tracking-tight">
               {t.community.title}
             </h2>
-            <p className="mt-0.5 text-sm text-[#ffffff]/90">{t.community.subtitle}</p>
+            <p className="mt-0.5 text-sm text-[#ffffff]/90">{DEMO ? t.community.subtitle : t.community.subtitleLocal}</p>
           </div>
         </div>
+        {DEMO && (
         <div className="mt-4 rounded-2xl bg-[#ffffff]/15 p-3.5">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-xs font-semibold text-[#ffffff]/90">☀️ {t.community.points}</p>
@@ -134,7 +140,8 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
           )}
           {vouchers > 0 && <p className="mt-2 text-xs font-bold">🎟️ {t.community.vouchers(vouchers)}</p>}
         </div>
-        <p className="mt-3 text-[11px] leading-snug text-[#ffffff]/85">{t.community.demo}</p>
+        )}
+        <p className="mt-3 text-[11px] leading-snug text-[#ffffff]/85">{DEMO ? t.community.demo : t.community.localNote}</p>
       </div>
 
       <ReportForm key={currentId} store={store} defaultRegion={currentId} onToast={onToast} />
@@ -144,7 +151,7 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
         <h3 id="community-live" className="text-base font-extrabold text-slate-900">
           {t.community.liveTitle}
         </h3>
-        <p className="text-xs text-slate-500">{t.community.liveHint}</p>
+        <p className="text-xs text-slate-500">{DEMO ? t.community.liveHint : t.community.liveHintLocal}</p>
         <ul className="mt-3 grid grid-cols-2 gap-2">
           {REGIONS.map((region) => {
             const weather = snapshot.regions[region.id];
@@ -275,7 +282,8 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
         )}
       </section>
 
-      {/* 포인트 규칙 */}
+      {/* 포인트 규칙 (데모) */}
+      {DEMO && (
       <section aria-labelledby="community-rules" className="rounded-3xl bg-amber-50 p-4 ring-1 ring-amber-200">
         <h3 id="community-rules" className="text-sm font-extrabold text-amber-900">
           ☀️ {t.community.rulesTitle}
@@ -286,6 +294,7 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
           <li>· {t.community.rules.redeem(POINTS.redeemCost, COUPON_OFF.points)}</li>
         </ul>
       </section>
+      )}
     </section>
   );
 }
@@ -316,7 +325,7 @@ function ReportForm({
       onToast(t.community.cooldown(result.cooldown));
       return;
     }
-    onToast(result.points > 0 ? t.community.posted(result.points) : t.community.postedNoPoints);
+    onToast(!DEMO ? t.community.postedLocal : result.points > 0 ? t.community.posted(result.points) : t.community.postedNoPoints);
     setKind(null);
     setNote('');
   };
@@ -396,7 +405,7 @@ function ReportForm({
         disabled={!kind || wait > 0}
         className="w-full rounded-full bg-sky-600 px-5 py-3 text-sm font-extrabold text-white transition enabled:hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
       >
-        {points > 0 ? t.community.submit(points) : t.community.submitNoPoints}
+        {DEMO && points > 0 ? t.community.submit(points) : t.community.submitNoPoints}
       </button>
     </form>
   );

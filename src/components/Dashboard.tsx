@@ -32,6 +32,7 @@ import { useTickets } from '../lib/tickets';
 import { BookingSheet } from './BookingSheet';
 import { TicketWallet } from './TicketWallet';
 import { CommunityTab } from './CommunityTab';
+import { DEMO } from '../lib/demo';
 import { useCommunity } from '../lib/community';
 import { adjustSnapshot, adjustSpot, myActiveReports } from '../lib/weatherAdjust';
 import { useHereWeather } from '../hooks/useHereWeather';
@@ -385,12 +386,14 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
       </div>
 
       {/* 🎟️ 내 티켓함 — 휴대폰은 ‘내 티켓’ 탭, 넓은 화면은 티켓이 있을 때 맨 아래에 */}
+      {DEMO && (
       <div
         ref={walletRef}
         className={cn('scroll-mt-4 lg:scroll-mt-36', tab === 'tickets' ? '' : tickets.length > 0 ? 'hidden md:block' : 'hidden')}
       >
         <TicketWallet onBrowse={() => onTabChange('map')} />
       </div>
+      )}
 
       {/* 💬 커뮤니티 날씨 제보 · ☀️ 맑음 포인트 — 휴대폰은 ‘커뮤니티’ 탭, 넓은 화면은 맨 아래에 */}
       <div className={onTab('community')}>

@@ -14,11 +14,12 @@ import { cn } from './lib/cn';
 import { onConsoleCommand, postToConsole, type ConsoleCommand } from './lib/consoleBridge';
 import { useApiStatus } from './services/apiStatus';
 import { SimulationBanner } from './components/WeatherAccuracy';
+import { DEMO } from './lib/demo';
 
 /** 홈 화면 바로가기(manifest shortcuts)·공유 주소의 ?tab=map|cctv|tickets|community|ai 로 시작 화면을 고릅니다 */
 function initialNav(): { tab: AppTab; chat: boolean } {
   const value = new URLSearchParams(window.location.search).get('tab');
-  if (value === 'map' || value === 'cctv' || value === 'tickets' || value === 'community') return { tab: value, chat: false };
+  if (value === 'map' || value === 'cctv' || (value === 'tickets' && DEMO) || value === 'community') return { tab: value, chat: false };
   return { tab: 'home', chat: value === 'ai' };
 }
 

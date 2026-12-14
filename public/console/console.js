@@ -4,7 +4,18 @@
 //   콘솔 → 앱: { type: 'go', id } · { type: 'device', safeTop, safeBottom } · { type: 'lang', value }
 //   앱 → 콘솔: { type: 'ready', lang } · { type: 'screen', id } · { type: 'lang', value }
 (() => {
-  const FLOW = window.FLOW;
+  // 데모 기능(내 티켓)은 데모 모드에서만 — ?demo=1 / ?demo=0 은 앱(src/lib/demo.ts)과 같은 저장소에 기억
+  const DEMO_KEY = 'jeju-weather-escape:demo';
+  const asked = new URLSearchParams(location.search).get('demo');
+  try {
+    if (asked === '1') localStorage.setItem(DEMO_KEY, '1');
+    else if (asked === '0') localStorage.removeItem(DEMO_KEY);
+  } catch {}
+  let demo = false;
+  try {
+    demo = localStorage.getItem(DEMO_KEY) === '1';
+  } catch {}
+  const FLOW = window.FLOW.filter((step) => demo || !step.demo);
   const DEVICES = window.DEVICES;
 
   const $ = (id) => document.getElementById(id);

@@ -5,6 +5,7 @@ import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { useFormat } from '../i18n/formatters';
 import { conditionLabel } from '../i18n/labels';
+import { DEMO } from '../lib/demo';
 
 const KIND_ICON: Record<ReportKind, LucideIcon> = { sunny: Sun, cloudy: Cloud, rain: CloudRain, wind: Wind };
 
@@ -52,7 +53,7 @@ export function AccuracyBar({ snapshot, regionId, myReports, now, onToast }: Acc
   const report = (kind: ReportKind) => {
     const result = postReport({ regionId, kind, note: '' });
     if (!result.ok) onToast(t.community.cooldown(result.cooldown));
-    else onToast(t.accuracy.applied(result.points));
+    else onToast(t.accuracy.applied(DEMO ? result.points : 0));
   };
 
   return (
