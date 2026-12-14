@@ -207,7 +207,6 @@ export const ru: Messages = {
     meTest: '📍 Вы здесь (тест)',
     recenter: 'Определить местоположение заново',
     zoomOut: 'Показать всю карту',
-    gpsTest: 'Тестовое место GPS',
     gpsSources: { gps: 'Настоящий GPS', airport: 'Город Чеджу (аэропорт)', jungmun: 'Чунмун' },
     legendMe: 'Вы здесь',
     legendMyRoute: 'Путь к солнцу',

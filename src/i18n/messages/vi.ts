@@ -211,7 +211,6 @@ export const vi: Messages = {
     meTest: '📍 Vị trí của bạn (thử)',
     recenter: 'Định vị lại vị trí của tôi',
     zoomOut: 'Xem toàn bộ bản đồ',
-    gpsTest: 'Thử vị trí GPS',
     gpsSources: { gps: 'GPS thật', airport: 'Thành phố Jeju (Sân bay)', jungmun: 'Jungmun' },
     legendMe: 'Vị trí của bạn',
     legendMyRoute: 'Đường tới nơi nắng',

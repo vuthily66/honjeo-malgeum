@@ -183,7 +183,6 @@ export const en: Messages = {
     meTest: '📍 My location (test)',
     recenter: 'Find my location again',
     zoomOut: 'Show the whole map',
-    gpsTest: 'GPS test location',
     gpsSources: { gps: 'My real GPS', airport: 'Jeju City (Airport)', jungmun: 'Jungmun' },
     legendMe: 'My location',
     legendMyRoute: 'Way to the sun',

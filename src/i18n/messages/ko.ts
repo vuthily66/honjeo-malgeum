@@ -221,7 +221,6 @@ export const ko = {
     meTest: '📍 내 위치 (테스트)',
     recenter: '내 위치 다시 찾기',
     zoomOut: '전체 지도 보기',
-    gpsTest: 'GPS 테스트 위치',
     gpsSources: { gps: '실제 내 GPS', airport: '제주시 (제주공항)', jungmun: '중문' },
     legendMe: '내 위치',
     legendMyRoute: '맑은 곳까지 가는 길',

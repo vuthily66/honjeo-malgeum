@@ -41,13 +41,13 @@ interface JejuMapProps {
 }
 
 /* ───────── 지도 그림과 좌표 ─────────
- * 지도 바탕은 3D 일러스트 한 장(public/map/jeju-weather-map.webp, 1635×962)입니다.
+ * 지도 바탕은 3D 일러스트 한 장(public/map/jeju-weather-map-v2.webp, 1635×962 — 그림 속 ‘GPS 테스트 위치’ 단추는 지움)입니다.
  * 그림 속에 글자·숫자가 그려져 있어서, 그 자리마다 실시간 날씨 표를 정확히 덮어 씌웁니다.
  * 아래 좌표는 모두 그림의 픽셀 좌표입니다.
  */
 const IMG_W = 1635;
 const IMG_H = 962;
-const MAP_IMAGE = withBase('map/jeju-weather-map.webp');
+const MAP_IMAGE = withBase('map/jeju-weather-map-v2.webp');
 
 /** 지리 좌표(project 결과) → 그림 좌표. 섬 윗면의 가장자리가 맞도록 맞춘 값 */
 const toImage = (p: Point): Point => ({ x: p.x * 1.6926 - 32.7, y: p.y * 1.4016 + 50.8 });

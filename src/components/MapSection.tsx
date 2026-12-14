@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, Cctv, Check, ChevronDown, LoaderCircle, LocateFixed, MapPin, Minimize2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ArrowDown, Cctv, LoaderCircle, LocateFixed, Minimize2 } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
 import { locateRegion } from '../data/jejuGeo';
 import { useI18n } from '../i18n/context';
@@ -14,7 +14,7 @@ const MAP_GLASS_NIGHT =
 import { formatObservedAt, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import type { SunnyRoute } from '../lib/userLocation';
-import { LOCATION_SOURCES, type LocationSource, type UserLocation } from '../hooks/useUserLocation';
+import type { LocationSource, UserLocation } from '../hooks/useUserLocation';
 import { JejuMap, type MapRoute } from './JejuMap';
 import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoRoute } from './KakaoRoute';
@@ -32,10 +32,9 @@ interface MapSectionProps {
   onSelect: (id: RegionId) => void;
   onShowDetail: () => void;
   userLocation: UserLocation | null;
-  locationSource: LocationSource | null;
   locating: boolean;
   sunnyRoute: SunnyRoute | null;
-  /** 위치를 새로 확인 (지도 ⌖ 버튼·GPS 테스트 메뉴) */
+  /** 위치를 새로 확인 (지도 ⌖ 버튼) */
   onLocate: (source?: LocationSource) => Promise<UserLocation>;
   /** 🌙 밤 여행 모드 */
   nightTrip?: boolean;
@@ -51,7 +50,6 @@ export function MapSection({
   onSelect,
   onShowDetail,
   userLocation,
-  locationSource,
   locating,
   sunnyRoute,
   onLocate,
@@ -65,12 +63,6 @@ export function MapSection({
   const recenter = async () => {
     await onLocate('gps');
     setZoomed(true);
-  };
-
-  /** 테스트 위치는 점이 옮겨 가는 모습과 경로가 다 보이도록 전체 지도로 */
-  const pickSource = async (source: LocationSource) => {
-    setZoomed(false);
-    await onLocate(source);
   };
 
   return (
@@ -107,8 +99,6 @@ export function MapSection({
             nightTrip={nightTrip}
           />
         </div>
-
-        <GpsTestMenu source={locationSource} onPick={pickSource} nightTrip={nightTrip} className="absolute left-[4.5%] top-[2.4%] z-50 min-w-[37.2%]" />
 
         <div className="absolute bottom-[6.2%] right-[1.3%] z-50 flex flex-col items-center gap-2">
           {zoomed && userLocation && (
@@ -192,90 +182,6 @@ function MapButton({
   );
 }
 
-/* ───────── GPS 테스트 위치 메뉴 ───────── */
-
-function GpsTestMenu({
-  source,
-  onPick,
-  className,
-  nightTrip = false,
-}: {
-  source: LocationSource | null;
-  onPick: (source: LocationSource) => void;
-  className?: string;
-  nightTrip?: boolean;
-}) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const menuId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  // 바깥을 누르거나 ESC를 누르면 닫기
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
-  return (
-    <div ref={rootRef} className={className}>
-      {/* 겉모양은 작게, 누르는 영역(before)은 44px 이상으로 */}
-      <button
-        type="button"
-        data-tap="off"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={menuId}
-        onClick={() => setOpen((value) => !value)}
-        className={cn(
-          "relative flex min-h-[max(28px,7cqw)] w-full items-center justify-between gap-[1cqw] rounded-full px-[max(8px,2cqw)] text-[max(11px,3cqw)] font-extrabold whitespace-nowrap backdrop-blur-md transition before:absolute before:-inset-2 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
-          nightTrip ? MAP_GLASS_NIGHT : MAP_GLASS_DAY,
-        )}
-      >
-        <MapPin aria-hidden className="size-[max(15px,4cqw)] shrink-0 fill-[#a78bfa] text-[#6d28d9]" />
-        <span className="flex-1 text-left">{t.map.gpsTest}</span>
-        <ChevronDown aria-hidden className={cn('size-[max(14px,2.8cqw)] shrink-0 transition', open && 'rotate-180')} />
-      </button>
-      {open && (
-        <ul
-          id={menuId}
-          role="menu"
-          aria-label={t.map.gpsTest}
-          className="mt-1.5 w-max min-w-44 overflow-hidden rounded-xl bg-white py-1 shadow-lg ring-1 ring-slate-200 motion-safe:animate-fade-in"
-        >
-          {LOCATION_SOURCES.map((item) => (
-            <li key={item} role="none">
-              <button
-                type="button"
-                role="menuitemradio"
-                aria-checked={source === item}
-                onClick={() => {
-                  setOpen(false);
-                  onPick(item);
-                }}
-                className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm font-semibold text-slate-700 hover:bg-sky-50 focus-visible:bg-sky-50 focus-visible:outline-none"
-              >
-                <Check aria-hidden className={cn('size-4 shrink-0 text-[#2563EB]', source !== item && 'invisible')} />
-                {item === 'gps' ? '📍 ' : '🧪 '}
-                {t.map.gpsSources[item]}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 /* ───────── 지도 아래: 내 위치 → 가장 가까운 맑은 곳 ───────── */
 

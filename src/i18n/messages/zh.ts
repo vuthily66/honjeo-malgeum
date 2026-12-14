@@ -184,7 +184,6 @@ export const zh: Messages = {
     meTest: '📍 我的位置（测试）',
     recenter: '重新定位',
     zoomOut: '查看全图',
-    gpsTest: 'GPS 测试位置',
     gpsSources: { gps: '真实 GPS', airport: '济州市（济州机场）', jungmun: '中文旅游区' },
     legendMe: '我的位置',
     legendMyRoute: '前往晴天的路线',

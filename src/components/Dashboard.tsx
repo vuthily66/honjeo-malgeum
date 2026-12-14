@@ -95,7 +95,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   const tickets = useTickets();
 
   // 날씨 정확도 보정: 내 최근 제보(1시간) > 내 GPS 위치 격자 실황 > 권역 대표값
-  const { location, source: locationSource, locating, locate: locateUser } = userLocation;
+  const { location, locating, locate: locateUser } = userLocation;
   const gpsRegion = location ? locateRegion(location.position) : null;
   const community = useCommunity();
   const myReports = useMemo(() => myActiveReports(community.reports, now), [community.reports, now]);
@@ -236,7 +236,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  /** 지도의 ⌖ 버튼·GPS 테스트 메뉴: 그 위치의 권역을 골라 강조하고, 가장 가까운 맑은 관광지를 알려 줌 */
+  /** 지도의 ⌖ 버튼: 그 위치의 권역을 골라 강조하고, 가장 가까운 맑은 관광지를 알려 줌 */
   const locateOnMap = async (next: LocationSource = 'gps'): Promise<UserLocation> => {
     const result = await locateUser(next);
     const region = applyLocation(result);
@@ -317,7 +317,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             onSelect={setPickedSelected}
             onShowDetail={scrollToDetail}
             userLocation={location}
-            locationSource={locationSource}
             locating={locating}
             sunnyRoute={sunnyRoute}
             onLocate={locateOnMap}

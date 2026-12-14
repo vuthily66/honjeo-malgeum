@@ -193,7 +193,6 @@ export const ja: Messages = {
     meTest: '📍 現在地（テスト）',
     recenter: '現在地を再取得',
     zoomOut: '地図全体を表示',
-    gpsTest: 'GPSテスト位置',
     gpsSources: { gps: '実際のGPS', airport: '済州市（済州空港）', jungmun: '中文' },
     legendMe: '現在地',
     legendMyRoute: '晴れの場所への道',
