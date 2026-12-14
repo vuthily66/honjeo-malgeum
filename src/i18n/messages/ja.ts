@@ -360,6 +360,8 @@ export const ja: Messages = {
     sourceIts: '国家交通情報センター（ITS）CCTV オープンAPI',
     connected: '（接続済み）',
     notSet: '（キー未設定）',
+    privacy: 'プライバシーポリシー（英語）',
+    terms: '利用規約（英語）',
     usageTitle: 'ご利用にあたって',
     usage: [
       'シミュレーションモードの数値は実際の観測値ではありません。',

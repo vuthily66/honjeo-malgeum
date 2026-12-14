@@ -345,6 +345,8 @@ export const en: Messages = {
     sourceIts: 'National Transport Information Center (ITS) CCTV open API',
     connected: '(connected)',
     notSet: '(no key set)',
+    privacy: 'Privacy Policy',
+    terms: 'Terms of Use',
     usageTitle: 'Good to know',
     usage: [
       'Numbers in simulation mode are not real observations.',

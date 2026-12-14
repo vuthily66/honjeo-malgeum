@@ -393,6 +393,8 @@ export const ko = {
     sourceIts: '국가교통정보센터(ITS) CCTV 오픈API',
     connected: '(연결됨)',
     notSet: '(키 미설정)',
+    privacy: '개인정보처리방침',
+    terms: '이용약관',
     usageTitle: '이용 안내',
     usage: [
       '시뮬레이션 모드의 수치는 실제 관측값이 아니에요.',

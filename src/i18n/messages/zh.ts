@@ -344,6 +344,8 @@ export const zh: Messages = {
     sourceIts: '国家交通信息中心（ITS）CCTV 开放 API',
     connected: '（已连接）',
     notSet: '（未设置密钥）',
+    privacy: '隐私政策（英文）',
+    terms: '使用条款（英文）',
     usageTitle: '使用说明',
     usage: [
       '模拟模式中的数据并非真实观测值。',

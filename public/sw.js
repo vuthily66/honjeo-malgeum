@@ -6,7 +6,7 @@
  * - 날씨 API(/api/*)·CCTV 영상(/media/*)·외부 주소는 절대 캐시하지 않습니다 (항상 실시간).
  * 배포할 때 화면이 바뀌면 VERSION을 올리지 않아도 됩니다. 새 index.html이 새 해시 파일을 가리키기 때문입니다.
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 // 앱이 놓인 경로 (/ 또는 GitHub Pages의 /honjeo-malgeum/). 모든 주소를 이 경로 기준으로 씁니다
 const BASE = new URL(self.registration.scope).pathname;
 const at = (path) => BASE + path;
@@ -49,6 +49,8 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith(at('api/')) || url.pathname.startsWith(at('media/')) || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) return;
   // 기기 목업 콘솔은 앱 화면이 아니므로 그대로 네트워크로 (앱 index.html로 바꿔치기하지 않게)
   if (url.pathname.startsWith(at('console/')) || url.pathname === at('console')) return;
+  // 개인정보처리방침·이용약관도 앱 화면이 아닌 별도 문서
+  if (url.pathname === at('privacy.html') || url.pathname === at('terms.html') || url.pathname === at('legal.css')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(event, BASE));

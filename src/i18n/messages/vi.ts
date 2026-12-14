@@ -379,6 +379,8 @@ export const vi: Messages = {
     sourceIts: 'Open API CCTV – Trung tâm Thông tin Giao thông Quốc gia (ITS)',
     connected: '(đã kết nối)',
     notSet: '(chưa có khóa)',
+    privacy: 'Chính sách quyền riêng tư (EN)',
+    terms: 'Điều khoản sử dụng (EN)',
     usageTitle: 'Lưu ý',
     usage: [
       'Số liệu ở chế độ mô phỏng không phải quan trắc thực.',
