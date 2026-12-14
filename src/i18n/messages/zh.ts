@@ -167,6 +167,18 @@ export const zh: Messages = {
     recommendedBadge: '☀️ 推荐避难所',
   },
 
+  festival: {
+    title: (region: string) => `${region}的活动与庆典`,
+    legend: '活动与庆典',
+    pin: (name: string) => `活动：${name}`,
+    ongoing: '进行中',
+    endsToday: '今天结束',
+    startsIn: (days: number) => (days === 1 ? '明天开始' : `${days}天后`),
+    noneHere: (days: number) => `该区域未来${days}天内没有活动`,
+    elsewhere: '其他区域',
+    source: '数据来源：韩国观光公社 TourAPI · 日程可能变动，出发前请确认',
+    koreanNames: '活动名称以韩语显示。',
+  },
   map: {
     title: '济州天气地图一览',
     hint: '点击区域或图钉，下方会展开各景点的天气',

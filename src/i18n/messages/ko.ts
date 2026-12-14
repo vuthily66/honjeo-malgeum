@@ -204,6 +204,18 @@ export const ko = {
     recommendedBadge: '☀️ 추천 대피소',
   },
 
+  festival: {
+    title: (region: string) => `${region} 행사·축제`,
+    legend: '행사·축제',
+    pin: (name: string) => `행사·축제: ${name}`,
+    ongoing: '진행 중',
+    endsToday: '오늘까지',
+    startsIn: (days: number) => (days === 1 ? '내일 시작' : `${days}일 후`),
+    noneHere: (days: number) => `이 권역에는 ${days}일 안에 열리는 행사가 없어요`,
+    elsewhere: '다른 권역',
+    source: '자료: 한국관광공사 TourAPI · 일정이 바뀔 수 있으니 가기 전에 확인하세요',
+    koreanNames: '',
+  },
   map: {
     title: '한눈에 보는 제주 날씨 지도',
     hint: '권역이나 핀을 누르면 아래에 관광지별 날씨가 펼쳐져요',

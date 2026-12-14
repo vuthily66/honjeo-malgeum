@@ -5,4 +5,4 @@ export default async (request) =>
   (await handleApiRequest(request.method, new URL(request.url), process.env)) ??
   new Response('Not Found', { status: 404 });
 
-export const config = { path: ['/api/status', '/api/kma/*', '/api/its/*'] };
+export const config = { path: ['/api/status', '/api/kma/*', '/api/its/*', '/api/tour/*'] };

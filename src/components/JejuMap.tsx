@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Car, Flame, Navigation2, Sun } from 'lucide-react';
+import { Car, Flame, Navigation2, PartyPopper, Sun } from 'lucide-react';
 import type { DerivedWeather, RegionId } from '../types/weather';
 import { REGIONS, type LatLng, type Region } from '../data/jeju';
 import type { UserLocation } from '../hooks/useUserLocation';
@@ -15,6 +15,7 @@ import { withBase } from '../lib/basePath';
 import { WeatherIcon } from './WeatherIcon';
 import { NIGHT_SPOTS } from '../data/nightSpots';
 import { NIGHT_CATEGORY_LIGHT } from '../lib/nightColors';
+import type { Festival } from '../services/festivals';
 
 export interface MapRoute {
   from: RegionId;
@@ -38,6 +39,10 @@ interface JejuMapProps {
   zoomed?: boolean;
   /** 🌙 밤 여행 모드: 그림을 어둡게 + 야간 관광지 불빛 */
   nightTrip?: boolean;
+  /** 🎉 행사·축제 핀 (위치가 있는 것만) */
+  festivals?: readonly Festival[];
+  selectedFestivalId?: string | null;
+  onFestivalSelect?: (festival: Festival) => void;
 }
 
 /* ───────── 지도 그림과 좌표 ─────────
@@ -212,6 +217,9 @@ export function JejuMap({
   sunnyRoute = null,
   zoomed = false,
   nightTrip = false,
+  festivals = [],
+  selectedFestivalId = null,
+  onFestivalSelect,
 }: JejuMapProps) {
   const { t, place, lang } = useI18n();
   const uid = `jm${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -471,6 +479,46 @@ export function JejuMap({
             onHover={setHoveredId}
           />
         ))}
+
+        {/* 🎉 행사·축제: 누르면 아래 목록에서 그 행사를 펼침 */}
+        {festivals.map((festival) => {
+          if (!festival.position) return null;
+          const p = geoToImage(festival.position);
+          const active = festival.id === selectedFestivalId;
+          return (
+            <button
+              key={festival.id}
+              type="button"
+              data-tap="off"
+              onClick={() => onFestivalSelect?.(festival)}
+              aria-label={t.festival.pin(festival.title)}
+              aria-pressed={active}
+              title={festival.title}
+              className={cn(
+                'absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full before:absolute before:-inset-[7px] before:rounded-full bg-linear-to-b from-[#f472b6] to-[#db2777] text-[#ffffff] shadow-[0_3px_10px_-1px_rgba(131,24,67,0.7)] transition-[scale,width,height] duration-300 [scale:var(--pin-scale)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]',
+                active
+                  ? 'z-40 size-[max(22px,4.4cqw)] ring-[2.5px] ring-[#fde68a]'
+                  : 'z-30 size-[max(15px,3cqw)] ring-[1.5px] ring-[#ffffff]',
+              )}
+              style={{ left: pct(p.x, IMG_W), top: pct(p.y, IMG_H) }}
+            >
+              <PartyPopper aria-hidden className="size-[62%]" strokeWidth={2.6} />
+              {active && (
+                <span
+                  className={cn(
+                    'pointer-events-none absolute max-w-[42cqw] truncate whitespace-nowrap rounded-full px-[1.4cqw] py-[0.4cqw] text-[max(10px,2.1cqw)] font-extrabold',
+                    p.y > IMG_H * 0.8 ? 'bottom-full mb-1' : 'top-full mt-1',
+                    // 지도 가장자리 가까우면 이름표가 잘리지 않게 안쪽으로
+                    p.x > IMG_W * 0.72 ? 'right-0' : p.x < IMG_W * 0.28 ? 'left-0' : 'left-1/2 -translate-x-1/2',
+                    DARK_GLASS,
+                  )}
+                >
+                  {festival.title}
+                </span>
+              )}
+            </button>
+          );
+        })}
 
         {geometry && route && (
           <span

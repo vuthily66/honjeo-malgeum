@@ -190,6 +190,18 @@ export const ru: Messages = {
     recommendedBadge: '☀️ Рекомендуем',
   },
 
+  festival: {
+    title: (region: string) => `События и фестивали: ${region}`,
+    legend: 'События и фестивали',
+    pin: (name: string) => `Событие: ${name}`,
+    ongoing: 'Идёт сейчас',
+    endsToday: 'До сегодня',
+    startsIn: (days: number) => (days === 1 ? 'Начнётся завтра' : `Через ${days} дн.`),
+    noneHere: (days: number) => `В этом районе нет событий в ближайшие ${days} дн.`,
+    elsewhere: 'Другие районы',
+    source: 'Источник: TourAPI Корейской организации по туризму · Даты могут измениться — проверьте перед поездкой',
+    koreanNames: 'Названия событий показаны на корейском.',
+  },
   map: {
     title: 'Карта погоды Чеджу',
     hint: 'Нажмите на район или метку — ниже появится погода по местам',

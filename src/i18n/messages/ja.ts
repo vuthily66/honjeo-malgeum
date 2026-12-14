@@ -176,6 +176,18 @@ export const ja: Messages = {
     recommendedBadge: '☀️ おすすめ避難先',
   },
 
+  festival: {
+    title: (region: string) => `${region}のイベント・祭り`,
+    legend: 'イベント・祭り',
+    pin: (name: string) => `イベント：${name}`,
+    ongoing: '開催中',
+    endsToday: '本日まで',
+    startsIn: (days: number) => (days === 1 ? '明日から' : `${days}日後`),
+    noneHere: (days: number) => `このエリアでは${days}日以内のイベントはありません`,
+    elsewhere: 'ほかのエリア',
+    source: '出典：韓国観光公社 TourAPI ・ 日程は変わることがあるので、お出かけ前にご確認ください',
+    koreanNames: 'イベント名は韓国語で表示されます。',
+  },
   map: {
     title: 'ひと目でわかる済州天気マップ',
     hint: '地域やピンを押すと、下に観光地ごとの天気が表示されます',

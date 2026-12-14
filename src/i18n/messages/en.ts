@@ -166,6 +166,18 @@ export const en: Messages = {
     recommendedBadge: '☀️ Recommended',
   },
 
+  festival: {
+    title: (region: string) => `Events & festivals in ${region}`,
+    legend: 'Events & festivals',
+    pin: (name: string) => `Event: ${name}`,
+    ongoing: 'On now',
+    endsToday: 'Ends today',
+    startsIn: (days: number) => (days === 1 ? 'Starts tomorrow' : `In ${days} days`),
+    noneHere: (days: number) => `No events in this area in the next ${days} days`,
+    elsewhere: 'Other areas',
+    source: 'Source: Korea Tourism Organization TourAPI · Dates can change, so check before you go',
+    koreanNames: 'Event names are shown in Korean.',
+  },
   map: {
     title: 'Jeju weather at a glance',
     hint: 'Tap an area or pin to see the weather at each spot below',

@@ -1,9 +1,10 @@
 /**
  * 날씨·CCTV 오픈API 중계 — 인증키는 서버에서만 붙입니다 (브라우저 코드·주소에는 키가 없음)
  *
- *   GET /api/status          →  { kma: boolean, its: boolean }  (키가 설정돼 있는지만 알려 줌)
+ *   GET /api/status          →  { kma, its, tour }: boolean  (키가 설정돼 있는지만 알려 줌)
  *   GET /api/kma/<경로>?...  →  https://apis.data.go.kr/<경로>?serviceKey=<KMA_API_KEY>&...
  *   GET /api/its/<경로>?...  →  https://openapi.its.go.kr:9443/<경로>?apiKey=<ITS_CCTV_API_KEY>&...
+ *   GET /api/tour/<경로>?... →  https://apis.data.go.kr/<경로>?serviceKey=<TOUR_API_KEY 또는 KMA_API_KEY>&...  (한국관광공사 행사·축제)
  *
  * 한 파일을 네 곳에서 같이 씁니다: 개발 서버(vite.config.ts) · npm start(server.mjs)
  * · Netlify 함수(netlify/functions/api.mjs) · Vercel 함수(api/proxy.mjs).
@@ -28,6 +29,18 @@ const SERVICES = {
     allow: /^\/cctvInfo$/,
     keyParam: 'apiKey',
     envNames: ['ITS_CCTV_API_KEY', 'VITE_ITS_CCTV_API_KEY'],
+  },
+  // 한국관광공사 TourAPI(국문 관광정보 서비스) 행사·축제 목록.
+  // 공공데이터포털 인증키는 계정마다 하나라서, 같은 계정으로 TourAPI 활용신청을 했다면 기상청 키를 그대로 씁니다.
+  tour: {
+    upstream: 'https://apis.data.go.kr',
+    allow: /^\/B551011\/KorService2\/searchFestival2$/,
+    keyParam: 'serviceKey',
+    envNames: ['TOUR_API_KEY', 'KMA_API_KEY', 'VITE_KMA_API_KEY'],
+    // 행사 목록은 하루에 몇 번 바뀌지 않으므로 오래 캐시
+    sMaxAge: 3600,
+    // 키 미승인 등 오류도 200으로 오므로, 정상 답(0000)일 때만 캐시
+    okBody: /"resultCode"\s*:\s*"0000"/,
   },
 };
 
@@ -54,9 +67,13 @@ const json = (status, body, cache = 'no-store') =>
  */
 export async function handleApiRequest(method, url, env) {
   if (url.pathname === '/api/status') {
-    return json(200, { kma: readKey(env, 'kma') !== '', its: readKey(env, 'its') !== '' });
+    return json(200, {
+      kma: readKey(env, 'kma') !== '',
+      its: readKey(env, 'its') !== '',
+      tour: readKey(env, 'tour') !== '',
+    });
   }
-  const match = /^\/api\/(kma|its)(\/.*)?$/.exec(url.pathname);
+  const match = /^\/api\/(kma|its|tour)(\/.*)?$/.exec(url.pathname);
   if (!match) return null;
   if (method !== 'GET' && method !== 'HEAD') return json(405, { error: 'METHOD_NOT_ALLOWED' });
 
@@ -91,12 +108,14 @@ export async function handleApiRequest(method, url, env) {
   }
 
   const body = method === 'HEAD' ? null : await upstream.arrayBuffer();
+  const cacheable =
+    upstream.ok && (!service.okBody || (body !== null && service.okBody.test(new TextDecoder().decode(body))));
   return new Response(body, {
     status: upstream.status,
     headers: {
       'content-type': upstream.headers.get('content-type') ?? 'application/octet-stream',
       // 같은 질문은 잠깐 캐시해 호출 한도를 아낍니다 (기상청 실황은 한 시간에 한 번 바뀜)
-      'cache-control': upstream.ok ? 'public, max-age=60, s-maxage=300' : 'no-store',
+      'cache-control': cacheable ? `public, max-age=60, s-maxage=${service.sMaxAge ?? 300}` : 'no-store',
     },
   });
 }

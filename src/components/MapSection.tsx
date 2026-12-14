@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, Cctv, LoaderCircle, LocateFixed, Minimize2 } from 'lucide-react';
+import { ArrowDown, Cctv, LoaderCircle, LocateFixed, Minimize2, PartyPopper } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
 import { locateRegion } from '../data/jejuGeo';
 import { useI18n } from '../i18n/context';
@@ -18,9 +18,18 @@ import type { LocationSource, UserLocation } from '../hooks/useUserLocation';
 import { JejuMap, type MapRoute } from './JejuMap';
 import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoRoute } from './KakaoRoute';
-import { SPOT_BY_ID } from '../data/jeju';
+import { REGIONS, SPOT_BY_ID } from '../data/jeju';
 import { WeatherIcon } from './WeatherIcon';
 import { NIGHT_CATEGORY_LIGHT } from '../lib/nightColors';
+import {
+  FESTIVAL_DAYS_AHEAD,
+  FESTIVAL_PIN_DAYS,
+  daysBetween,
+  useFestivals,
+  type Festival,
+  type FestivalState,
+} from '../services/festivals';
+import { useFormat } from '../i18n/formatters';
 
 interface MapSectionProps {
   snapshot: WeatherSnapshot;
@@ -58,6 +67,24 @@ export function MapSection({
   const { t, place } = useI18n();
   const selectedWeather = snapshot.regions[selectedId];
   const [zoomed, setZoomed] = useState(false);
+  const festivalState = useFestivals();
+  const [festivalId, setFestivalId] = useState<string | null>(null);
+  // 지도 핀: 진행 중이거나 2주 안에 시작하는 행사 (목록에서 고른 행사는 늘 표시)
+  const festivalPins =
+    festivalState.status === 'ready'
+      ? festivalState.festivals.filter(
+          (f) => f.position && (f.id === festivalId || daysBetween(festivalState.today, f.start) <= FESTIVAL_PIN_DAYS),
+        )
+      : [];
+  const pickFestival = (festival: Festival) => {
+    setFestivalId(festival.id);
+    if (festival.region) onSelect(festival.region);
+    // 지도 핀을 눌렀으면 아래 목록의 그 행사가 보이게
+    window.setTimeout(
+      () => document.getElementById(`festival-${festival.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+      50,
+    );
+  };
 
   /** ⌖ 최신 GPS로 다시 찾고, 그 권역을 골라 내 위치를 가운데로 확대 */
   const recenter = async () => {
@@ -97,6 +124,9 @@ export function MapSection({
             sunnyRoute={sunnyRoute}
             zoomed={zoomed && userLocation !== null}
             nightTrip={nightTrip}
+            festivals={festivalPins}
+            selectedFestivalId={festivalId}
+            onFestivalSelect={pickFestival}
           />
         </div>
 
@@ -124,7 +154,7 @@ export function MapSection({
 
       <MyLocationPanel location={userLocation} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
 
-      <MapLegend showMe={userLocation !== null} nightTrip={nightTrip} />
+      <MapLegend showMe={userLocation !== null} nightTrip={nightTrip} showFestivals={festivalPins.length > 0} />
 
       <div
         className={cn(
@@ -142,6 +172,14 @@ export function MapSection({
           <ArrowDown aria-hidden className="size-4" />
         </button>
       </div>
+
+      <FestivalList
+        state={festivalState}
+        regionId={selectedId}
+        selectedId={festivalId}
+        onPick={pickFestival}
+        onSelectRegion={onSelect}
+      />
     </section>
   );
 }
@@ -256,6 +294,122 @@ function MyLocationPanel({
   );
 }
 
+/* ───────── 지도 아래: 고른 권역의 행사·축제 ───────── */
+
+function FestivalList({
+  state,
+  regionId,
+  selectedId,
+  onPick,
+  onSelectRegion,
+}: {
+  state: FestivalState;
+  regionId: RegionId;
+  selectedId: string | null;
+  onPick: (festival: Festival) => void;
+  onSelectRegion: (id: RegionId) => void;
+}) {
+  const { t, lang, place } = useI18n();
+  const fmt = useFormat();
+  // 자료를 못 받았거나(키 없음·활용신청 전) 한 달 안에 제주 행사가 하나도 없으면 칸을 숨김
+  if (state.status !== 'ready' || state.festivals.length === 0) return null;
+
+  const here = state.festivals.filter((f) => f.region === regionId);
+  const others = REGIONS.map((region) => ({
+    id: region.id,
+    count: state.festivals.filter((f) => f.region === region.id).length,
+  })).filter((entry) => entry.id !== regionId && entry.count > 0);
+
+  const badge = (festival: Festival) => {
+    if (festival.start <= state.today) return festival.end === state.today ? t.festival.endsToday : t.festival.ongoing;
+    return t.festival.startsIn(daysBetween(state.today, festival.start));
+  };
+  const dates = (festival: Festival) =>
+    festival.start === festival.end ? fmt.day(festival.start) : `${fmt.day(festival.start)} – ${fmt.day(festival.end)}`;
+
+  return (
+    <section aria-labelledby="festival-title" className="mt-4 rounded-2xl bg-pink-50/70 px-4 py-3 ring-1 ring-pink-100">
+      <h3 id="festival-title" className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+        <span aria-hidden className="grid size-5 place-items-center rounded-full bg-[#db2777] text-[#ffffff]">
+          <PartyPopper className="size-3" strokeWidth={2.6} />
+        </span>
+        {t.festival.title(place.regionName(regionId))}
+        {here.length > 0 && <span className="font-bold text-pink-700">{here.length}</span>}
+      </h3>
+
+      {here.length === 0 ? (
+        <p className="mt-1.5 text-sm text-slate-600">{t.festival.noneHere(FESTIVAL_DAYS_AHEAD)}</p>
+      ) : (
+        <ul className="mt-2 flex flex-col gap-2">
+          {here.map((festival) => {
+            const active = festival.id === selectedId;
+            const ongoing = festival.start <= state.today;
+            return (
+              <li
+                key={festival.id}
+                id={`festival-${festival.id}`}
+                className={cn(
+                  'scroll-mt-24 rounded-xl bg-white px-3 py-2 ring-1 transition',
+                  active ? 'ring-2 ring-pink-400' : 'ring-pink-100',
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => onPick(festival)}
+                  aria-pressed={active}
+                  className="flex w-full items-start gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold leading-snug text-slate-900">{festival.title}</span>
+                    <span className="mt-0.5 block text-xs text-slate-500">
+                      {dates(festival)}
+                      {festival.address && <> · {festival.address}</>}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-full px-2 py-0.5 text-xs font-bold',
+                      ongoing ? 'bg-pink-600 text-white' : 'bg-pink-100 text-pink-700',
+                    )}
+                  >
+                    {badge(festival)}
+                  </span>
+                </button>
+                {active && festival.position && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <DirectionsMenu name={festival.title} position={festival.position} compact />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {others.length > 0 && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold text-slate-500">{t.festival.elsewhere}</span>
+          {others.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              onClick={() => onSelectRegion(entry.id)}
+              className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-700 ring-1 ring-pink-200 transition hover:bg-pink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500"
+            >
+              {place.regionName(entry.id)} <span className="text-pink-700">{entry.count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <p className="mt-2 text-[11px] leading-snug text-slate-500">
+        {t.festival.source}
+        {lang !== 'ko' && <> {t.festival.koreanNames}</>}
+      </p>
+    </section>
+  );
+}
+
 function SelectedSummary({ name, weather, night }: { name: string; weather: DerivedWeather; night: boolean }) {
   const { t } = useI18n();
   return (
@@ -274,7 +428,15 @@ function SelectedSummary({ name, weather, night }: { name: string; weather: Deri
   );
 }
 
-export function MapLegend({ showMe = false, nightTrip = false }: { showMe?: boolean; nightTrip?: boolean }) {
+export function MapLegend({
+  showMe = false,
+  nightTrip = false,
+  showFestivals = false,
+}: {
+  showMe?: boolean;
+  nightTrip?: boolean;
+  showFestivals?: boolean;
+}) {
   const { t } = useI18n();
   return (
     <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
@@ -311,6 +473,14 @@ export function MapLegend({ showMe = false, nightTrip = false }: { showMe?: bool
         <Cctv aria-hidden className="size-3.5 text-rose-500" />
         {t.map.legendCctv}
       </li>
+      {showFestivals && (
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="grid size-4 place-items-center rounded-full bg-[#db2777] text-[#ffffff] ring-1 ring-[#ffffff]">
+            <PartyPopper className="size-2.5" strokeWidth={2.6} />
+          </span>
+          {t.festival.legend}
+        </li>
+      )}
       {nightTrip && (
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="flex -space-x-1">
