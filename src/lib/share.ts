@@ -6,16 +6,19 @@ import { DEMO } from './demo';
 import { isReportKind, type Report, type ReportKind } from './community';
 
 /**
- * 커뮤니티 제보 공유 — 카카오 로그인 + Supabase (supabase/schema.sql)
- * VITE_SUPABASE_URL · VITE_SUPABASE_KEY 가 없으면 꺼져 있고, 제보는 예전처럼 이 기기에만 저장됩니다.
+ * 카카오 로그인(앱을 쓰려면 필수) · 커뮤니티 제보 공유 — Supabase (supabase/schema.sql)
+ * VITE_SUPABASE_URL · VITE_SUPABASE_KEY 가 없으면 둘 다 꺼져 있어 로그인 없이 열리고, 제보는 이 기기에만 저장됩니다.
  * 이 키는 브라우저에 공개되는 키(publishable/anon)입니다. 권한은 DB 함수가 로그인한 본인만 허용하도록 막습니다.
  */
 const URL_ = import.meta.env.VITE_SUPABASE_URL?.trim() ?? '';
 const KEY = import.meta.env.VITE_SUPABASE_KEY?.trim() ?? '';
+/** 로그인해야 앱을 쓸 수 있음 (components/LoginGate.tsx) */
+export const LOGIN_REQUIRED = URL_ !== '' && KEY !== '';
 /** 데모 모드의 예시 제보와 진짜 제보가 섞이지 않도록 데모에서는 끕니다 */
-export const SHARING = URL_ !== '' && KEY !== '' && !DEMO;
+export const SHARING = LOGIN_REQUIRED && !DEMO;
 export const NICKNAME_MAX = 20;
 
+const SESSION_KEY = 'jeju-weather-escape:auth';
 /** 카카오에서 돌아왔다는 표시 (?login=1) */
 const RETURN_PARAM = 'login';
 const REFRESH_MS = 60_000;
@@ -38,11 +41,11 @@ const set = (patch: Partial<ShareState>) => {
 
 let starting: Promise<SupabaseClient> | null = null;
 
-/** 커뮤니티를 열거나 로그인에서 돌아왔을 때만 라이브러리를 받습니다 */
+/** 로그인 설정이 있을 때만 라이브러리를 받습니다 */
 function client(): Promise<SupabaseClient> {
   starting ??= import('@supabase/supabase-js')
     .then(({ createClient }) => {
-      const created = createClient(URL_, KEY, { auth: { flowType: 'pkce', storageKey: 'jeju-weather-escape:auth' } });
+      const created = createClient(URL_, KEY, { auth: { flowType: 'pkce', storageKey: SESSION_KEY } });
       // 콜백 안에서 바로 Supabase를 다시 부르면 멈출 수 있어 다음 차례로 미룹니다
       created.auth.onAuthStateChange((_event, session) => void setTimeout(() => void applySession(created, session), 0));
       return created;
@@ -68,7 +71,7 @@ async function applySession(supabase: SupabaseClient, session: Session | null) {
     if (state.user?.id !== id) return;
     set({ nickname: !error && typeof data === 'string' ? data : null });
   }
-  await refreshFeed();
+  if (SHARING && (id || hasStoredSession())) await refreshFeed();
 }
 
 interface FeedRow {
@@ -113,10 +116,48 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
   return data as T;
 }
 
+/**
+ * 로그인 처리 상태. PC에서는 바깥 창이 로그인을 마치고 폰 목업 안의 앱이 화면을 보여 주므로,
+ * 같은 탭의 두 창이 함께 읽는 sessionStorage로 전합니다.
+ */
+type LoginProgress = 'pending' | 'failed' | 'left' | null;
+const PROGRESS_KEY = 'jeju-weather-escape:login';
+/** 로그인 처리가 끝나지 않을 때 기다리는 시간 */
+const PENDING_MS = 12_000;
+
+function readProgress(): LoginProgress {
+  try {
+    const value = window.sessionStorage.getItem(PROGRESS_KEY);
+    return value === 'pending' || value === 'failed' || value === 'left' ? value : null;
+  } catch {
+    return null;
+  }
+}
+let progress = readProgress();
+function setProgress(next: LoginProgress) {
+  progress = next;
+  try {
+    if (next) window.sessionStorage.setItem(PROGRESS_KEY, next);
+    else window.sessionStorage.removeItem(PROGRESS_KEY);
+  } catch {
+    // 무시
+  }
+  listeners.forEach((listener) => listener());
+}
+window.addEventListener('storage', (event) => {
+  if (event.storageArea !== window.localStorage && event.key === PROGRESS_KEY) {
+    progress = readProgress();
+    listeners.forEach((listener) => listener());
+  }
+});
+
 export async function startKakaoLogin() {
+  setProgress(null);
   const supabase = await client();
   const back = new URL(withBase(''), window.location.origin);
-  back.searchParams.set('tab', 'community');
+  // 공유받은 화면 주소(?tab=map 등)로 들어왔으면 로그인 뒤에도 그 화면으로
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  if (tab) back.searchParams.set('tab', tab);
   back.searchParams.set(RETURN_PARAM, '1');
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'kakao',
@@ -129,12 +170,20 @@ export async function startKakaoLogin() {
 
 /** 카카오에서 돌아온 주소의 로그인 코드를 처리하고 주소를 정리합니다 (폰 목업 안의 앱에는 자동으로 전해짐) */
 export async function finishLogin() {
-  if (!SHARING || !new URLSearchParams(window.location.search).has(RETURN_PARAM)) return;
+  // 폰 목업 안의 앱은 바깥 창이 전해 주는 상태만 읽습니다
+  if (!LOGIN_REQUIRED || window.parent !== window) return;
+  if (!new URLSearchParams(window.location.search).has(RETURN_PARAM)) {
+    setProgress(null);
+    return;
+  }
+  setProgress('pending');
   try {
-    const { error } = await (await client()).auth.getSession();
+    const { data, error } = await (await client()).auth.getSession();
     if (error) console.warn('로그인을 마치지 못했어요', error.message);
+    setProgress(data.session ? null : 'failed');
   } catch (error) {
     console.warn('로그인을 마치지 못했어요', error);
+    setProgress('failed');
   }
   const url = new URL(window.location.href);
   for (const name of [RETURN_PARAM, 'code', 'error', 'error_code', 'error_description']) url.searchParams.delete(name);
@@ -149,6 +198,7 @@ export async function logout() {
 
 export async function deleteAccount() {
   await call('delete_my_account');
+  setProgress('left');
   await logout();
 }
 
@@ -178,6 +228,40 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 };
+
+function hasStoredSession(): boolean {
+  try {
+    return window.localStorage.getItem(SESSION_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+type LoginStatus = 'checking' | 'in' | 'out';
+
+/**
+ * 저장된 로그인 정보가 있으면 서버 확인을 기다리지 않고 엽니다. 인터넷이 끊겼거나 로그인 서버가 잠시 멈춰도
+ * 이미 로그인한 사람은 계속 쓸 수 있고, 로그아웃·만료로 정보가 지워지면 로그인 화면으로 돌아갑니다.
+ */
+function loginStatus(): LoginStatus {
+  if (state.user || hasStoredSession()) return 'in';
+  return progress === 'pending' ? 'checking' : 'out';
+}
+
+/** 로그인 화면용 */
+export function useLogin(): { status: LoginStatus; notice: 'failed' | 'left' | null } {
+  const status = useSyncExternalStore(subscribe, loginStatus);
+  const current = useSyncExternalStore(subscribe, () => progress);
+  useEffect(() => {
+    void client().catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    if (status !== 'checking') return;
+    const timer = window.setTimeout(() => setProgress('failed'), PENDING_MS);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+  return { status, notice: current === 'pending' ? null : current };
+}
 
 /** 커뮤니티 화면용. 화면이 보이는 동안 1분마다 새 제보를 받습니다 */
 export function useShare(): ShareState {

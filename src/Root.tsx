@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import App from './App';
+import { LoginGate } from './components/LoginGate';
 import { PhoneShell } from './components/PhoneShell';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { isStandalone } from './lib/pwa';
@@ -50,5 +51,9 @@ export function Root() {
   };
 
   if (pc && view === 'phone') return <PhoneShell onDesktopView={() => choose('desktop')} />;
-  return <App onPhoneView={pc ? () => choose('phone') : undefined} />;
+  return (
+    <LoginGate>
+      <App onPhoneView={pc ? () => choose('phone') : undefined} />
+    </LoginGate>
+  );
 }
