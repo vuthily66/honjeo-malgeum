@@ -311,8 +311,9 @@ function FestivalList({
 }) {
   const { t, lang, place } = useI18n();
   const fmt = useFormat();
-  // 자료를 못 받았거나(키 없음·활용신청 전) 한 달 안에 제주 행사가 하나도 없으면 칸을 숨김
-  if (state.status !== 'ready' || state.festivals.length === 0) return null;
+  // 자료를 못 받았으면(키 없음·활용신청 전) 칸을 숨기고, 받았는데 한 달 안에 제주 행사가 없으면 없다고 알려 줌
+  if (state.status !== 'ready') return null;
+  const none = state.festivals.length === 0;
 
   const here = state.festivals.filter((f) => f.region === regionId);
   const others = REGIONS.map((region) => ({
@@ -333,12 +334,14 @@ function FestivalList({
         <span aria-hidden className="grid size-5 place-items-center rounded-full bg-[#db2777] text-[#ffffff]">
           <PartyPopper className="size-3" strokeWidth={2.6} />
         </span>
-        {t.festival.title(place.regionName(regionId))}
+        {none ? t.festival.legend : t.festival.title(place.regionName(regionId))}
         {here.length > 0 && <span className="font-bold text-pink-700">{here.length}</span>}
       </h3>
 
       {here.length === 0 ? (
-        <p className="mt-1.5 text-sm text-slate-600">{t.festival.noneHere(FESTIVAL_DAYS_AHEAD)}</p>
+        <p className="mt-1.5 text-sm text-slate-600">
+          {none ? t.festival.noneAnywhere(FESTIVAL_DAYS_AHEAD) : t.festival.noneHere(FESTIVAL_DAYS_AHEAD)}
+        </p>
       ) : (
         <ul className="mt-2 flex flex-col gap-2">
           {here.map((festival) => {
@@ -404,7 +407,7 @@ function FestivalList({
 
       <p className="mt-2 text-[11px] leading-snug text-slate-500">
         {t.festival.source}
-        {lang !== 'ko' && <> {t.festival.koreanNames}</>}
+        {lang !== 'ko' && !none && <> {t.festival.koreanNames}</>}
       </p>
     </section>
   );

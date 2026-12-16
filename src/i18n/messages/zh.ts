@@ -175,6 +175,7 @@ export const zh: Messages = {
     endsToday: '今天结束',
     startsIn: (days: number) => (days === 1 ? '明天开始' : `${days}天后`),
     noneHere: (days: number) => `该区域未来${days}天内没有活动`,
+    noneAnywhere: (days: number) => `济州未来${days}天内没有活动`,
     elsewhere: '其他区域',
     source: '数据来源：韩国观光公社 TourAPI · 日程可能变动，出发前请确认',
     koreanNames: '活动名称以韩语显示。',

@@ -198,6 +198,7 @@ export const ru: Messages = {
     endsToday: 'До сегодня',
     startsIn: (days: number) => (days === 1 ? 'Начнётся завтра' : `Через ${days} дн.`),
     noneHere: (days: number) => `В этом районе нет событий в ближайшие ${days} дн.`,
+    noneAnywhere: (days: number) => `На Чеджу нет событий в ближайшие ${days} дн.`,
     elsewhere: 'Другие районы',
     source: 'Источник: TourAPI Корейской организации по туризму · Даты могут измениться — проверьте перед поездкой',
     koreanNames: 'Названия событий показаны на корейском.',

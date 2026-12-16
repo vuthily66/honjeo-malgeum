@@ -202,6 +202,7 @@ export const vi: Messages = {
     endsToday: 'Kết thúc hôm nay',
     startsIn: (days: number) => (days === 1 ? 'Bắt đầu ngày mai' : `Sau ${days} ngày`),
     noneHere: (days: number) => `Khu vực này không có sự kiện nào trong ${days} ngày tới`,
+    noneAnywhere: (days: number) => `Không có sự kiện nào ở Jeju trong ${days} ngày tới`,
     elsewhere: 'Khu vực khác',
     source: 'Nguồn: TourAPI của Tổ chức Du lịch Hàn Quốc · Lịch có thể thay đổi, hãy kiểm tra trước khi đi',
     koreanNames: 'Tên sự kiện hiển thị bằng tiếng Hàn.',

@@ -174,6 +174,7 @@ export const en: Messages = {
     endsToday: 'Ends today',
     startsIn: (days: number) => (days === 1 ? 'Starts tomorrow' : `In ${days} days`),
     noneHere: (days: number) => `No events in this area in the next ${days} days`,
+    noneAnywhere: (days: number) => `No events in Jeju in the next ${days} days`,
     elsewhere: 'Other areas',
     source: 'Source: Korea Tourism Organization TourAPI · Dates can change, so check before you go',
     koreanNames: 'Event names are shown in Korean.',

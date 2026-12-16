@@ -184,6 +184,7 @@ export const ja: Messages = {
     endsToday: '本日まで',
     startsIn: (days: number) => (days === 1 ? '明日から' : `${days}日後`),
     noneHere: (days: number) => `このエリアでは${days}日以内のイベントはありません`,
+    noneAnywhere: (days: number) => `済州では今後${days}日以内のイベントはありません`,
     elsewhere: 'ほかのエリア',
     source: '出典：韓国観光公社 TourAPI ・ 日程は変わることがあるので、お出かけ前にご確認ください',
     koreanNames: 'イベント名は韓国語で表示されます。',

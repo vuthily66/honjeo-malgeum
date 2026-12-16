@@ -212,6 +212,7 @@ export const ko = {
     endsToday: '오늘까지',
     startsIn: (days: number) => (days === 1 ? '내일 시작' : `${days}일 후`),
     noneHere: (days: number) => `이 권역에는 ${days}일 안에 열리는 행사가 없어요`,
+    noneAnywhere: (days: number) => `앞으로 ${days}일 안에 열리는 제주 행사가 없어요`,
     elsewhere: '다른 권역',
     source: '자료: 한국관광공사 TourAPI · 일정이 바뀔 수 있으니 가기 전에 확인하세요',
     koreanNames: '',
