@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
-import type { DerivedWeather, RegionId, SpotCategory, Suitability } from '../types/weather';
+import type { DerivedWeather, RegionId, SpotCategory } from '../types/weather';
 import { SPOTS, driveMinutes, type Spot } from '../data/jeju';
 import { spotPhoto } from '../data/photos';
-import { assessSpot } from '../lib/weatherLogic';
+import { SUITABILITY_RANK } from '../lib/weatherLogic';
+import { assessVisit } from '../lib/nightLogic';
 import { SUITABILITY_EMOJI } from '../lib/styles';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
-import { conditionLabel } from '../i18n/labels';
+import { conditionLabel, suitabilityText } from '../i18n/labels';
 import { PhotoImg } from './PhotoImg';
 import { WeatherIcon } from './WeatherIcon';
 
@@ -17,12 +18,12 @@ const CATEGORIES: ReadonlyArray<{ id: SpotCategory; emoji: string }> = [
   { id: '숲길', emoji: '🌲' },
   { id: '실내/전시', emoji: '🏛️' },
 ];
-const LEVEL_ORDER: Record<Suitability, number> = { good: 0, caution: 1, avoid: 2 };
 const SHOW = 10;
 
 interface SpotShowcaseProps {
   currentId: RegionId;
   night: boolean;
+  now: Date;
   spotWeather: (spot: Spot) => DerivedWeather;
   /** 카드·‘모두 보기’ → 그 권역 관광지 목록 */
   onShowRegion: (id: RegionId) => void;
@@ -30,14 +31,14 @@ interface SpotShowcaseProps {
 }
 
 /** ‘지금 가기 좋은 관광지’: 분류 칩 + 가로로 넘기는 큰 사진 카드 (방문 적합도 → 가까운 순) */
-export function SpotShowcase({ currentId, night, spotWeather, onShowRegion, seeAllRegion }: SpotShowcaseProps) {
+export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion, seeAllRegion }: SpotShowcaseProps) {
   const { t, place } = useI18n();
   const [category, setCategory] = useState<SpotCategory | 'all'>('all');
 
   const ranked = SPOTS.map((spot) => {
     const weather = spotWeather(spot);
-    return { spot, weather, level: assessSpot(weather, spot.category).level, minutes: driveMinutes(currentId, spot.regionId) };
-  }).sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.minutes - b.minutes);
+    return { spot, weather, assessment: assessVisit(spot, weather, now), minutes: driveMinutes(currentId, spot.regionId) };
+  }).sort((a, b) => SUITABILITY_RANK[a.assessment.level] - SUITABILITY_RANK[b.assessment.level] || a.minutes - b.minutes);
   const shown = (category === 'all' ? ranked : ranked.filter((item) => item.spot.category === category)).slice(0, SHOW);
 
   return (
@@ -47,7 +48,7 @@ export function SpotShowcase({ currentId, night, spotWeather, onShowRegion, seeA
           <h2 id="showcase-title" className="text-lg font-extrabold text-slate-900">
             {t.home.spotsTitle}
           </h2>
-          <p className="text-sm text-slate-500">{t.home.spotsHint}</p>
+          <p className="text-sm text-slate-500">{night ? t.home.spotsHintNight : t.home.spotsHint}</p>
         </div>
         <button
           type="button"
@@ -81,7 +82,7 @@ export function SpotShowcase({ currentId, night, spotWeather, onShowRegion, seeA
       </div>
 
       <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 scrollbar-none sm:mx-0 sm:px-0">
-        {shown.map(({ spot, weather, level }) => {
+        {shown.map(({ spot, weather, assessment }) => {
           const name = place.spotName(spot.id);
           return (
             <li key={spot.id} className="w-60 shrink-0 snap-start sm:w-64">
@@ -106,8 +107,8 @@ export function SpotShowcase({ currentId, night, spotWeather, onShowRegion, seeA
                     {place.regionName(spot.regionId)}
                   </span>
                   <span className="mt-1 flex items-center gap-1 truncate text-xs font-bold">
-                    <span aria-hidden>{SUITABILITY_EMOJI[level]}</span>
-                    {t.suitability[level]} · {conditionLabel(weather, t)}
+                    <span aria-hidden>{SUITABILITY_EMOJI[assessment.level]}</span>
+                    {suitabilityText(assessment, t)} · {conditionLabel(weather, t)}
                   </span>
                 </span>
               </button>

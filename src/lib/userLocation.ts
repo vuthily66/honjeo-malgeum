@@ -1,6 +1,7 @@
 import type { DerivedWeather } from '../types/weather';
 import { SPOTS, type LatLng, type Spot } from '../data/jeju';
 import { MAP_HEIGHT, MAP_WIDTH, project } from '../data/jejuGeo';
+import { isDarkAt } from './nightLogic';
 import { haversineKm } from '../services/weatherApi';
 
 /**
@@ -40,16 +41,19 @@ export interface SunnyRoute {
   spot: Spot;
   km: number;
   minutes: number;
+  /** 해가 져서 낮에 가기를 권하는 곳 */
+  dark: boolean;
 }
 
-/** 지금 맑은 관광지 중 직선거리(하버사인)로 가장 가까운 곳. 맑은 곳이 없으면 null */
-export function nearestSunnySpot(position: LatLng, weatherOf: (spot: Spot) => DerivedWeather): SunnyRoute | null {
+/** 지금 맑은 관광지 중 직선거리(하버사인)로 가장 가까운 곳. 밤에는 밤에도 열린 곳을 먼저 고릅니다. 맑은 곳이 없으면 null */
+export function nearestSunnySpot(position: LatLng, weatherOf: (spot: Spot) => DerivedWeather, now: Date): SunnyRoute | null {
   const [lat, lng] = position;
-  let best: { spot: Spot; km: number } | null = null;
+  let best: { spot: Spot; km: number; dark: boolean } | null = null;
   for (const spot of SPOTS) {
     if (weatherOf(spot).tone !== 'sunny') continue;
     const km = haversineKm(lat, lng, spot.position[0], spot.position[1]);
-    if (!best || km < best.km) best = { spot, km };
+    const dark = isDarkAt(spot.id, now);
+    if (!best || (dark === best.dark ? km < best.km : best.dark)) best = { spot, km, dark };
   }
   return best ? { ...best, minutes: estimateDriveMinutes(best.km) } : null;
 }

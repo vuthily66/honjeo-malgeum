@@ -56,6 +56,9 @@ export const en: Messages = {
     good: 'Great to go now',
     caution: 'Windy (bring a raincoat)',
     avoid: 'Rain/wind – take shelter',
+    dark: 'Better after sunrise',
+    /** 비 때문에 ‘주의’일 때 caution 대신 */
+    wet: 'Rain/snow possible (bring an umbrella)',
   },
 
   assess: {
@@ -74,6 +77,7 @@ export const en: Messages = {
     highPop: (p: { pop: number }) => `${p.pop}% chance of rain · bring a raincoat`,
     clearCalm: () => 'Sunny and calm · now’s your chance',
     cloudyOk: () => 'A few clouds, but no rain or wind to worry about',
+    afterDark: () => 'It’s dark out, so it may be closed or unlit',
   },
 
   scenario: {
@@ -604,6 +608,7 @@ export const en: Messages = {
     whereTitle: 'Where would you like to go?',
     spotsTitle: 'Great places right now',
     spotsHint: 'Clear skies and light wind first',
+    spotsHintNight: 'The sun is down · places you can visit at night first',
     seeAll: 'See all',
     categoryTitle: 'Choose a category',
     allCategories: 'All',
@@ -732,6 +737,7 @@ export const en: Messages = {
         `${p.name}: ${p.cond}, ${p.temp}°C (feels like ${p.feels}°C), wind ${p.wind}m/s, ${p.precip}.`,
       regionGood: 'Great weather for getting out 👍',
       regionCaution: 'It’s a bit windy, so bring a windbreaker.',
+      regionCautionWet: 'It’s wet or may turn wet, so bring an umbrella.',
       regionAvoid: 'Skip the outdoor spots and stick to indoor ones.',
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `The windiest beach is ${p.spot} at ${p.wind}m/s (${p.verdict}).`,
@@ -742,6 +748,23 @@ export const en: Messages = {
         `In ${p.name}, there’s a ${p.dir} blowing at ${p.wind}m/s right now.`,
       rainWhere: (names: string) => `Rain or snow right now in: ${names}.`,
       noRain: 'No rain anywhere on the island right now 🙌',
+      /** 내일·모레 예보 답변 */
+      forecast: {
+        when: {
+          tomorrow: { all: 'Tomorrow', morning: 'Tomorrow morning', afternoon: 'Tomorrow afternoon', evening: 'Tomorrow evening' },
+          dayAfter: { all: 'The day after tomorrow', morning: 'The day after tomorrow (morning)', afternoon: 'The day after tomorrow (afternoon)', evening: 'The day after tomorrow (evening)' },
+        },
+        line: (p: { when: string; name: string; sky: string; min: number; max: number; pop: number; wind: number }) =>
+          `${p.when}, ${p.name}: ${p.sky}, ${p.min}–${p.max}°C, up to ${p.pop}% chance of rain, wind up to ${p.wind}m/s.`,
+        wet: (p: { kind: string; from: number; to: number }) =>
+          `${p.kind} is forecast ${p.from === p.to ? `around ${p.from}:00` : `between ${p.from}:00 and ${p.to}:00`} ☔ Bring an umbrella.`,
+        maybe: 'Rain is likely, so bring an umbrella ☔',
+        dry: 'No rain in the forecast 🙌',
+        island: (when: string, list: string) => `${when} across Jeju: ${list}`,
+        loading: 'Checking the KMA forecast…',
+        failed: 'I couldn’t load the forecast right now. Please ask again in a moment.',
+        later: 'I can only give forecasts for tomorrow and the day after. Try: "Will it rain in Seongsan tomorrow morning?"',
+      },
       nightPicks: (list: string) => `Tonight's picks 🌙 ${list}`,
       nightRainPicks: (list: string) => `It's raining in some areas, so these picks stay dry ☔ ${list}`,
       nightNone: 'No night spots are open right now. Ask again tomorrow evening 🌙',

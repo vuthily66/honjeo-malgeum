@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { ArrowUpRight, Car, Cctv, ChevronDown, LoaderCircle, MapPin, MapPinned, Moon, Sparkles } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot, WeatherTone } from '../types/weather';
 import { REGIONS, spotsOf } from '../data/jeju';
-import { assessSpot, conditionEmoji, type EscapeOption, type EscapePlan } from '../lib/weatherLogic';
+import { conditionEmoji, type EscapeOption, type EscapePlan } from '../lib/weatherLogic';
+import { assessVisit } from '../lib/nightLogic';
 import { TONE_ORDER, TONE_STYLES } from '../lib/styles';
 import { arrivalClock, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -48,7 +49,7 @@ export function HeroEscape({
 
   const goodSpots = spotsOf(targetId).filter((spot) => {
     const weather = snapshot.spots?.[spot.id] ?? spots?.[spot.id];
-    return weather ? assessSpot(weather, spot.category).level === 'good' : false;
+    return weather ? assessVisit(spot, weather, now).level === 'good' : false;
   });
 
   return (

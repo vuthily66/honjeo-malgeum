@@ -4,7 +4,8 @@ import { ArrowDownWideNarrow, ArrowRight, CloudRain, Info, MapPin, Sun } from 'l
 import type { DerivedWeather, RegionId, SpotAssessment, SpotCategory, WeatherSnapshot, WeatherTone } from '../types/weather';
 import { REGIONS, driveMinutes, spotsOf, type Spot } from '../data/jeju';
 import { JEJU_REGION_GRID } from '../services/weatherApi';
-import { SUITABILITY_RANK, assessSpot, type EscapePlan } from '../lib/weatherLogic';
+import { SUITABILITY_RANK, type EscapePlan } from '../lib/weatherLogic';
+import { assessVisit } from '../lib/nightLogic';
 import { CATEGORY_STYLES, SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
 import { arrivalClock, formatObservedAt, kstMonth, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -64,7 +65,7 @@ export function SpotDetailPanel({
   if (spots) {
     for (const spot of regionSpots) {
       const weather = spots[spot.id];
-      if (weather) entries.push({ spot, weather, assessment: assessSpot(weather, spot.category) });
+      if (weather) entries.push({ spot, weather, assessment: assessVisit(spot, weather, now) });
     }
   }
   const visible = entries.filter((entry) => filter === 'all' || entry.spot.category === filter);
@@ -241,11 +242,12 @@ export function SpotDetailPanel({
 
 function SuitabilityCounts({ entries }: { entries: SpotEntry[] }) {
   const { t } = useI18n();
-  const levels = ['good', 'caution', 'avoid'] as const;
+  const levels = ['good', 'caution', 'dark', 'avoid'] as const;
   return (
     <div className="flex items-center gap-1.5 text-xs font-bold">
       {levels.map((level) => {
         const count = entries.filter((entry) => entry.assessment.level === level).length;
+        if (level === 'dark' && count === 0) return null;
         return (
           <span
             key={level}

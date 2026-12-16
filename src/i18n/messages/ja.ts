@@ -64,6 +64,9 @@ export const ja: Messages = {
     good: '今が行きどき',
     caution: '風に注意(雨具推奨)',
     avoid: '雨・強風で避難推奨',
+    dark: '日の出後の訪問がおすすめ',
+    /** 비 때문에 ‘주의’일 때 caution 대신 */
+    wet: '雨・雪に注意(傘を用意)',
   },
 
   assess: {
@@ -82,6 +85,7 @@ export const ja: Messages = {
     highPop: (p: { pop: number }) => `降水確率 ${p.pop}%。雨具を持って行きましょう`,
     clearCalm: () => '晴れて風も穏やかです。今がチャンスです',
     cloudyOk: () => '雲はありますが、雨や風の心配はありません',
+    afterDark: () => '日が暮れたため、閉まっているか暗い可能性があります',
   },
 
   scenario: {
@@ -619,6 +623,7 @@ export const ja: Messages = {
     whereTitle: 'どこへ行きますか？',
     spotsTitle: '今行きたいスポット',
     spotsHint: '晴れて風が弱い場所から',
+    spotsHintNight: '日が暮れました。夜も行ける場所から',
     seeAll: 'すべて見る',
     categoryTitle: 'カテゴリーを選ぶ',
     allCategories: 'すべて',
@@ -747,6 +752,7 @@ export const ja: Messages = {
         `${p.name}：${p.cond}、${p.temp}°C（体感 ${p.feels}°C）、風 ${p.wind}m/s、${p.precip}。`,
       regionGood: 'お出かけにぴったりの天気です 👍',
       regionCaution: '風があるので、ウインドブレーカーをお持ちください。',
+      regionCautionWet: '雨が降っているか降りそうなので、傘をお持ちください。',
       regionAvoid: '屋外の観光は避けて、屋内を中心に回りましょう。',
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `ビーチでいちばん風が強いのは${p.spot}で、${p.wind}m/sです（${p.verdict}）。`,
@@ -756,6 +762,23 @@ export const ja: Messages = {
       windRegion: (p: { name: string; wind: number; dir: string }) => `${p.name}では今、${p.dir} ${p.wind}m/sが吹いています。`,
       rainWhere: (names: string) => `今、雨や雪が降っている場所：${names}。`,
       noRain: '今、島内で雨が降っている場所はありません 🙌',
+      /** 내일·모레 예보 답변 */
+      forecast: {
+        when: {
+          tomorrow: { all: '明日', morning: '明日の午前', afternoon: '明日の午後', evening: '明日の夜' },
+          dayAfter: { all: '明後日', morning: '明後日の午前', afternoon: '明後日の午後', evening: '明後日の夜' },
+        },
+        line: (p: { when: string; name: string; sky: string; min: number; max: number; pop: number; wind: number }) =>
+          `${p.when}の${p.name}の予報：${p.sky}、${p.min}~${p.max}°C、降水確率は最大${p.pop}%、風は最大${p.wind}m/s。`,
+        wet: (p: { kind: string; from: number; to: number }) =>
+          `${p.from === p.to ? `${p.from}時ごろ` : `${p.from}時~${p.to}時の間`}に${p.kind}の予報があります ☔ 傘をお持ちください。`,
+        maybe: '雨の可能性が高いので、傘をお持ちください ☔',
+        dry: '雨の予報はありません 🙌',
+        island: (when: string, list: string) => `${when}の済州の予報：${list}`,
+        loading: '気象庁の予報を確認しています…',
+        failed: '今は予報を読み込めませんでした。少し後でもう一度聞いてください。',
+        later: '予報は明日と明後日の分だけお答えできます。「明日の午前、城山は雨？」のように聞いてください。',
+      },
       nightPicks: (list: string) => `今夜のおすすめ 🌙 ${list}`,
       nightRainPicks: (list: string) => `雨の地域があるので、雨でも大丈夫な場所を選びました ☔ ${list}`,
       nightNone: '今営業中の夜の観光スポットはありません。明日の夕方にまた聞いてください 🌙',

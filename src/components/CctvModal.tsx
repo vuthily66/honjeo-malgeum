@@ -10,12 +10,13 @@ import {
   type CctvInfo,
 } from '../services/weatherApi';
 import { useApiStatus } from '../services/apiStatus';
-import { assessSpot } from '../lib/weatherLogic';
+import { assessVisit } from '../lib/nightLogic';
+import { useNow } from '../hooks/useNow';
 import { SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
 import { formatObservedFull, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n, type I18nValue } from '../i18n/context';
-import { apiErrorText, assessText, conditionLabel, precipLabel, precipSummary, skyLabel, windDirLabel } from '../i18n/labels';
+import { apiErrorText, assessText, conditionLabel, precipLabel, precipSummary, skyLabel, suitabilityText, windDirLabel } from '../i18n/labels';
 import { fill } from '../i18n/rich';
 import { LiveClock } from './LiveClock';
 import { LiveCctvPlayer } from './LiveCctvPlayer';
@@ -141,6 +142,8 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
     };
   }, []);
 
+  const now = useNow(60_000);
+
   // ITS 키가 있으면 주변 5km 도로 CCTV를 찾습니다
   useEffect(() => {
     if (!hasItsKey) return;
@@ -177,7 +180,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
   const useLive = current.kind === 'live';
   const weather = target.weather;
   const grid = weather.grid ?? latLngToKmaGrid(target.lat, target.lng);
-  const assessment = assessSpot(weather, target.category);
+  const assessment = assessVisit({ id: target.spotId, category: target.category }, weather, now);
   const suitability = SUITABILITY_STYLES[assessment.level];
   const liveName = (cctv: CctvInfo) => place.cctvName(cctv.id.replace(/^jeju:/, ''), cctv.name);
   const camName = current.kind === 'live' ? liveName(current.cctv) : current.cam.name;
@@ -382,7 +385,7 @@ export function CctvModal({ target, source, month, night, onClose }: CctvModalPr
                 </ol>
                 <div className={cn('mt-3 rounded-xl px-3 py-2 ring-1', suitability.badge)}>
                   <p className="text-sm font-extrabold">
-                    {t.cctv.verdict} {SUITABILITY_EMOJI[assessment.level]} {t.suitability[assessment.level]}
+                    {t.cctv.verdict} {SUITABILITY_EMOJI[assessment.level]} {suitabilityText(assessment, t)}
                   </p>
                   <p className="mt-0.5 text-xs opacity-85">{assessText(assessment, t)}</p>
                 </div>

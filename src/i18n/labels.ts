@@ -38,6 +38,14 @@ export function windDirName(degree: number, t: Messages): string {
   return t.weather.windDirs[index];
 }
 
+/** 적합도 이름표. 같은 ‘주의’라도 바람 때문인지 비 때문인지 나눠 적습니다 */
+export function suitabilityText({ level, reason }: SpotAssessment, t: Messages): string {
+  return level === 'caution' && isWetCaution(reason) ? t.suitability.wet : t.suitability[level];
+}
+
+export const isWetCaution = (reason: SpotAssessment['reason']) =>
+  reason === 'indoorRain' || reason === 'forestLightRain' || reason === 'highPop';
+
 export function assessText(assessment: SpotAssessment, t: Messages): string {
   const { wind, rain, pop } = assessment;
   return t.assess[assessment.reason]({ wind, rain, pop });

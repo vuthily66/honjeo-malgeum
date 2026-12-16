@@ -375,6 +375,54 @@ export async function fetchJejuWeatherByGrid(nx: number, ny: number, options: { 
   return promise;
 }
 
+/** 단기예보의 한 시간치 */
+export interface HourForecast {
+  /** YYYYMMDD (KST) */
+  date: string;
+  hour: number;
+  temp: number | null;
+  sky: SkyState | null;
+  precipType: PrecipType;
+  pop: number;
+  windSpeed: number;
+}
+
+const forecastCache = new Map<string, { at: number; promise: Promise<HourForecast[]> }>();
+
+/** 지점의 시간별 단기예보 (모레까지). 같은 격자는 10분 동안 캐시합니다. 실패하면 WeatherApiError를 던집니다 */
+export async function fetchHourlyForecast(lat: number, lng: number): Promise<HourForecast[]> {
+  if (!(await apiStatusReady).kma) throw new WeatherApiError('서버에 KMA_API_KEY가 설정되지 않았어요', 'NO_KEY');
+  const grid = latLngToKmaGrid(lat, lng);
+  const key = `${grid.nx},${grid.ny}`;
+  const cached = forecastCache.get(key);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.promise;
+  const promise = requestKma('getVilageFcst', { ...getVilageFcstBase(new Date()), ...grid, numOfRows: 1000 }).then(toHourly);
+  forecastCache.set(key, { at: Date.now(), promise });
+  promise.catch(() => forecastCache.delete(key));
+  return promise;
+}
+
+function toHourly(items: KmaItem[]): HourForecast[] {
+  const hours = new Map<string, HourForecast>();
+  for (const { fcstDate, fcstTime, category, fcstValue } of items) {
+    if (!fcstDate || !fcstTime) continue;
+    const key = fcstDate + fcstTime;
+    let entry = hours.get(key);
+    if (!entry) {
+      entry = { date: fcstDate, hour: Number(fcstTime.slice(0, 2)), temp: null, sky: null, precipType: 'none', pop: 0, windSpeed: 0 };
+      hours.set(key, entry);
+    }
+    const value = toNumber(fcstValue);
+    if (value == null) continue;
+    if (category === 'TMP') entry.temp = value;
+    else if (category === 'SKY') entry.sky = SKY_CODE[String(value)] ?? null;
+    else if (category === 'PTY') entry.precipType = PTY_CODE[String(value)] ?? 'none';
+    else if (category === 'POP') entry.pop = value;
+    else if (category === 'WSD') entry.windSpeed = value;
+  }
+  return [...hours.values()].filter((entry) => entry.temp !== null);
+}
+
 const NO_RETRY_CODES = new Set(['NO_KEY', 'BAD_RESPONSE', 'NO_DATA', ...Object.keys(KMA_AUTH_MESSAGES)]);
 
 async function withRetry<T>(task: () => Promise<T>, retries = 1): Promise<T> {

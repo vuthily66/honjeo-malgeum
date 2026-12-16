@@ -104,7 +104,7 @@ const WIND_LIMITS: Record<SpotCategory, { caution: number; avoid: number }> = {
   '실내/전시': { caution: 10, avoid: 14 },
 };
 
-export const SUITABILITY_RANK: Record<Suitability, number> = { good: 0, caution: 1, avoid: 2 };
+export const SUITABILITY_RANK: Record<Suitability, number> = { good: 0, caution: 1, dark: 2, avoid: 3 };
 
 export function assessSpot(weather: DerivedWeather, category: SpotCategory): SpotAssessment {
   const limit = WIND_LIMITS[category];

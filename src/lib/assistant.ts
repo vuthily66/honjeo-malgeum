@@ -1,12 +1,13 @@
-import type { DerivedWeather, RegionId, Suitability, WeatherSnapshot } from '../types/weather';
+import type { DerivedWeather, RegionId, SpotAssessment, WeatherSnapshot } from '../types/weather';
 import { REGIONS, SPOTS, SPOT_BY_ID } from '../data/jeju';
 import { assessSpot, type EscapePlan } from './weatherLogic';
 import { round1 } from './format';
 import type { Messages } from '../i18n/messages';
 import type { PlaceNames } from '../i18n/context';
-import { conditionLabel, precipSummary, windDirLabel } from '../i18n/labels';
+import { conditionLabel, isWetCaution, precipSummary, suitabilityText, windDirLabel } from '../i18n/labels';
 import { matchPlace, normalizePlaceText } from '../i18n/placeAliases';
-import { isGoodNow, openState, rankNightSpots } from './nightLogic';
+import { assessVisit, isGoodNow, openState, rankNightSpots } from './nightLogic';
+import { answerForecast, detectForecastWhen } from './forecastAnswer';
 import { hoursText, openStatusText } from './nightText';
 
 /**
@@ -121,8 +122,12 @@ function detectIntents(text: string, placeAlias: string | undefined): Set<Intent
 
 /* ───────── 답변 만들기 ───────── */
 
-const verdictOf = (level: Suitability, t: Messages) =>
-  level === 'good' ? t.chat.answers.regionGood : level === 'caution' ? t.chat.answers.regionCaution : t.chat.answers.regionAvoid;
+const verdictOf = ({ level, reason }: SpotAssessment, t: Messages) => {
+  if (level === 'good') return t.chat.answers.regionGood;
+  if (level === 'caution') return isWetCaution(reason) ? t.chat.answers.regionCautionWet : t.chat.answers.regionCaution;
+  if (level === 'dark') return t.assess.afterDark();
+  return t.chat.answers.regionAvoid;
+};
 
 const r1 = round1;
 const temp = (weather: DerivedWeather) => Math.round(weather.temp);
@@ -183,7 +188,7 @@ function answerSunniest({ snapshot, currentId, plan }: AssistantContext): Assist
 
 function answerRegion(regionId: RegionId, { snapshot }: AssistantContext): AssistantReply {
   const weather = snapshot.regions[regionId];
-  const level = assessSpot(weather, '해변').level;
+  const assessment = assessSpot(weather, '해변');
   return {
     render: (t, place) =>
       `${t.chat.answers.regionWeather({
@@ -193,15 +198,15 @@ function answerRegion(regionId: RegionId, { snapshot }: AssistantContext): Assis
         feels: r1(weather.feelsLike),
         wind: r1(weather.windSpeed),
         precip: precipSummary(weather, t),
-      })} ${verdictOf(level, t)}`,
+      })} ${verdictOf(assessment, t)}`,
     actions: regionActions(regionId),
   };
 }
 
-function answerSpot(spotId: string, { spotWeather }: AssistantContext): AssistantReply {
+function answerSpot(spotId: string, { spotWeather, now = new Date() }: AssistantContext): AssistantReply {
   const spot = SPOT_BY_ID[spotId];
   const weather = spotWeather(spotId);
-  const level = assessSpot(weather, spot.category).level;
+  const assessment = assessVisit(spot, weather, now);
   return {
     render: (t, place) =>
       `${t.chat.answers.regionWeather({
@@ -211,16 +216,16 @@ function answerSpot(spotId: string, { spotWeather }: AssistantContext): Assistan
         feels: r1(weather.feelsLike),
         wind: r1(weather.windSpeed),
         precip: precipSummary(weather, t),
-      })} ${verdictOf(level, t)}`,
+      })} ${verdictOf(assessment, t)}`,
     actions: regionActions(spot.regionId),
   };
 }
 
-function answerCoast(regionId: RegionId | undefined, { spotWeather }: AssistantContext): AssistantReply {
+function answerCoast(regionId: RegionId | undefined, { spotWeather, now = new Date() }: AssistantContext): AssistantReply {
   const beaches = SPOTS.filter((spot) => spot.category === '해변' && (!regionId || spot.regionId === regionId)).map(
     (spot) => {
       const weather = spotWeather(spot.id);
-      return { spot, weather, level: assessSpot(weather, '해변').level };
+      return { spot, weather, assessment: assessVisit(spot, weather, now) };
     },
   );
   if (beaches.length === 0 && regionId) return answerWind(regionId);
@@ -236,7 +241,7 @@ function answerCoast(regionId: RegionId | undefined, { spotWeather }: AssistantC
           name: place.regionName(regionId),
           spot: place.spotName(windiest.spot.id),
           wind: r1(windiest.weather.windSpeed),
-          verdict: t.suitability[windiest.level],
+          verdict: suitabilityText(windiest.assessment, t),
         }),
       actions: regionActions(regionId),
     };
@@ -246,7 +251,7 @@ function answerCoast(regionId: RegionId | undefined, { spotWeather }: AssistantC
       const strongest = t.chat.answers.coastWind({
         spot: place.spotName(windiest.spot.id),
         wind: r1(windiest.weather.windSpeed),
-        verdict: t.suitability[windiest.level],
+        verdict: suitabilityText(windiest.assessment, t),
       });
       if (calmest.spot.id === windiest.spot.id) return strongest;
       return `${strongest} ${t.chat.answers.coastCalm({ spot: place.spotName(calmest.spot.id), wind: r1(calmest.weather.windSpeed) })}`;
@@ -311,8 +316,8 @@ function answerNight(regionId: RegionId | undefined, wantsDry: boolean, { snapsh
   };
 }
 
-/** 사용자 질문(글 또는 음성 인식 결과)에 대한 답 */
-export function answerQuestion(text: string, context: AssistantContext): AssistantReply {
+/** 사용자 질문(글 또는 음성 인식 결과)에 대한 답. 내일·모레 질문은 예보를 받아 오느라 Promise로 돌려줍니다 */
+export function answerQuestion(text: string, context: AssistantContext): AssistantReply | Promise<AssistantReply> {
   const { snapshot, currentId, plan } = context;
   const match = matchPlace(text);
   const intents = detectIntents(text, match?.alias);
@@ -322,7 +327,11 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
   let reply: AssistantReply;
   if (intents.has('help') && !match) {
     return help;
-  } else if (intents.has('cctv')) {
+  }
+  const when = intents.has('cctv') ? null : detectForecastWhen(text);
+  if (when) return answerForecast(when, match, context.now ?? new Date());
+
+  if (intents.has('cctv')) {
     const target = regionId ?? plan.primary?.regionId ?? currentId;
     const action: AssistantAction = { kind: 'cctv', regionId: target };
     return { render: (t, place) => t.chat.answers.cctvOpening(place.regionName(target)), actions: [action], autoAction: action };

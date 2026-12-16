@@ -75,6 +75,9 @@ export const ru: Messages = {
     good: 'Самое время ехать',
     caution: 'Ветрено (возьмите дождевик)',
     avoid: 'Дождь/ветер — лучше переждать',
+    dark: 'Лучше после рассвета',
+    /** 비 때문에 ‘주의’일 때 caution 대신 */
+    wet: 'Возможны осадки (возьмите зонт)',
   },
 
   assess: {
@@ -93,6 +96,7 @@ export const ru: Messages = {
     highPop: (p: { pop: number }) => `Вероятность осадков ${p.pop}% · захватите дождевик`,
     clearCalm: () => 'Ясно и безветренно · самое время!',
     cloudyOk: () => 'Облачно, но без дождя и ветра',
+    afterDark: () => 'Уже темно: место может быть закрыто или не освещено',
   },
 
   scenario: {
@@ -636,6 +640,7 @@ export const ru: Messages = {
     whereTitle: 'Куда хотите поехать?',
     spotsTitle: 'Куда стоит поехать сейчас',
     spotsHint: 'Сначала ясно и без сильного ветра',
+    spotsHintNight: 'Солнце село · сначала места, открытые вечером',
     seeAll: 'Все',
     categoryTitle: 'Выберите категорию',
     allCategories: 'Все',
@@ -766,6 +771,7 @@ export const ru: Messages = {
         `${p.name}: ${lcFirst(p.cond)}, ${p.temp}°C (ощущается как ${p.feels}°C), ветер ${p.wind}m/s, ${lcFirst(p.precip)}.`,
       regionGood: 'Отличная погода для прогулки 👍',
       regionCaution: 'Ветрено — возьмите ветровку.',
+      regionCautionWet: 'Идёт или возможен дождь — возьмите зонт.',
       regionAvoid: 'Лучше не гулять под открытым небом и выбрать крытые места.',
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `Сильнее всего дует на пляже: ${p.spot} — ${p.wind}m/s (${lcFirst(p.verdict)}).`,
@@ -775,6 +781,23 @@ export const ru: Messages = {
       windRegion: (p: { name: string; wind: number; dir: string }) => `${p.name}: сейчас дует ${p.dir}, ${p.wind}m/s.`,
       rainWhere: (names: string) => `Дождь или снег сейчас здесь: ${names}.`,
       noRain: 'Сейчас на острове нигде нет дождя 🙌',
+      /** 내일·모레 예보 답변 */
+      forecast: {
+        when: {
+          tomorrow: { all: 'Завтра', morning: 'Завтра утром', afternoon: 'Завтра днём', evening: 'Завтра вечером' },
+          dayAfter: { all: 'Послезавтра', morning: 'Послезавтра утром', afternoon: 'Послезавтра днём', evening: 'Послезавтра вечером' },
+        },
+        line: (p: { when: string; name: string; sky: string; min: number; max: number; pop: number; wind: number }) =>
+          `${p.when}, ${p.name}: ${p.sky.toLowerCase()}, ${p.min}…${p.max}°C, вероятность осадков до ${p.pop}%, ветер до ${p.wind} м/с.`,
+        wet: (p: { kind: string; from: number; to: number }) =>
+          `Осадки (${p.kind.toLowerCase()}) ожидаются ${p.from === p.to ? `около ${p.from}:00` : `с ${p.from}:00 до ${p.to}:00`} ☔ Возьмите зонт.`,
+        maybe: 'Вероятность дождя высокая — возьмите зонт ☔',
+        dry: 'Осадков не ожидается 🙌',
+        island: (when: string, list: string) => `${when} на Чеджу: ${list}`,
+        loading: 'Проверяю прогноз KMA…',
+        failed: 'Сейчас не удалось загрузить прогноз. Спросите чуть позже.',
+        later: 'Прогноз есть только на завтра и послезавтра. Спросите: «Будет ли дождь в Сонсане завтра утром?»',
+      },
       nightPicks: (list: string) => `На сегодняшний вечер 🌙 ${list}`,
       nightRainPicks: (list: string) => `Кое-где идёт дождь, поэтому выбрал места, где не промокнуть ☔ ${list}`,
       nightNone: 'Сейчас вечерние места закрыты. Спросите завтра вечером 🌙',

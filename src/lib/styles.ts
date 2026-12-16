@@ -83,10 +83,11 @@ interface SuitabilityStyle {
 export const SUITABILITY_STYLES: Record<Suitability, SuitabilityStyle> = {
   good: { label: '지금 가기 딱 좋음', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
   caution: { label: '바람 주의 (우비 권장)', dot: 'bg-yellow-400', badge: 'bg-yellow-50 text-yellow-900 ring-yellow-300' },
+  dark: { label: '해 뜬 뒤 방문 추천', dot: 'bg-indigo-400', badge: 'bg-indigo-50 text-indigo-900 ring-indigo-200' },
   avoid: { label: '우천·강풍 대피 권장', dot: 'bg-rose-500', badge: 'bg-rose-50 text-rose-800 ring-rose-200' },
 };
 
-export const SUITABILITY_EMOJI: Record<Suitability, string> = { good: '🟢', caution: '🟡', avoid: '🔴' };
+export const SUITABILITY_EMOJI: Record<Suitability, string> = { good: '🟢', caution: '🟡', dark: '🌙', avoid: '🔴' };
 
 export const CATEGORY_STYLES: Record<SpotCategory, { icon: LucideIcon; chip: string }> = {
   해변: { icon: Waves, chip: 'bg-cyan-50 text-cyan-700 ring-cyan-200' },

@@ -61,6 +61,9 @@ export const zh: Messages = {
     good: '现在去正好',
     caution: '注意大风（建议带雨衣）',
     avoid: '雨天·大风 建议回避',
+    dark: '建议天亮后再去',
+    /** 비 때문에 ‘주의’일 때 caution 대신 */
+    wet: '注意雨雪（请带伞）',
   },
 
   assess: {
@@ -79,6 +82,7 @@ export const zh: Messages = {
     highPop: (p: { pop: number }) => `降水概率 ${p.pop}% · 记得带雨衣`,
     clearCalm: () => '天气晴朗、风平浪静 · 现在正是好时机',
     cloudyOk: () => '虽有云，但不用担心风雨',
+    afterDark: () => '天已黑，可能已关门或照明不足',
   },
 
   scenario: {
@@ -603,6 +607,7 @@ export const zh: Messages = {
     whereTitle: '想去哪里？',
     spotsTitle: '现在适合去的景点',
     spotsHint: '晴朗、风小的地方优先',
+    spotsHintNight: '天黑了 · 晚上也能去的地方优先',
     seeAll: '查看全部',
     categoryTitle: '选择类别',
     allCategories: '全部',
@@ -731,6 +736,7 @@ export const zh: Messages = {
         `${p.name}：${p.cond}，${p.temp}°C（体感 ${p.feels}°C），风 ${p.wind}m/s，${p.precip}。`,
       regionGood: '很适合出游的天气 👍',
       regionCaution: '有风，记得带件防风外套。',
+      regionCautionWet: '正在下雨或可能下雨，请带好雨伞。',
       regionAvoid: '建议避开户外景点，以室内为主。',
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `海滩中风最大的是${p.spot}，风速 ${p.wind}m/s（${p.verdict}）。`,
@@ -740,6 +746,23 @@ export const zh: Messages = {
       windRegion: (p: { name: string; wind: number; dir: string }) => `${p.name}现在刮${p.dir}，风速 ${p.wind}m/s。`,
       rainWhere: (names: string) => `现在下雨·下雪的地方：${names}。`,
       noRain: '现在岛上没有下雨的地方 🙌',
+      /** 내일·모레 예보 답변 */
+      forecast: {
+        when: {
+          tomorrow: { all: '明天', morning: '明天上午', afternoon: '明天下午', evening: '明天晚上' },
+          dayAfter: { all: '后天', morning: '后天上午', afternoon: '后天下午', evening: '后天晚上' },
+        },
+        line: (p: { when: string; name: string; sky: string; min: number; max: number; pop: number; wind: number }) =>
+          `${p.when}${p.name}预报：${p.sky}，${p.min}~${p.max}°C，降水概率最高 ${p.pop}%，最大风速 ${p.wind}m/s。`,
+        wet: (p: { kind: string; from: number; to: number }) =>
+          `预计 ${p.from === p.to ? `${p.from} 点左右` : `${p.from} 点至 ${p.to} 点`}有${p.kind} ☔ 请带伞。`,
+        maybe: '下雨的可能性较高，请带伞 ☔',
+        dry: '预报无雨 🙌',
+        island: (when: string, list: string) => `${when}济州预报：${list}`,
+        loading: '正在查询气象厅预报…',
+        failed: '暂时无法获取预报，请稍后再问。',
+        later: '只能提供明天和后天的预报。可以问："明天上午城山会下雨吗？"',
+      },
       nightPicks: (list: string) => `今晚推荐 🌙 ${list}`,
       nightRainPicks: (list: string) => `部分地区在下雨，优先推荐不怕雨的地方 ☔ ${list}`,
       nightNone: '现在没有营业中的夜游景点，明天傍晚再问我吧 🌙',

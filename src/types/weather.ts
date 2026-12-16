@@ -74,7 +74,8 @@ export interface DerivedWeather extends WeatherReading {
   adjustedBy?: 'myReport' | 'gps';
 }
 
-export type Suitability = 'good' | 'caution' | 'avoid';
+/** dark: 날씨는 괜찮지만 해가 져서 낮에 가기를 권하는 곳 */
+export type Suitability = 'good' | 'caution' | 'dark' | 'avoid';
 
 /** 판정 이유 — 문장은 화면에서 고른 언어로 만듭니다 (i18n 사전의 assess 항목) */
 export type AssessReasonCode =
@@ -91,7 +92,8 @@ export type AssessReasonCode =
   | 'windy'
   | 'highPop'
   | 'clearCalm'
-  | 'cloudyOk';
+  | 'cloudyOk'
+  | 'afterDark';
 
 export interface SpotAssessment {
   level: Suitability;

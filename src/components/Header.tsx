@@ -2,6 +2,7 @@ import { CloudRain, Clock, FlaskConical, LoaderCircle, RefreshCw, ShieldCheck, S
 import type { DataMode, WeatherSnapshot } from '../types/weather';
 import { formatObservedAt } from '../lib/format';
 import { cn } from '../lib/cn';
+import { DEMO } from '../lib/demo';
 import { LiveClock } from './LiveClock';
 import { ScenarioToggle } from './ScenarioToggle';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -50,7 +51,8 @@ export function Header({ mode, onModeChange, snapshot, isLoading, onRefresh, com
           </div>
         </div>
         <div className={cn('flex-col gap-3 xl:flex-row xl:items-center', compactOnMobile ? 'hidden md:flex' : 'flex')}>
-          <ScenarioToggle mode={mode} onChange={onModeChange} />
+          {/* 가짜 날씨로 바꾸는 시연용 버튼이라 데모(?demo=1)에서만 */}
+          {DEMO && <ScenarioToggle mode={mode} onChange={onModeChange} />}
           <TrustBar snapshot={snapshot} isLoading={isLoading} onRefresh={onRefresh} />
         </div>
       </div>

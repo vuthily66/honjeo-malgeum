@@ -3,7 +3,7 @@ import { ArrowUp, Car, Cctv, Info, Lightbulb } from 'lucide-react';
 import type { DerivedWeather, SpotAssessment } from '../types/weather';
 import type { Spot } from '../data/jeju';
 import { useI18n } from '../i18n/context';
-import { assessText, conditionLabel, precipSummary, windDirLabel } from '../i18n/labels';
+import { assessText, suitabilityText, conditionLabel, precipSummary, windDirLabel } from '../i18n/labels';
 import { CATEGORY_STYLES, SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
 import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -98,7 +98,7 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
 
       <div className={cn('mt-3 rounded-2xl px-3 py-2 ring-1', suitability.badge)}>
         <p className="text-sm font-extrabold">
-          {SUITABILITY_EMOJI[assessment.level]} {t.suitability[assessment.level]}
+          {SUITABILITY_EMOJI[assessment.level]} {suitabilityText(assessment, t)}
         </p>
         <p className="mt-0.5 text-xs opacity-85">{assessText(assessment, t)}</p>
       </div>

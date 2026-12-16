@@ -315,6 +315,11 @@ function MyLocationPanel({
                 })
               : t.map.noSunny}
           </p>
+          {sunnyRoute?.dark && (
+            <p className="mt-0.5 text-xs font-semibold text-indigo-800">
+              🌙 {t.suitability.dark} · {t.assess.afterDark()}
+            </p>
+          )}
         </div>
         {sunnyRoute && (
           <div className="flex flex-wrap items-center gap-2">

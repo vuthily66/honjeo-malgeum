@@ -185,14 +185,21 @@ export function ChatAssistant({
   const ask = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
-    const reply = answerQuestion(text, { snapshot, currentId, plan, spotWeather, now: new Date() });
-    setMessages((list) => [
-      ...list,
-      { id: nextId.current++, role: 'user', text },
-      { id: nextId.current++, role: 'bot', reply },
-    ]);
+    const answer = answerQuestion(text, { snapshot, currentId, plan, spotWeather, now: new Date() });
+    const userId = nextId.current++;
+    const botId = nextId.current++;
+    const waiting = answer instanceof Promise;
+    const reply: AssistantReply = waiting ? { render: (m) => m.chat.answers.forecast.loading, actions: [] } : answer;
+    setMessages((list) => [...list, { id: userId, role: 'user', text }, { id: botId, role: 'bot', reply }]);
     setInput('');
     setNotice(null);
+    if (waiting) {
+      void answer.then((done) => {
+        setMessages((list) => list.map((message) => (message.id === botId ? { id: botId, role: 'bot', reply: done } : message)));
+        speak(done.render(t, place));
+      });
+      return;
+    }
     speak(reply.render(t, place));
     if (reply.autoAction) {
       const action = reply.autoAction;

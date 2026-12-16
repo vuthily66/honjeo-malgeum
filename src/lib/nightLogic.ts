@@ -1,6 +1,8 @@
-import type { DerivedWeather, RegionId } from '../types/weather';
+import type { DerivedWeather, RegionId, SpotAssessment } from '../types/weather';
+import type { Spot } from '../data/jeju';
 import { NIGHT_SPOTS, type NightHours, type NightSpot } from '../data/nightSpots';
 import { toKst } from './format';
+import { assessSpot, isNightAt } from './weatherLogic';
 
 /**
  * 🌙 밤 여행 모드의 판단 규칙 (화면·AI 도우미가 같이 씁니다)
@@ -54,6 +56,30 @@ export function openState(hours: NightHours | null, now: Date): OpenState {
   // 새벽(05시 전)은 ‘오늘 영업 종료’로, 그 뒤 여는 시각 전은 ‘영업 전’으로
   if (minute < open && minute >= 5 * 60) return { status: 'beforeOpen', at: hours.open };
   return { status: 'closed' };
+}
+
+/** 밤에도 갈 수 있는 낮 관광지 → 같은 곳의 야간 정보(운영 시간) */
+const OPEN_AFTER_DARK: Record<string, string> = {
+  'dongmun-market': 'dongmun-night-market',
+  handam: 'handam-night',
+  woljeong: 'woljeong-night',
+  cheonjiyeon: 'cheonjiyeon-night',
+};
+
+/** 해가 졌고, 밤에 열려 있다고 확인된 곳도 아님 (문을 닫았거나 어두워 위험할 수 있음) */
+export function isDarkAt(spotId: string, now: Date): boolean {
+  if (!isNightAt(now)) return false;
+  const nightSpot = NIGHT_SPOTS.find((spot) => spot.id === OPEN_AFTER_DARK[spotId]);
+  if (!nightSpot) return true;
+  const { status } = openState(nightSpot.hours, now);
+  return status === 'closed' || status === 'beforeOpen';
+}
+
+/** 날씨와 지금 시각을 함께 본 방문 적합도. 비·강풍(avoid)이면 그 이유를 먼저 알립니다 */
+export function assessVisit(spot: Pick<Spot, 'id' | 'category'>, weather: DerivedWeather, now: Date): SpotAssessment {
+  const assessment = assessSpot(weather, spot.category);
+  if (assessment.level === 'avoid' || !isDarkAt(spot.id, now)) return assessment;
+  return { ...assessment, level: 'dark', reason: 'afterDark' };
 }
 
 export function nightTags(spot: NightSpot, weather: DerivedWeather): NightTag[] {

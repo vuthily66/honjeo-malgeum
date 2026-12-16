@@ -80,6 +80,9 @@ export const vi: Messages = {
     good: 'Đi ngay rất hợp',
     caution: 'Chú ý gió (mang áo mưa)',
     avoid: 'Mưa·gió mạnh – nên tránh',
+    dark: 'Nên đi khi trời sáng',
+    /** 비 때문에 ‘주의’일 때 caution 대신 */
+    wet: 'Chú ý mưa/tuyết (mang ô)',
   },
 
   assess: {
@@ -98,6 +101,7 @@ export const vi: Messages = {
     highPop: (p: { pop: number }) => `Khả năng mưa ${p.pop}% · Nhớ mang áo mưa`,
     clearCalm: () => 'Trời nắng, gió nhẹ · Đi ngay kẻo lỡ!',
     cloudyOk: () => 'Có mây nhưng không lo mưa gió',
+    afterDark: () => 'Trời đã tối, có thể đã đóng cửa hoặc thiếu sáng',
   },
 
   scenario: {
@@ -638,6 +642,7 @@ export const vi: Messages = {
     whereTitle: 'Bạn muốn đi đâu?',
     spotsTitle: 'Điểm đẹp để đi ngay',
     spotsHint: 'Ưu tiên trời quang, gió nhẹ',
+    spotsHintNight: 'Trời đã tối · Ưu tiên nơi đi được buổi tối',
     seeAll: 'Xem tất cả',
     categoryTitle: 'Chọn loại hình',
     allCategories: 'Tất cả',
@@ -766,6 +771,7 @@ export const vi: Messages = {
         `${p.name}: ${p.cond}, ${p.temp}°C (cảm giác ${p.feels}°C), gió ${p.wind}m/s, ${p.precip}.`,
       regionGood: 'Thời tiết đẹp để đi chơi 👍',
       regionCaution: 'Có gió, nhớ mang áo gió nhé.',
+      regionCautionWet: 'Trời mưa hoặc có thể mưa, nhớ mang ô nhé.',
       regionAvoid: 'Nên tránh ngoài trời, ưu tiên các điểm trong nhà.',
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `Bãi biển gió mạnh nhất là ${p.spot}: ${p.wind}m/s (${p.verdict}).`,
@@ -775,6 +781,23 @@ export const vi: Messages = {
       windRegion: (p: { name: string; wind: number; dir: string }) => `${p.name} hiện có ${p.dir} thổi ${p.wind}m/s.`,
       rainWhere: (names: string) => `Nơi đang mưa·tuyết: ${names}.`,
       noRain: 'Hiện không nơi nào trên đảo có mưa 🙌',
+      /** 내일·모레 예보 답변 */
+      forecast: {
+        when: {
+          tomorrow: { all: 'Ngày mai', morning: 'Sáng mai', afternoon: 'Chiều mai', evening: 'Tối mai' },
+          dayAfter: { all: 'Ngày kia', morning: 'Sáng ngày kia', afternoon: 'Chiều ngày kia', evening: 'Tối ngày kia' },
+        },
+        line: (p: { when: string; name: string; sky: string; min: number; max: number; pop: number; wind: number }) =>
+          `Dự báo ${p.when.toLowerCase()} tại ${p.name}: ${p.sky}, ${p.min}~${p.max}°C, khả năng mưa tối đa ${p.pop}%, gió tối đa ${p.wind}m/s.`,
+        wet: (p: { kind: string; from: number; to: number }) =>
+          `Dự báo có ${p.kind.toLowerCase()} ${p.from === p.to ? `khoảng ${p.from} giờ` : `từ ${p.from} đến ${p.to} giờ`} ☔ Nhớ mang ô.`,
+        maybe: 'Khả năng mưa cao, nhớ mang ô ☔',
+        dry: 'Không có dự báo mưa 🙌',
+        island: (when: string, list: string) => `Dự báo Jeju ${when.toLowerCase()}: ${list}`,
+        loading: 'Đang xem dự báo của KMA…',
+        failed: 'Hiện chưa tải được dự báo. Bạn hỏi lại sau ít phút nhé.',
+        later: 'Mình chỉ có dự báo cho ngày mai và ngày kia. Hãy hỏi: "Sáng mai Seongsan có mưa không?"',
+      },
       nightPicks: (list: string) => `Gợi ý tối nay 🌙 ${list}`,
       nightRainPicks: (list: string) => `Một số nơi đang mưa nên tôi chọn chỗ không lo bị ướt ☔ ${list}`,
       nightNone: 'Hiện không có điểm buổi tối nào đang mở. Hãy hỏi lại vào tối mai nhé 🌙',

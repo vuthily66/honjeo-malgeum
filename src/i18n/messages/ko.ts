@@ -87,6 +87,9 @@ export const ko = {
     good: '지금 가기 딱 좋음',
     caution: '바람 주의 (우비 권장)',
     avoid: '우천·강풍 대피 권장',
+    dark: '해 뜬 뒤 방문 추천',
+    /** 비 때문에 ‘주의’일 때 caution 대신 */
+    wet: '비·눈 주의 (우산 준비)',
   },
 
   /** 관광지 방문 적합도 판정 이유. wind(m/s) · rain(mm/h) · pop(%) */
@@ -106,6 +109,7 @@ export const ko = {
     highPop: (p: { pop: number }) => `강수확률 ${p.pop}% · 우비를 챙겨 가세요`,
     clearCalm: () => '맑고 바람이 잔잔해요 · 지금이 기회예요',
     cloudyOk: () => '구름은 있어도 비·바람 걱정은 없어요',
+    afterDark: () => '해가 져서 문을 닫았거나 어두울 수 있어요',
   },
 
   scenario: {
@@ -655,6 +659,7 @@ export const ko = {
     whereTitle: '어디로 가 볼까요?',
     spotsTitle: '지금 가기 좋은 관광지',
     spotsHint: '맑고 바람이 약한 곳부터',
+    spotsHintNight: '해가 졌어요 · 밤에도 갈 수 있는 곳부터',
     seeAll: '모두 보기',
     categoryTitle: '분류 고르기',
     allCategories: '전체',
@@ -784,6 +789,7 @@ export const ko = {
         `${p.name}: ${p.cond}, ${p.temp}°C (체감 ${p.feels}°C), 바람 ${p.wind}m/s, ${p.precip}.`,
       regionGood: '나들이하기 좋은 날씨예요 👍',
       regionCaution: '바람이 있으니 바람막이를 챙기세요.',
+      regionCautionWet: '비가 오거나 올 수 있으니 우산을 챙기세요.',
       regionAvoid: '야외 관광은 피하고 실내 위주로 다니세요.',
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `해변 중 바람이 가장 센 곳은 ${으로(p.spot)} ${p.wind}m/s예요 (${p.verdict}).`,
@@ -793,6 +799,23 @@ export const ko = {
       windRegion: (p: { name: string; wind: number; dir: string }) => `${은는(p.name)} 지금 ${p.dir} ${p.wind}m/s가 불어요.`,
       rainWhere: (names: string) => `지금 비·눈이 오는 곳: ${names}.`,
       noRain: '지금 섬 안에 비가 오는 곳은 없어요 🙌',
+      /** 내일·모레 예보 답변 */
+      forecast: {
+        when: {
+          tomorrow: { all: '내일', morning: '내일 오전', afternoon: '내일 오후', evening: '내일 저녁' },
+          dayAfter: { all: '모레', morning: '모레 오전', afternoon: '모레 오후', evening: '모레 저녁' },
+        },
+        line: (p: { when: string; name: string; sky: string; min: number; max: number; pop: number; wind: number }) =>
+          `${p.when} ${p.name} 예보: ${p.sky}, ${p.min}~${p.max}°C, 강수확률 최대 ${p.pop}%, 바람 최대 ${p.wind}m/s.`,
+        wet: (p: { kind: string; from: number; to: number }) =>
+          `${p.from === p.to ? `${p.from}시쯤` : `${p.from}시~${p.to}시 사이`} ${p.kind} 예보가 있어요 ☔ 우산을 챙기세요.`,
+        maybe: '비가 올 가능성이 높으니 우산을 챙기세요 ☔',
+        dry: '비 소식은 없어요 🙌',
+        island: (when: string, list: string) => `${when} 제주 예보: ${list}`,
+        loading: '기상청 예보를 확인하고 있어요…',
+        failed: '지금은 예보를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.',
+        later: '예보는 내일과 모레까지만 알려드릴 수 있어요. "내일 오전 성산 비 와?"처럼 물어보세요.',
+      },
       nightPicks: (list: string) => `오늘 밤 추천 🌙 ${list}`,
       nightRainPicks: (list: string) => `비가 오는 곳이 있어서 비 걱정 없는 곳 위주로 골랐어요 ☔ ${list}`,
       nightNone: '지금은 문을 연 야간 관광지가 없어요. 내일 저녁에 다시 물어봐 주세요 🌙',

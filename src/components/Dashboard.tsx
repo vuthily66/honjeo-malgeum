@@ -207,7 +207,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   const clearToast = useCallback(() => setToast(null), []);
 
   /** 내 위치에서 직선거리로 가장 가까운 맑은 관광지 (지도 위 빨간 점 → ☀️ 점선) */
-  const sunnyRoute = location ? nearestSunnySpot(location.position, spotWeather) : null;
+  const sunnyRoute = location ? nearestSunnySpot(location.position, spotWeather, now) : null;
 
   /** 위치를 새로 받은 뒤 공통 처리: 직접 고른 출발지는 버리고 GPS 권역을 따릅니다. 권역을 돌려줍니다 */
   const applyLocation = (result: UserLocation): RegionId | null => {
@@ -249,10 +249,10 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
     }
     const region = applyLocation(found);
     if (region) setPickedSelected(region);
-    const route = nearestSunnySpot(found.position, spotWeather);
+    const route = nearestSunnySpot(found.position, spotWeather, new Date());
     setToast(
       route
-        ? t.map.toastHere({ spot: place.spotName(route.spot.id), km: round1(route.km), minutes: route.minutes })
+        ? `${t.map.toastHere({ spot: place.spotName(route.spot.id), km: round1(route.km), minutes: route.minutes })}${route.dark ? ` 🌙 ${t.suitability.dark}` : ''}`
         : t.map.noSunny,
     );
     return true;
@@ -305,6 +305,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
           <SpotShowcase
             currentId={currentId}
             night={night}
+            now={now}
             spotWeather={spotWeather}
             onShowRegion={showRegion}
             seeAllRegion={recommendedId ?? currentId}
