@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/context';
 import { withBase } from '../lib/basePath';
 import { onConsoleCommand, postToConsole } from '../lib/consoleBridge';
 import { LOGIN_REQUIRED, startKakaoLogin, useLogin } from '../lib/share';
-import { Brand } from './Header';
+import background from '../assets/login-background.webp';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 /**
@@ -56,50 +56,60 @@ function LoginScreen({ checking, notice }: { checking: boolean; notice: 'failed'
 
   const message = failed || notice === 'failed' ? t.share.gateFailed : notice === 'left' ? t.share.left : null;
   const link =
-    'rounded font-semibold text-slate-600 underline underline-offset-2 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500';
+    'rounded font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500';
 
   return (
-    <div className="flex min-h-dvh flex-col bg-linear-to-b from-sky-100 via-sky-50 to-amber-50 px-5 pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1.5rem)]">
-      <div className="flex justify-end">
-        <LanguageSwitcher />
-      </div>
-      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 py-8">
-        <Brand />
-        <p className="text-sm leading-relaxed text-slate-600">{t.share.gateLead}</p>
-        {checking ? (
-          <p role="status" className="flex items-center justify-center gap-2 py-3 text-sm font-semibold text-slate-500">
-            <LoaderCircle aria-hidden className="size-4 animate-spin" />
-            {t.share.gateChecking}
-          </p>
-        ) : (
-          <div>
-            {message && (
-              <p role="alert" className="mb-3 rounded-2xl bg-white p-3 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">
-                {message}
-              </p>
-            )}
-            {/* 카카오 로그인 버튼 색(#FEE500)은 카카오 디자인 가이드 */}
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void login()}
-              className="w-full rounded-xl bg-[#FEE500] px-5 py-3.5 text-base font-extrabold text-[#191919] transition hover:brightness-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-            >
-              {t.share.kakao}
-            </button>
-            <p className="mt-3 text-xs leading-relaxed text-slate-500">
-              {t.share.consent}{' '}
-              <a className={link} href={`${withBase('terms.html')}${docHash}`} target="_blank" rel="noopener">
-                {t.share.terms}
-              </a>
-              {' · '}
-              <a className={link} href={`${withBase('privacy.html')}${docHash}`} target="_blank" rel="noopener">
-                {t.share.privacy}
-              </a>
+    <div className="min-h-dvh bg-linear-to-b from-[#b3def1] via-[#fdf6e3] to-[#cfe8f3]">
+      {/*
+        그림(9:16) 위쪽 56%는 제목과 풍경, 아래쪽은 빈 곳이라 안내와 버튼을 아래 칸에 놓습니다.
+        내용이 길어지면 두 칸이 같은 비율로 함께 늘어나 그림의 풍경을 덮지 않습니다. 넓은 화면에서는 가운데 폭만 씁니다.
+      */}
+      <div
+        className="relative mx-auto grid min-h-[max(100dvh,36rem)] w-full max-w-[30rem] grid-rows-[56fr_44fr] bg-cover bg-top"
+        style={{ backgroundImage: `url("${background}")` }}
+      >
+        <div className="flex items-start justify-end px-5 pt-[calc(var(--safe-top)+0.75rem)]">
+          <LanguageSwitcher />
+        </div>
+        <main className="mx-auto flex w-full max-w-sm flex-col justify-center gap-4 px-5 pt-4 pb-[calc(var(--safe-bottom)+1rem)]">
+          {/* 제목은 그림에 한국어로 들어 있어, 다른 언어에서만 이름을 글자로도 보여 줍니다 */}
+          <h1 className={lang === 'ko' ? 'sr-only' : 'text-center text-xl font-extrabold text-slate-900'}>{t.common.appName}</h1>
+          <p className="text-center text-sm leading-relaxed font-medium text-slate-700">{t.share.gateLead}</p>
+          {checking ? (
+            <p role="status" className="flex items-center justify-center gap-2 py-3 text-sm font-semibold text-slate-600">
+              <LoaderCircle aria-hidden className="size-4 animate-spin" />
+              {t.share.gateChecking}
             </p>
-          </div>
-        )}
-      </main>
+          ) : (
+            <div>
+              {message && (
+                <p role="alert" className="mb-3 rounded-2xl bg-white p-3 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">
+                  {message}
+                </p>
+              )}
+              {/* 카카오 로그인 버튼 색(#FEE500)은 카카오 디자인 가이드 */}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void login()}
+                className="w-full rounded-xl bg-[#FEE500] px-5 py-3.5 text-base font-extrabold text-[#191919] transition hover:brightness-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+              >
+                {t.share.kakao}
+              </button>
+              <p className="mt-3 text-center text-xs leading-relaxed text-slate-600">
+                {t.share.consent}{' '}
+                <a className={link} href={`${withBase('terms.html')}${docHash}`} target="_blank" rel="noopener">
+                  {t.share.terms}
+                </a>
+                {' · '}
+                <a className={link} href={`${withBase('privacy.html')}${docHash}`} target="_blank" rel="noopener">
+                  {t.share.privacy}
+                </a>
+              </p>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
