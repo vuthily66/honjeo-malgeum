@@ -4,7 +4,8 @@ import type { DerivedWeather, RegionId } from '../types/weather';
 import { REGIONS, type LatLng, type Region } from '../data/jeju';
 import type { UserLocation } from '../hooks/useUserLocation';
 import { ROUGH_M, type SunnyRoute } from '../lib/userLocation';
-import { project, type Point } from '../data/jejuGeo';
+import type { Point } from '../data/jejuGeo';
+import { geoToImage } from '../data/jejuMapFit';
 import { STRONG_WIND_MS } from '../lib/weatherLogic';
 import { useI18n } from '../i18n/context';
 import { conditionLabel, precipSummary } from '../i18n/labels';
@@ -53,10 +54,6 @@ interface JejuMapProps {
 const IMG_W = 1635;
 const IMG_H = 962;
 const MAP_IMAGE = withBase('map/jeju-weather-map-v2.webp');
-
-/** 지리 좌표(project 결과) → 그림 좌표. 섬 윗면의 가장자리가 맞도록 맞춘 값 */
-const toImage = (p: Point): Point => ({ x: p.x * 1.6926 - 32.7, y: p.y * 1.4016 + 50.8 });
-const geoToImage = (position: LatLng) => toImage(project(position));
 
 const pct = (value: number, total: number) => `${(value / total) * 100}%`;
 
