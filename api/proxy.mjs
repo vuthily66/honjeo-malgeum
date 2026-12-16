@@ -9,6 +9,8 @@ function originalUrl(request) {
   const sub = url.searchParams.get('__path') ?? '';
   url.searchParams.delete('__svc');
   url.searchParams.delete('__path');
+  // Vercel이 rewrite의 ':path*' 값을 'path'로도 덧붙임 — 남겨 두면 관광공사 API가 잘못된 파라미터로 거절합니다
+  url.searchParams.delete('path');
   url.pathname = svc === 'status' ? '/api/status' : `/api/${svc}/${sub}`.replace(/\/+$/, '');
   return url;
 }
