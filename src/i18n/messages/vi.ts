@@ -505,6 +505,37 @@ export const vi: Messages = {
   },
 
   /** 💬 Báo cáo thời tiết cộng đồng · ☀️ Điểm Malgeum (DEMO) */
+  /** 커뮤니티 제보 공유 · 카카오 로그인 */
+  share: {
+    subtitle: 'Cùng chia sẻ bầu trời mà du khách đang nhìn thấy',
+    note: 'Đăng nhập để du khách khác thấy báo cáo của bạn. Nếu không đăng nhập, báo cáo chỉ lưu trên thiết bị này. Báo cáo của bạn điều chỉnh gợi ý cho bạn trong 1 giờ.',
+    account: 'Tài khoản chia sẻ báo cáo',
+    prompt: 'Đăng nhập để chia sẻ báo cáo với du khách khác',
+    kakao: 'Đăng nhập bằng Kakao',
+    consent: 'Bạn phải từ 14 tuổi trở lên. Khi đăng nhập, bạn đồng ý với các tài liệu dưới đây.',
+    terms: 'Điều khoản sử dụng',
+    privacy: 'Chính sách quyền riêng tư',
+    nickname: 'Biệt danh',
+    nicknameHint: 'Du khách khác sẽ thấy tên này. Bạn không nên dùng tên thật.',
+    nicknameFirst: 'Hãy chọn biệt danh trước',
+    save: 'Lưu',
+    cancel: 'Hủy',
+    changeNickname: 'Đổi biệt danh',
+    logout: 'Đăng xuất',
+    leave: 'Xóa tài khoản',
+    leaveWarning: 'Tài khoản, biệt danh và mọi báo cáo đã chia sẻ sẽ bị xóa và không thể khôi phục.',
+    leaveYes: 'Xóa tài khoản',
+    left: 'Đã xóa tài khoản và các báo cáo đã chia sẻ.',
+    posted: 'Cảm ơn bạn! Du khách khác đã có thể thấy báo cáo này.',
+    onlyHere: 'Chỉ trên thiết bị này',
+    flag: 'Báo vi phạm',
+    flagged: 'Đã báo vi phạm. Bạn sẽ không thấy báo cáo này nữa.',
+    dailyLimit: 'Bạn đã đạt giới hạn chia sẻ hôm nay. Hãy thử lại vào ngày mai.',
+    failed: 'Không thực hiện được. Vui lòng thử lại sau giây lát.',
+    loadFailed: 'Không tải được báo cáo của du khách khác',
+    signedIn: (name: string) => `Đã đăng nhập với tên ${name}`,
+  },
+
   community: {
     title: 'Báo cáo thời tiết Jeju',
     subtitle: 'Bầu trời du khách đang thấy · Báo cáo để tích Điểm Malgeum',

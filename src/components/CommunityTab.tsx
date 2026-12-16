@@ -1,10 +1,11 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
-import { Cloud, CloudRain, Gift, Heart, MessagesSquare, Sun, Trash2, Wind, type LucideIcon } from 'lucide-react';
+import { Cloud, CloudRain, Flag, Gift, Heart, MessagesSquare, Sun, Trash2, Wind, type LucideIcon } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
 import { REGIONS } from '../data/jeju';
 import {
   NOTE_MAX,
   POINTS,
+  REPORT_COOLDOWN_MIN,
   REPORT_KINDS,
   balanceOf,
   cooldownLeft,
@@ -19,12 +20,14 @@ import {
   type Report,
   type ReportKind,
 } from '../lib/community';
+import { SHARING, flagReport, refreshFeed, shareReport, unshareReport, useShare, type ShareState } from '../lib/share';
 import { COUPON_OFF } from '../lib/booking';
 import { DEMO } from '../lib/demo';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { useFormat } from '../i18n/formatters';
 import { conditionLabel } from '../i18n/labels';
+import { ShareAccount } from './ShareAccount';
 import { WeatherIcon } from './WeatherIcon';
 
 const KIND_STYLE: Record<ReportKind, { icon: LucideIcon; chip: string; on: string }> = {
@@ -44,11 +47,12 @@ interface CommunityTabProps {
   onToast: (message: string) => void;
 }
 
-/** 💬 커뮤니티: 여행자 날씨 제보 · 권역별 실시간 제보 · ☀️ 맑음 포인트 (DEMO, 이 기기에만 저장) */
+/** 💬 커뮤니티: 여행자 날씨 제보 · 권역별 실시간 제보 · ☀️ 맑음 포인트 (DEMO). 로그인하면 제보를 다른 여행자와 나눔 (lib/share.ts) */
 export function CommunityTab({ snapshot, currentId, now, night, onToast }: CommunityTabProps) {
   const { t, place } = useI18n();
   const format = useFormat();
   const store = useCommunity();
+  const share = useShare();
   const [filter, setFilter] = useState<RegionId | null>(null);
 
   const balance = balanceOf(store);
@@ -64,11 +68,13 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
 
   const feed = useMemo(() => {
     const all: Array<Report & { text: string }> = [
-      ...store.reports.map((report) => ({ ...report, text: report.note })),
+      ...share.feed.map((report) => ({ ...report, text: report.note })),
+      // 서버에 올린 내 제보는 위 목록에 있으므로 이 기기에만 있는 것만
+      ...store.reports.filter((report) => !SHARING || !report.shared).map((report) => ({ ...report, text: report.note })),
       ...samples.map((report) => ({ ...report, text: t.community.sampleNotes[report.kind][report.noteIndex] })),
     ];
     return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }, [store.reports, samples, t]);
+  }, [store.reports, share.feed, samples, t]);
 
   /** 최근 1시간 권역별 제보 수 · 가장 많은 날씨 */
   const live = useMemo(() => {
@@ -89,6 +95,24 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
     if (redeemVoucher()) onToast(t.community.redeemed);
   };
 
+  const remove = async (report: Report) => {
+    try {
+      if (report.shared) await unshareReport(report.id);
+      removeReport(report.id);
+    } catch {
+      onToast(t.share.failed);
+    }
+  };
+
+  const flag = async (id: string) => {
+    try {
+      await flagReport(id);
+      onToast(t.share.flagged);
+    } catch {
+      onToast(t.share.failed);
+    }
+  };
+
   const helpful = (id: string) => {
     const points = toggleHelpful(id);
     if (points > 0) onToast(t.community.helpedToast(points));
@@ -107,7 +131,7 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
             <h2 id="community-title" className="text-xl font-extrabold tracking-tight">
               {t.community.title}
             </h2>
-            <p className="mt-0.5 text-sm text-[#ffffff]/90">{DEMO ? t.community.subtitle : t.community.subtitleLocal}</p>
+            <p className="mt-0.5 text-sm text-[#ffffff]/90">{DEMO ? t.community.subtitle : SHARING ? t.share.subtitle : t.community.subtitleLocal}</p>
           </div>
         </div>
         {DEMO && (
@@ -141,17 +165,19 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
           {vouchers > 0 && <p className="mt-2 text-xs font-bold">🎟️ {t.community.vouchers(vouchers)}</p>}
         </div>
         )}
-        <p className="mt-3 text-[11px] leading-snug text-[#ffffff]/85">{DEMO ? t.community.demo : t.community.localNote}</p>
+        <p className="mt-3 text-[11px] leading-snug text-[#ffffff]/85">{DEMO ? t.community.demo : SHARING ? t.share.note : t.community.localNote}</p>
       </div>
 
-      <ReportForm key={currentId} store={store} defaultRegion={currentId} onToast={onToast} />
+      {SHARING && <ShareAccount share={share} onToast={onToast} />}
+
+      <ReportForm key={currentId} store={store} share={share} defaultRegion={currentId} onToast={onToast} />
 
       {/* 권역별 실시간 제보 (누르면 아래 목록을 그 권역으로) */}
       <section aria-labelledby="community-live" className="rounded-3xl bg-white p-4 ring-1 ring-slate-200">
         <h3 id="community-live" className="text-base font-extrabold text-slate-900">
           {t.community.liveTitle}
         </h3>
-        <p className="text-xs text-slate-500">{DEMO ? t.community.liveHint : t.community.liveHintLocal}</p>
+        <p className="text-xs text-slate-500">{DEMO || SHARING ? t.community.liveHint : t.community.liveHintLocal}</p>
         <ul className="mt-3 grid grid-cols-2 gap-2">
           {REGIONS.map((region) => {
             const weather = snapshot.regions[region.id];
@@ -214,6 +240,14 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
             </button>
           )}
         </div>
+        {SHARING && share.feedStatus === 'error' && (
+          <p role="status" className="flex items-center justify-between gap-2 rounded-2xl bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+            {t.share.loadFailed}
+            <button type="button" onClick={() => void refreshFeed()} className="shrink-0 font-bold underline underline-offset-2">
+              {t.common.retry}
+            </button>
+          </p>
+        )}
         {shown.length === 0 ? (
           <p className="rounded-3xl bg-white p-5 text-center text-sm text-slate-500 ring-1 ring-slate-200">{t.community.empty}</p>
         ) : (
@@ -224,7 +258,7 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
               const pressed = helped.has(report.id);
               const count = report.helpful + (pressed ? 1 : 0);
               const ago = format.ago(report.createdAt, now) ?? t.community.justNow;
-              const name = report.mine ? t.community.you : t.community.nicknames[(report.nick ?? 0) % t.community.nicknames.length];
+              const name = report.mine ? t.community.you : report.author ?? t.community.nicknames[(report.nick ?? 0) % t.community.nicknames.length];
               return (
                 <li key={report.id} className="rounded-2xl bg-white p-3.5 ring-1 ring-slate-200">
                   <div className="flex items-start gap-2.5">
@@ -238,6 +272,9 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
                         <span className="font-semibold text-slate-600">{place.regionName(report.regionId)}</span>
                         {report.mine && (
                           <span className="rounded-full bg-sky-600 px-1.5 py-px text-[10px] font-bold text-white">{t.community.mine}</span>
+                        )}
+                        {SHARING && report.mine && !report.shared && (
+                          <span className="rounded-full bg-slate-100 px-1.5 py-px text-[10px] font-bold text-slate-500">{t.share.onlyHere}</span>
                         )}
                         {report.sample && (
                           <span className="rounded-full bg-slate-100 px-1.5 py-px text-[10px] font-bold text-slate-500">{t.community.sample}</span>
@@ -253,12 +290,23 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
                     {report.mine ? (
                       <button
                         type="button"
-                        onClick={() => removeReport(report.id)}
+                        onClick={() => void remove(report)}
                         className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-sky-500"
                       >
                         <Trash2 aria-hidden className="size-3.5" />
                         {t.community.remove}
                       </button>
+                    ) : report.shared ? (
+                      share.nickname && (
+                        <button
+                          type="button"
+                          onClick={() => void flag(report.id)}
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-sky-500"
+                        >
+                          <Flag aria-hidden className="size-3.5" />
+                          {t.share.flag}
+                        </button>
+                      )
                     ) : (
                       <button
                         type="button"
@@ -302,10 +350,12 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
 /** 지금 하늘 제보하기 */
 function ReportForm({
   store,
+  share,
   defaultRegion,
   onToast,
 }: {
   store: ReturnType<typeof useCommunity>;
+  share: ShareState;
   defaultRegion: RegionId;
   onToast: (message: string) => void;
 }) {
@@ -316,22 +366,39 @@ function ReportForm({
   const [note, setNote] = useState('');
   const wait = cooldownLeft(store, regionId);
   const points = reportPointsLeft(store);
+  const [busy, setBusy] = useState(false);
+  // 로그인했으면 닉네임을 정한 뒤에 나눌 수 있음. 로그인하지 않았으면 이 기기에만 저장
+  const signedIn = SHARING && !!share.user;
+  const needName = signedIn && !share.nickname;
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!kind || wait > 0) return;
-    const result = postReport({ regionId, kind, note });
+    if (!kind || wait > 0 || busy || needName) return;
+    let sharedId: string | undefined;
+    if (signedIn) {
+      setBusy(true);
+      try {
+        sharedId = await shareReport({ regionId, kind, note });
+      } catch (error) {
+        const code = error instanceof Error ? error.message : '';
+        onToast(code === 'COOLDOWN' ? t.community.cooldown(REPORT_COOLDOWN_MIN) : code === 'DAILY_LIMIT' ? t.share.dailyLimit : t.share.failed);
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    const result = postReport({ regionId, kind, note }, sharedId);
     if (!result.ok) {
       onToast(t.community.cooldown(result.cooldown));
       return;
     }
-    onToast(!DEMO ? t.community.postedLocal : result.points > 0 ? t.community.posted(result.points) : t.community.postedNoPoints);
+    onToast(sharedId ? t.share.posted : !DEMO ? t.community.postedLocal : result.points > 0 ? t.community.posted(result.points) : t.community.postedNoPoints);
     setKind(null);
     setNote('');
   };
 
   return (
-    <form onSubmit={submit} aria-labelledby={`${id}-title`} className="space-y-3 rounded-3xl bg-white p-4 ring-1 ring-slate-200">
+    <form onSubmit={(event) => void submit(event)} aria-labelledby={`${id}-title`} className="space-y-3 rounded-3xl bg-white p-4 ring-1 ring-slate-200">
       <h3 id={`${id}-title`} className="text-base font-extrabold text-slate-900">
         {t.community.formTitle}
       </h3>
@@ -402,10 +469,10 @@ function ReportForm({
       )}
       <button
         type="submit"
-        disabled={!kind || wait > 0}
+        disabled={!kind || wait > 0 || busy || needName}
         className="w-full rounded-full bg-sky-600 px-5 py-3 text-sm font-extrabold text-white transition enabled:hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
       >
-        {DEMO && points > 0 ? t.community.submit(points) : t.community.submitNoPoints}
+        {needName ? t.share.nicknameFirst : DEMO && points > 0 ? t.community.submit(points) : t.community.submitNoPoints}
       </button>
     </form>
   );

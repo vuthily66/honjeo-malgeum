@@ -13,6 +13,7 @@
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "hls.js": "^1.5.0",
     "lucide-react": ">=0.468.0 <1",
     "react": "^19.1.0",

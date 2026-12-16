@@ -471,6 +471,37 @@ export const en: Messages = {
   },
 
   /** 💬 Community weather reports · ☀️ Malgeum Points (DEMO) */
+  /** 커뮤니티 제보 공유 · 카카오 로그인 */
+  share: {
+    subtitle: 'See and share the sky travelers are looking at right now',
+    note: 'Sign in and other travelers can see your reports. Without signing in, they stay on this device. Your reports adjust your own recommendations for 1 hour.',
+    account: 'Report sharing account',
+    prompt: 'Sign in to share your reports with other travelers',
+    kakao: 'Log in with Kakao',
+    consent: 'You must be 14 or older to sign in. By signing in you agree to the documents below.',
+    terms: 'Terms of Use',
+    privacy: 'Privacy Policy',
+    nickname: 'Nickname',
+    nicknameHint: 'Other travelers see this name. We suggest not using your real name.',
+    nicknameFirst: 'Choose a nickname first',
+    save: 'Save',
+    cancel: 'Cancel',
+    changeNickname: 'Change nickname',
+    logout: 'Log out',
+    leave: 'Delete account',
+    leaveWarning: 'This deletes your account, nickname and every report you shared. It can’t be undone.',
+    leaveYes: 'Delete account',
+    left: 'Your account and shared reports are deleted.',
+    posted: 'Thanks for the report! Other travelers can see it now.',
+    onlyHere: 'This device only',
+    flag: 'Flag',
+    flagged: 'Flagged. You won’t see this report again.',
+    dailyLimit: 'You’ve reached today’s sharing limit. Please try again tomorrow.',
+    failed: 'That didn’t work. Please try again in a moment.',
+    loadFailed: 'Couldn’t load other travelers’ reports',
+    signedIn: (name: string) => `Signed in as ${name}`,
+  },
+
   community: {
     title: 'Jeju Weather Reports',
     subtitle: 'The sky travelers see right now · Report it and earn Malgeum Points',

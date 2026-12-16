@@ -11,6 +11,9 @@ interface ImportMetaEnv {
   readonly VITE_ITS_BASE_URL?: string;
   /** (선택) 배포용 제주 재난안전 CCTV 스트림 프록시 주소 (기본: 같은 출처의 /media/api) */
   readonly VITE_JEJU_CCTV_BASE_URL?: string;
+  /** (선택) 커뮤니티 제보 공유: Supabase 프로젝트 주소와 공개 키(publishable/anon). 비밀 키(secret/service_role)는 절대 넣지 마세요 */
+  readonly VITE_SUPABASE_URL?: string;
+  readonly VITE_SUPABASE_KEY?: string;
 }
 
 interface ImportMeta {

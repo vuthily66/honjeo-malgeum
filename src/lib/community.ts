@@ -5,7 +5,7 @@ import { kstDateKey } from './booking';
 
 /**
  * 💬 커뮤니티 날씨 제보 · ☀️ 맑음 포인트 (DEMO)
- * 서버가 없어서 내 제보·포인트·쿠폰은 이 기기(localStorage)에만 저장합니다.
+ * 내 제보·포인트·쿠폰은 이 기기(localStorage)에 저장합니다. 로그인한 사람의 제보는 lib/share.ts가 서버에도 올립니다.
  * 다른 여행자 제보는 지금 날씨로 만든 예시(sampleReports)이고, 화면에 ‘예시’로 표시합니다.
  */
 
@@ -40,6 +40,10 @@ export interface Report {
   sample: boolean;
   /** 예시 제보의 별명 번호 */
   nick?: number;
+  /** 다른 여행자와 나눈 제보 (lib/share.ts). 없으면 이 기기에만 있음 */
+  shared?: boolean;
+  /** 나눈 제보의 작성자 닉네임 */
+  author?: string;
 }
 
 type PointReason = 'report' | 'helpful' | 'redeem';
@@ -72,14 +76,14 @@ let cache: Store | null = null;
 
 const isRegion = (value: unknown): value is RegionId =>
   ['jeju-city', 'aewol-hallim', 'seongsan-gujwa', 'seogwipo-jungmun', 'pyoseon-namwon', 'hallasan'].includes(value as string);
-const isKind = (value: unknown): value is ReportKind => REPORT_KINDS.includes(value as ReportKind);
+export const isReportKind = (value: unknown): value is ReportKind => REPORT_KINDS.includes(value as ReportKind);
 
 function sanitize(raw: unknown): Store {
   const value = (raw ?? {}) as Partial<Store>;
   const reports = Array.isArray(value.reports)
     ? value.reports.filter(
         (r): r is Report =>
-          !!r && typeof r.id === 'string' && isRegion(r.regionId) && isKind(r.kind) && typeof r.note === 'string' && typeof r.createdAt === 'string',
+          !!r && typeof r.id === 'string' && isRegion(r.regionId) && isReportKind(r.kind) && typeof r.note === 'string' && typeof r.createdAt === 'string',
       )
     : [];
   return {
@@ -160,7 +164,8 @@ const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toSt
 
 export type PostResult = { ok: true; points: number } | { ok: false; cooldown: number };
 
-export function postReport(input: { regionId: RegionId; kind: ReportKind; note: string }): PostResult {
+/** sharedId: 서버에도 올린 제보면 그 id */
+export function postReport(input: { regionId: RegionId; kind: ReportKind; note: string }, sharedId?: string): PostResult {
   const store = read();
   const now = new Date();
   const wait = cooldownLeft(store, input.regionId, now);
@@ -168,7 +173,7 @@ export function postReport(input: { regionId: RegionId; kind: ReportKind; note: 
   const points = reportPointsLeft(store, now);
   const at = now.toISOString();
   const report: Report = {
-    id: newId(),
+    id: sharedId ?? newId(),
     regionId: input.regionId,
     kind: input.kind,
     note: input.note.trim().slice(0, NOTE_MAX),
@@ -176,6 +181,7 @@ export function postReport(input: { regionId: RegionId; kind: ReportKind; note: 
     helpful: 0,
     mine: true,
     sample: false,
+    ...(sharedId ? { shared: true } : {}),
   };
   write({
     ...store,

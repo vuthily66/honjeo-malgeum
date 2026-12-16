@@ -470,6 +470,37 @@ export const zh: Messages = {
   },
 
   /** 💬 社区天气报告 · ☀️ 晴天积分 (DEMO) */
+  /** 커뮤니티 제보 공유 · 카카오 로그인 */
+  share: {
+    subtitle: '一起分享游客此刻看到的天空',
+    note: '登录后其他游客也能看到你的报告；不登录则只保存在这台设备上。你的报告会在1小时内用于调整你的推荐。',
+    account: '分享报告账号',
+    prompt: '登录后即可与其他游客分享你的报告',
+    kakao: '使用 Kakao 登录',
+    consent: '需年满14周岁才能登录。登录即表示同意以下条款和政策。',
+    terms: '使用条款',
+    privacy: '隐私政策',
+    nickname: '昵称',
+    nicknameHint: '其他游客会看到这个名字，建议不要使用真名。',
+    nicknameFirst: '请先设置昵称',
+    save: '保存',
+    cancel: '取消',
+    changeNickname: '修改昵称',
+    logout: '退出登录',
+    leave: '注销账号',
+    leaveWarning: '注销后，账号、昵称和所有已分享的报告都会被删除，且无法恢复。',
+    leaveYes: '确认注销',
+    left: '账号和已分享的报告已全部删除。',
+    posted: '感谢报告！其他游客现在也能看到了。',
+    onlyHere: '仅此设备',
+    flag: '举报',
+    flagged: '已举报，你将不再看到这条报告。',
+    dailyLimit: '今天的分享次数已用完，请明天再试。',
+    failed: '操作失败，请稍后再试。',
+    loadFailed: '无法加载其他游客的报告',
+    signedIn: (name: string) => `已登录：${name}`,
+  },
+
   community: {
     title: '济州天气报告',
     subtitle: '旅客此刻看到的天空 · 发布报告即可累积晴天积分',
