@@ -232,6 +232,8 @@ export const ko = {
     pinRecommended: '☀️ 추천',
     me: '📍 내 위치',
     recenter: '내 위치 다시 찾기',
+    closer: '지도 확대',
+    farther: '지도 축소',
     zoomOut: '전체 지도 보기',
     legendMe: '내 위치',
     legendMyRoute: '맑은 곳까지 가는 길',

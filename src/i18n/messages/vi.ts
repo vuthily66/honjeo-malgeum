@@ -222,6 +222,8 @@ export const vi: Messages = {
     pinRecommended: '☀️ Gợi ý',
     me: '📍 Vị trí của bạn',
     recenter: 'Định vị lại vị trí của tôi',
+    closer: 'Phóng to bản đồ',
+    farther: 'Thu nhỏ bản đồ',
     zoomOut: 'Xem toàn bộ bản đồ',
     legendMe: 'Vị trí của bạn',
     legendMyRoute: 'Đường tới nơi nắng',

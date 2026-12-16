@@ -24,7 +24,7 @@ export interface MapRoute {
   minutes: number;
 }
 
-interface JejuMapProps {
+export interface JejuMapProps {
   regions: Record<RegionId, DerivedWeather>;
   selectedId: RegionId;
   currentId: RegionId;

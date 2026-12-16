@@ -204,6 +204,8 @@ export const ja: Messages = {
     pinRecommended: '☀️ おすすめ',
     me: '📍 現在地',
     recenter: '現在地を再取得',
+    closer: '地図を拡大',
+    farther: '地図を縮小',
     zoomOut: '地図全体を表示',
     legendMe: '現在地',
     legendMyRoute: '晴れの場所への道',

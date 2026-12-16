@@ -195,6 +195,8 @@ export const zh: Messages = {
     pinRecommended: '☀️ 推荐',
     me: '📍 我的位置',
     recenter: '重新定位',
+    closer: '放大地图',
+    farther: '缩小地图',
     zoomOut: '查看全图',
     legendMe: '我的位置',
     legendMyRoute: '前往晴天的路线',

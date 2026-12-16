@@ -16,7 +16,9 @@ import { cn } from '../lib/cn';
 import { ROUGH_M, type SunnyRoute } from '../lib/userLocation';
 import { installPlatform } from '../lib/pwa';
 import type { LocationProblem, UserLocation } from '../hooks/useUserLocation';
-import { JejuMap, type MapRoute } from './JejuMap';
+import { JejuMap, type JejuMapProps, type MapRoute } from './JejuMap';
+import { SatelliteMap } from './SatelliteMap';
+import { useKakaoMaps } from '../lib/kakaoMap';
 import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoRoute } from './KakaoRoute';
 import { REGIONS, SPOT_BY_ID } from '../data/jeju';
@@ -114,7 +116,7 @@ export function MapSection({
       {/* 지도 위 조작 버튼은 잘리지 않게 지도(overflow-hidden) 바깥 틀에 얹습니다 */}
       <div className="@container relative mt-4">
         <div className="overflow-hidden rounded-3xl shadow-[0_10px_30px_-12px_rgba(6,47,79,0.55)] ring-1 ring-[#0d5aa6]/20">
-          <JejuMap
+          <WeatherMap
             regions={snapshot.regions}
             selectedId={selectedId}
             currentId={currentId}
@@ -183,6 +185,18 @@ export function MapSection({
         onSelectRegion={onSelect}
       />
     </section>
+  );
+}
+
+/** 카카오맵 위성지도. 키가 없거나 불러오지 못하면 그림 지도 */
+function WeatherMap(props: JejuMapProps) {
+  const kakao = useKakaoMaps();
+  if (kakao === 'ready') return <SatelliteMap {...props} />;
+  if (kakao !== 'loading') return <JejuMap {...props} />;
+  return (
+    <div className="grid aspect-[4/3] w-full place-items-center bg-[#16324a] text-[#ffffff]/80 sm:aspect-[1635/962]">
+      <LoaderCircle aria-hidden className="size-6 animate-spin" />
+    </div>
   );
 }
 

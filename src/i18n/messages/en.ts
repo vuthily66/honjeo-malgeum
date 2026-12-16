@@ -194,6 +194,8 @@ export const en: Messages = {
     pinRecommended: '☀️ Recommended',
     me: '📍 My location',
     recenter: 'Find my location again',
+    closer: 'Zoom in',
+    farther: 'Zoom out',
     zoomOut: 'Show the whole map',
     legendMe: 'My location',
     legendMyRoute: 'Way to the sun',

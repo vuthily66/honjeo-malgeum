@@ -218,6 +218,8 @@ export const ru: Messages = {
     pinRecommended: '☀️ Рекомендуем',
     me: '📍 Вы здесь',
     recenter: 'Определить местоположение заново',
+    closer: 'Приблизить карту',
+    farther: 'Отдалить карту',
     zoomOut: 'Показать всю карту',
     legendMe: 'Вы здесь',
     legendMyRoute: 'Путь к солнцу',
