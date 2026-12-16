@@ -23,10 +23,10 @@ export function toMapPercent(position: LatLng): { x: number; y: number } {
   return { x: (point.x / MAP_WIDTH) * 100, y: (point.y / MAP_HEIGHT) * 100 };
 }
 
-/** 위치를 쓸 수 없을 때의 기본 위치: 제주국제공항 (제주시권) */
-export const JEJU_AIRPORT: LatLng = [33.5066, 126.4929];
-/** GPS 테스트용: 중문관광단지 */
-export const JUNGMUN: LatLng = [33.2486, 126.4116];
+/** 오차(m)가 이보다 크면 ‘대략적인 위치’로 알리고 지도에 오차 범위를 원으로 그립니다 */
+export const ROUGH_M = 1_000;
+/** 오차가 이보다 크면 권역도 틀릴 수 있어 내 위치로 쓰지 않습니다 (PC의 인터넷 주소 추정 등) */
+export const TOO_ROUGH_M = 10_000;
 
 /**
  * 직선거리 → 차로 걸리는 시간(분) 어림값.

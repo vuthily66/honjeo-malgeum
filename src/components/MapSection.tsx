@@ -13,8 +13,9 @@ const MAP_GLASS_NIGHT =
   'bg-linear-to-b from-[#1e293b]/90 to-[#0f172a]/75 text-[#f1f5f9] ring-1 ring-[#ffffff]/25 shadow-[0_6px_16px_-4px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.18)]';
 import { formatObservedAt, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
-import type { SunnyRoute } from '../lib/userLocation';
-import type { LocationSource, UserLocation } from '../hooks/useUserLocation';
+import { ROUGH_M, type SunnyRoute } from '../lib/userLocation';
+import { installPlatform } from '../lib/pwa';
+import type { LocationProblem, UserLocation } from '../hooks/useUserLocation';
 import { JejuMap, type MapRoute } from './JejuMap';
 import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoRoute } from './KakaoRoute';
@@ -41,10 +42,11 @@ interface MapSectionProps {
   onSelect: (id: RegionId) => void;
   onShowDetail: () => void;
   userLocation: UserLocation | null;
+  locationProblem: LocationProblem | null;
   locating: boolean;
   sunnyRoute: SunnyRoute | null;
-  /** 위치를 새로 확인 (지도 ⌖ 버튼) */
-  onLocate: (source?: LocationSource) => Promise<UserLocation>;
+  /** 위치를 새로 확인 (지도 ⌖ 버튼). 내 위치를 찾았으면 true */
+  onLocate: () => Promise<boolean>;
   /** 🌙 밤 여행 모드 */
   nightTrip?: boolean;
 }
@@ -59,6 +61,7 @@ export function MapSection({
   onSelect,
   onShowDetail,
   userLocation,
+  locationProblem,
   locating,
   sunnyRoute,
   onLocate,
@@ -88,8 +91,7 @@ export function MapSection({
 
   /** ⌖ 최신 GPS로 다시 찾고, 그 권역을 골라 내 위치를 가운데로 확대 */
   const recenter = async () => {
-    await onLocate('gps');
-    setZoomed(true);
+    setZoomed(await onLocate());
   };
 
   return (
@@ -141,7 +143,7 @@ export function MapSection({
             label={t.map.recenter}
             onClick={recenter}
             busy={locating}
-            active={userLocation?.source === 'gps' && !userLocation.fallback}
+            active={userLocation !== null}
           >
             {locating ? (
               <LoaderCircle aria-hidden className="size-5 animate-spin" />
@@ -152,7 +154,7 @@ export function MapSection({
         </div>
       </div>
 
-      <MyLocationPanel location={userLocation} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
+      <MyLocationPanel location={userLocation} problem={locationProblem} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
 
       <MapLegend showMe={userLocation !== null} nightTrip={nightTrip} showFestivals={festivalPins.length > 0} />
 
@@ -225,11 +227,13 @@ function MapButton({
 
 function MyLocationPanel({
   location,
+  problem,
   sunnyRoute,
   locating,
   onLocate,
 }: {
   location: UserLocation | null;
+  problem: LocationProblem | null;
   sunnyRoute: SunnyRoute | null;
   locating: boolean;
   onLocate: () => void;
@@ -238,8 +242,24 @@ function MyLocationPanel({
 
   if (!location) {
     return (
-      <div className="mt-3 flex flex-col gap-2 rounded-2xl bg-blue-50 px-4 py-3 ring-1 ring-blue-100 sm:flex-row sm:items-center">
-        <p className="flex-1 text-sm text-slate-600">{t.map.idle}</p>
+      <div
+        className={cn(
+          'mt-3 flex flex-col gap-2 rounded-2xl px-4 py-3 ring-1 sm:flex-row sm:items-center',
+          problem ? 'bg-amber-50 ring-amber-200' : 'bg-blue-50 ring-blue-100',
+        )}
+      >
+        <div className="flex-1 text-sm text-slate-600" aria-live="polite">
+          {problem ? (
+            <>
+              <p className="font-bold text-amber-900">{t.dashboard.gpsProblem[problem]}</p>
+              {(problem === 'denied' || problem === 'rough') && (
+                <p className="mt-1 text-xs leading-relaxed text-slate-700">{t.map.permissionSteps[installPlatform()]}</p>
+              )}
+            </>
+          ) : (
+            t.map.idle
+          )}
+        </div>
         <button
           type="button"
           onClick={onLocate}
@@ -248,26 +268,26 @@ function MyLocationPanel({
           className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-70"
         >
           {locating && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
-          {locating ? t.dashboard.locating : t.map.showMe}
+          {locating ? t.dashboard.locating : problem ? t.map.retry : t.map.showMe}
         </button>
       </div>
     );
   }
 
   const region = locateRegion(location.position);
-  const label = location.fallback ? t.map.meDefault : location.source === 'gps' ? t.map.me : t.map.meTest;
+  const rough = location.accuracy > ROUGH_M;
 
   return (
     <div className="mt-3 rounded-2xl bg-blue-50 px-4 py-3 ring-1 ring-blue-100" aria-live="polite">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
-        <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-[#2563EB] ring-2 ring-blue-200" />
-        <span className="font-extrabold text-[#2563EB]">{label}</span>
+        <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-[#ef4444] ring-2 ring-red-200" />
+        <span className="font-extrabold text-slate-900">{t.map.me}</span>
         {region && <span className="font-semibold text-slate-700">{place.regionName(region)}</span>}
-        {location.accuracy !== null && (
+        {!rough && (
           <span className="text-xs text-slate-500">{t.map.accuracy(Math.round(location.accuracy))}</span>
         )}
       </p>
-      {location.fallback && <p className="mt-1 text-xs text-amber-700">{t.dashboard.gpsFallback[location.fallback]}</p>}
+      {rough && <p className="mt-1 text-xs text-amber-700">{t.map.roughHint(Math.round(location.accuracy / 1000))}</p>}
 
       <div className="mt-2 flex flex-col gap-2 border-t border-blue-100 pt-2 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">

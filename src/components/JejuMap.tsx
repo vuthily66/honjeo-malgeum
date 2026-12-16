@@ -3,7 +3,7 @@ import { Car, Flame, Navigation2, PartyPopper, Sun } from 'lucide-react';
 import type { DerivedWeather, RegionId } from '../types/weather';
 import { REGIONS, type LatLng, type Region } from '../data/jeju';
 import type { UserLocation } from '../hooks/useUserLocation';
-import type { SunnyRoute } from '../lib/userLocation';
+import { ROUGH_M, type SunnyRoute } from '../lib/userLocation';
 import { project, type Point } from '../data/jejuGeo';
 import { STRONG_WIND_MS } from '../lib/weatherLogic';
 import { useI18n } from '../i18n/context';
@@ -250,13 +250,9 @@ export function JejuMap({
     '--pin-scale': focus ? 1 / ZOOM : 1,
   } as CSSProperties;
 
-  const meLabel = !userLocation
-    ? ''
-    : userLocation.fallback
-      ? t.map.meDefault
-      : userLocation.source === 'gps'
-        ? t.map.me
-        : t.map.meTest;
+  // 오차가 크면 실제로 있을 수 있는 범위를 원으로 (그림의 가로·세로 축척이 달라 타원이 됨)
+  const roughKm = userLocation && userLocation.accuracy > ROUGH_M ? userLocation.accuracy / 1000 : 0;
+  const kmEdge = me && roughKm ? geoToImage([me[0] + roughKm / 111.2, me[1] + roughKm / (111.2 * Math.cos((me[0] * Math.PI) / 180))]) : null;
 
   const halla = regions.hallasan;
   const isActive = (id: RegionId) => id === selectedId || id === hoveredId;
@@ -462,6 +458,21 @@ export function JejuMap({
 
           {/* 추천 이동 경로 · 내 위치 → 가장 가까운 맑은 관광지 (움직이는 점선) */}
           {geometry && <RoutePath d={geometry.d} marker={ref('arrow')} />}
+          {mePoint && kmEdge && (
+            <ellipse
+              cx={mePoint.x}
+              cy={mePoint.y}
+              rx={kmEdge.x - mePoint.x}
+              ry={mePoint.y - kmEdge.y}
+              fill="#ef4444"
+              fillOpacity="0.16"
+              stroke="#ef4444"
+              strokeOpacity="0.8"
+              strokeWidth="4"
+              strokeDasharray="14 10"
+              pointerEvents="none"
+            />
+          )}
           {meGeometry && <RoutePath d={meGeometry.d} marker={ref('arrow')} />}
         </svg>
 
@@ -575,7 +586,7 @@ export function JejuMap({
             style={{ left: pct(mePoint.x, IMG_W), top: pct(mePoint.y, IMG_H) }}
           >
             <AlertPill
-              label={stripEmoji(meLabel)}
+              label={stripEmoji(t.map.me)}
               className={cn('absolute left-1/2 -translate-x-1/2', mePoint.y < IMG_H * 0.32 ? 'top-full mt-2' : 'bottom-full mb-2')}
             />
             <span className="relative flex size-4">

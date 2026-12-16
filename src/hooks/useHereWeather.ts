@@ -4,12 +4,15 @@ import type { UserLocation } from './useUserLocation';
 import { fetchJejuWeatherByGrid, latLngToKmaGrid } from '../services/weatherApi';
 import { deriveWeather } from '../lib/weatherLogic';
 
+/** 5km 격자를 고르기에 충분한 오차(m) */
+const MAX_ERROR_M = 2_500;
+
 /**
  * 내 GPS 위치가 속한 기상청 격자(5km)의 실황.
- * 실시간 모드 + 실제 GPS(테스트 위치·기본 위치 제외)일 때만 부르고, 실패하면 null (권역 대표값을 그대로 씀).
+ * 실시간 모드 + 오차가 격자보다 충분히 작을 때만 부르고, 실패하면 null (권역 대표값을 그대로 씀).
  */
 export function useHereWeather(location: UserLocation | null, live: boolean, refreshKey: string): DerivedWeather | null {
-  const usable = live && !!location && location.source === 'gps' && !location.fallback;
+  const usable = live && !!location && location.accuracy <= MAX_ERROR_M;
   const grid = usable ? latLngToKmaGrid(location.position[0], location.position[1]) : null;
   const key = grid ? `${grid.nx},${grid.ny}|${refreshKey}` : null;
   const [state, setState] = useState<{ key: string; weather: DerivedWeather | null } | null>(null);

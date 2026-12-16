@@ -1,52 +1,50 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LatLng } from '../data/jeju';
-import { JEJU_AIRPORT, JUNGMUN, isInsideJeju } from '../lib/userLocation';
+import { TOO_ROUGH_M, isInsideJeju } from '../lib/userLocation';
 
-/** 위치를 어디서 가져올지: 실제 GPS 또는 테스트용 고정 위치 */
-export type LocationSource = 'gps' | 'airport' | 'jungmun';
-export const LOCATION_SOURCES: readonly LocationSource[] = ['gps', 'airport', 'jungmun'];
-
-/** 실제 GPS를 쓰지 못해 기본 위치(제주공항)를 보여 주는 이유 */
-export type LocationFallback = 'outside' | 'denied' | 'unsupported' | 'failed';
+/** 내 위치를 보여 줄 수 없는 이유. 이때는 지도에 점을 찍지 않습니다 (다른 곳을 내 위치처럼 보이게 하지 않음) */
+export type LocationProblem = 'outside' | 'denied' | 'unsupported' | 'failed' | 'rough';
 
 export interface UserLocation {
-  /** 지도에 그릴 좌표 (GPS를 못 쓰면 제주국제공항) */
   position: LatLng;
-  source: LocationSource;
-  fallback: LocationFallback | null;
-  /** GPS 정확도(m). 테스트 위치·기본 위치는 null */
-  accuracy: number | null;
-}
-
-interface GpsFix {
-  position: LatLng;
+  /** GPS 오차(m) */
   accuracy: number;
 }
 
-const TEST_POSITIONS: Record<Exclude<LocationSource, 'gps'>, LatLng> = { airport: JEJU_AIRPORT, jungmun: JUNGMUN };
-
-function resolveLocation(source: LocationSource, fix: GpsFix | null, error: LocationFallback | null): UserLocation | null {
-  if (source !== 'gps') return { position: TEST_POSITIONS[source], source, fallback: null, accuracy: null };
-  if (error) return { position: JEJU_AIRPORT, source, fallback: error, accuracy: null };
-  if (!fix) return null; // 첫 위치를 기다리는 중
-  if (!isInsideJeju(fix.position)) return { position: JEJU_AIRPORT, source, fallback: 'outside', accuracy: null };
-  return { position: fix.position, source, fallback: null, accuracy: fix.accuracy };
+export interface LocateResult {
+  location: UserLocation | null;
+  problem: LocationProblem | null;
 }
 
-const toFix = (p: GeolocationPosition): GpsFix => ({
-  position: [p.coords.latitude, p.coords.longitude],
-  accuracy: p.coords.accuracy,
-});
+interface GpsFix extends UserLocation {
+  at: number;
+}
+
+function resolveLocation(fix: GpsFix | null, error: LocationProblem | null): LocateResult {
+  if (error) return { location: null, problem: error };
+  if (!fix) return { location: null, problem: null }; // 아직 켜지 않았거나 첫 위치를 기다리는 중
+  if (fix.accuracy > TOO_ROUGH_M) return { location: null, problem: 'rough' };
+  if (!isInsideJeju(fix.position)) return { location: null, problem: 'outside' };
+  return { location: fix, problem: null };
+}
+
+/** 정확한 위치를 받은 직후에 들어온 훨씬 부정확한 위치(와이파이·기지국)는 이 시간 동안 무시합니다 */
+const KEEP_BETTER_MS = 20_000;
+
+function betterFix(previous: GpsFix | null, p: GeolocationPosition): GpsFix {
+  const next: GpsFix = { position: [p.coords.latitude, p.coords.longitude], accuracy: p.coords.accuracy, at: Date.now() };
+  const muchWorse = previous && next.accuracy > Math.max(100, previous.accuracy * 2);
+  return muchWorse && next.at - previous.at < KEEP_BETTER_MS ? previous : next;
+}
 
 /**
- * 사용자 위치. ‘GPS’를 고르면 navigator.geolocation.watchPosition으로 계속 따라갑니다.
+ * 사용자 위치. navigator.geolocation.watchPosition으로 계속 따라갑니다.
  * - 위치 권한을 이미 허락한 사이트면 열자마자 조용히 시작합니다 (권한 창은 버튼을 눌렀을 때만).
- * - 제주도 밖이거나 권한이 없으면 제주국제공항(제주시권)을 기본 위치로 씁니다.
+ * - 제주도 밖이거나 권한이 없거나 오차가 너무 크면 위치 없이(null) 이유만 알려 줍니다.
  */
 export function useUserLocation() {
-  const [source, setSource] = useState<LocationSource | null>(null);
   const [fix, setFix] = useState<GpsFix | null>(null);
-  const [error, setError] = useState<LocationFallback | null>(null);
+  const [error, setError] = useState<LocationProblem | null>(null);
   const [locating, setLocating] = useState(false);
   const watchId = useRef<number | null>(null);
   const lastFix = useRef<GpsFix | null>(null);
@@ -58,94 +56,89 @@ export function useUserLocation() {
     }
   }, []);
 
+  const accept = useCallback((position: GeolocationPosition) => {
+    lastFix.current = betterFix(lastFix.current, position);
+    setFix(lastFix.current);
+    setError(null);
+    return lastFix.current;
+  }, []);
+
+  const deny = useCallback(() => {
+    stopWatch();
+    lastFix.current = null;
+    setFix(null);
+    setError('denied');
+  }, [stopWatch]);
+
   const startWatch = useCallback(() => {
     if (watchId.current !== null) return;
     watchId.current = navigator.geolocation.watchPosition(
-      (position) => {
-        lastFix.current = toFix(position);
-        setFix(lastFix.current);
-        setError(null);
-      },
+      accept,
       (failure) => {
         // 시간 초과 등은 무시하고 마지막 위치를 유지, 권한 거부만 멈춤
-        if (failure.code !== failure.PERMISSION_DENIED) return;
-        stopWatch();
-        lastFix.current = null;
-        setFix(null);
-        setError('denied');
+        if (failure.code === failure.PERMISSION_DENIED) deny();
       },
       { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 },
     );
-  }, [stopWatch]);
+  }, [accept, deny]);
 
   useEffect(() => stopWatch, [stopWatch]);
 
-  // 이미 위치 권한을 허락했다면 바로 따라가기 시작 (권한 창 없이)
+  // 이미 위치 권한을 허락했거나 설정에서 나중에 켜면 바로 따라가기 시작 (권한 창 없이)
   useEffect(() => {
     let cancelled = false;
+    let status: PermissionStatus | null = null;
+    const follow = () => {
+      if (!cancelled && status?.state === 'granted') startWatch();
+    };
     if (!('geolocation' in navigator) || !navigator.permissions?.query) return;
     navigator.permissions
       .query({ name: 'geolocation' })
-      .then((status) => {
-        if (cancelled || status.state !== 'granted') return;
-        setSource((current) => current ?? 'gps');
-        startWatch();
+      .then((result) => {
+        if (cancelled) return;
+        status = result;
+        status.addEventListener('change', follow);
+        follow();
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
+      status?.removeEventListener('change', follow);
     };
   }, [startWatch]);
 
-  /**
-   * 위치를 새로 확인합니다. 'gps'면 최신 GPS를 한 번 더 받아 오고(따라가기도 시작),
-   * 테스트 위치면 바로 그 자리로 옮깁니다. 결과(기본 위치로 바뀐 이유 포함)를 돌려줍니다.
-   */
-  const locate = useCallback(
-    (next: LocationSource = 'gps'): Promise<UserLocation> => {
-      setSource(next);
-      if (next !== 'gps') {
-        stopWatch(); // 테스트 중에는 GPS를 쉬어 배터리 절약
-        return Promise.resolve(resolveLocation(next, null, null)!);
-      }
-      if (!('geolocation' in navigator)) {
-        setError('unsupported');
-        return Promise.resolve(resolveLocation('gps', null, 'unsupported')!);
-      }
-      setLocating(true);
-      startWatch();
-      return new Promise((done) => {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            lastFix.current = toFix(position);
-            setFix(lastFix.current);
-            setError(null);
-            setLocating(false);
-            done(resolveLocation('gps', lastFix.current, null)!);
-          },
-          (failure) => {
-            setLocating(false);
-            if (failure.code === failure.PERMISSION_DENIED) {
-              stopWatch();
-              lastFix.current = null;
-              setFix(null);
-              setError('denied');
-              done(resolveLocation('gps', null, 'denied')!);
-            } else if (lastFix.current) {
-              done(resolveLocation('gps', lastFix.current, null)!); // 새 위치는 못 받았지만 직전 위치가 있음
-            } else {
-              setError('failed'); // 따라가기는 계속: 나중에 위치가 잡히면 공항 대신 실제 위치로
-              done(resolveLocation('gps', null, 'failed')!);
-            }
-          },
-          { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
-        );
-      });
-    },
-    [startWatch, stopWatch],
-  );
+  /** 최신 GPS를 한 번 더 받아 오고 따라가기도 시작합니다. 위치 또는 위치를 쓸 수 없는 이유를 돌려줍니다 */
+  const locate = useCallback((): Promise<LocateResult> => {
+    if (!('geolocation' in navigator)) {
+      setError('unsupported');
+      return Promise.resolve(resolveLocation(null, 'unsupported'));
+    }
+    setLocating(true);
+    startWatch();
+    return new Promise((done) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocating(false);
+          done(resolveLocation(accept(position), null));
+        },
+        (failure) => {
+          setLocating(false);
+          if (failure.code === failure.PERMISSION_DENIED) {
+            deny();
+            done(resolveLocation(null, 'denied'));
+          } else if (lastFix.current) {
+            done(resolveLocation(lastFix.current, null)); // 새 위치는 못 받았지만 직전 위치가 있음
+          } else {
+            setError('failed'); // 따라가기는 계속: 나중에 위치가 잡히면 바로 보여 줌
+            done(resolveLocation(null, 'failed'));
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
+      );
+    });
+  }, [accept, deny, startWatch]);
 
-  const location = useMemo(() => (source ? resolveLocation(source, fix, error) : null), [source, fix, error]);
+  const { location, problem } = useMemo(() => resolveLocation(fix, error), [fix, error]);
 
-  return { location, source, locating, locate };
+  return { location, problem, locating, locate };
 }

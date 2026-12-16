@@ -24,7 +24,7 @@ import { InstallCard } from './InstallCard';
 import { Toast } from './StatusPanels';
 import { ChatAssistant } from './ChatAssistant';
 import type { AppTab } from './BottomNav';
-import type { LocationSource, UserLocation, useUserLocation } from '../hooks/useUserLocation';
+import type { UserLocation, useUserLocation } from '../hooks/useUserLocation';
 import { nearestSunnySpot } from '../lib/userLocation';
 import { BookingContext, type BookingApi, type BookingTab } from '../hooks/useBooking';
 import type { BookTarget } from '../lib/booking';
@@ -95,7 +95,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   const tickets = useTickets();
 
   // 날씨 정확도 보정: 내 최근 제보(1시간) > 내 GPS 위치 격자 실황 > 권역 대표값
-  const { location, locating, locate: locateUser } = userLocation;
+  const { location, problem, locating, locate: locateUser } = userLocation;
   const gpsRegion = location ? locateRegion(location.position) : null;
   const community = useCommunity();
   const myReports = useMemo(() => myActiveReports(community.reports, now), [community.reports, now]);
@@ -111,7 +111,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
 
   // 기본 ‘현재 위치’: 비·강풍 권역 중 맑은 곳까지 가장 빨리 빠져나갈 수 있는 곳
   const defaultCurrent = useMemo(() => pickDefaultCurrentRegion(snapshot.regions), [snapshot.regions]);
-  // GPS(또는 테스트·기본 위치)가 속한 권역이 자동으로 ‘현재 위치’가 됩니다 (gpsRegion은 위에서 계산)
+  // GPS 위치가 속한 권역이 자동으로 ‘현재 위치’가 됩니다 (gpsRegion은 위에서 계산)
   const manualCurrent = pickedCurrent && pickedCurrent.under === gpsRegion ? pickedCurrent.id : null;
   const currentId = manualCurrent ?? gpsRegion ?? defaultCurrent;
   const plan = useMemo(() => planEscape(currentId, snapshot.regions), [currentId, snapshot.regions]);
@@ -206,7 +206,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   };
   const clearToast = useCallback(() => setToast(null), []);
 
-  /** 내 위치에서 직선거리로 가장 가까운 맑은 관광지 (지도 위 파란 점 → ☀️ 점선) */
+  /** 내 위치에서 직선거리로 가장 가까운 맑은 관광지 (지도 위 빨간 점 → ☀️ 점선) */
   const sunnyRoute = location ? nearestSunnySpot(location.position, spotWeather) : null;
 
   /** 위치를 새로 받은 뒤 공통 처리: 직접 고른 출발지는 버리고 GPS 권역을 따릅니다. 권역을 돌려줍니다 */
@@ -218,10 +218,14 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
 
   /** 📍 내 위치로 자동 설정 (홈): 권역을 정하고 가장 가까운 맑은 권역까지의 계획을 알려 줌 */
   const locate = async () => {
-    const result = await locateUser('gps');
-    const region = applyLocation(result);
-    if (result.fallback) setToast(t.dashboard.gpsFallback[result.fallback]);
-    else if (region) {
+    const result = await locateUser();
+    const region = result.location ? applyLocation(result.location) : null;
+    if (result.problem) {
+      // 위치를 못 쓰면 고른 출발지는 그대로 두고 이유만 알림
+      setToast(t.dashboard.gpsProblem[result.problem]);
+      return;
+    }
+    if (region) {
       const here = place.regionName(region);
       const next = planEscape(region, snapshot.regions);
       if (next.kind === 'stay') setToast(t.dashboard.toastLocatedSunny(here));
@@ -237,18 +241,21 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   };
 
   /** 지도의 ⌖ 버튼: 그 위치의 권역을 골라 강조하고, 가장 가까운 맑은 관광지를 알려 줌 */
-  const locateOnMap = async (next: LocationSource = 'gps'): Promise<UserLocation> => {
-    const result = await locateUser(next);
-    const region = applyLocation(result);
+  const locateOnMap = async (): Promise<boolean> => {
+    const { location: found, problem: reason } = await locateUser();
+    if (!found) {
+      if (reason) setToast(t.dashboard.gpsProblem[reason]);
+      return false;
+    }
+    const region = applyLocation(found);
     if (region) setPickedSelected(region);
-    const route = nearestSunnySpot(result.position, spotWeather);
-    const nearest = route
-      ? t.map.toastHere({ spot: place.spotName(route.spot.id), km: round1(route.km), minutes: route.minutes })
-      : t.map.noSunny;
-    if (result.fallback) setToast(t.dashboard.gpsFallback[result.fallback]);
-    else if (next !== 'gps') setToast(`${t.map.toastTest(t.map.gpsSources[next])} · ${nearest}`);
-    else setToast(nearest);
-    return result;
+    const route = nearestSunnySpot(found.position, spotWeather);
+    setToast(
+      route
+        ? t.map.toastHere({ spot: place.spotName(route.spot.id), km: round1(route.km), minutes: route.minutes })
+        : t.map.noSunny,
+    );
+    return true;
   };
 
   return (
@@ -317,6 +324,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             onSelect={setPickedSelected}
             onShowDetail={scrollToDetail}
             userLocation={location}
+            locationProblem={problem}
             locating={locating}
             sunnyRoute={sunnyRoute}
             onLocate={locateOnMap}

@@ -37,13 +37,10 @@ export function DistanceText({ position, from, className }: { position: LatLng; 
   const { t } = useI18n();
   if (!from) return null;
   const km = formatKm(haversineKm(from.position[0], from.position[1], position[0], position[1]));
-  // 실제 GPS면 ‘내 위치에서’, 테스트 위치나 GPS를 못 써서 공항 기준이면 그 기준 장소를 밝힘
-  const basis = from.fallback ? 'airport' : from.source;
-  const text = basis === 'gps' ? t.directions.fromMe(km) : t.directions.fromPlace(km, t.map.gpsSources[basis]);
   return (
     <span title={t.directions.straightLine} className={cn('inline-flex items-center gap-1 text-xs font-semibold text-slate-600', className)}>
       <MapPin aria-hidden className="size-3.5 shrink-0 text-sky-600" />
-      {text}
+      {t.directions.fromMe(km)}
     </span>
   );
 }
