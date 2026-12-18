@@ -518,7 +518,8 @@ export const vi: Messages = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: 'Cùng chia sẻ bầu trời mà du khách đang nhìn thấy',
-    gateLead: 'Đăng nhập bằng Kakao để xem thời tiết Jeju trực tiếp, bản đồ, CCTV và báo cáo của du khách.',
+    gateLead: 'Tìm nơi đang nắng ở Jeju ngay bây giờ. Đăng nhập để chia sẻ báo cáo với du khách khác.',
+    gateSkip: 'Xem không cần đăng nhập',
     gateChecking: 'Đang đăng nhập…',
     gateFailed: 'Không đăng nhập được. Vui lòng thử lại.',
     note: 'Báo cáo bạn đăng ở đây hiển thị cùng biệt danh cho du khách khác trong 24 giờ và điều chỉnh gợi ý cho bạn trong 1 giờ.',

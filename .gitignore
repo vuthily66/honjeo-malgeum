@@ -17,3 +17,11 @@ dist-ssr
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Android 서명 키와 앱 묶음 (절대 커밋하지 않습니다)
+*.keystore
+*.jks
+*.p12
+signing-key-info.txt
+*.aab
+*.apk

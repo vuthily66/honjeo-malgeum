@@ -3,21 +3,21 @@ import { LoaderCircle } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 import { withBase } from '../lib/basePath';
 import { onConsoleCommand, postToConsole } from '../lib/consoleBridge';
-import { LOGIN_REQUIRED, startKakaoLogin, useLogin } from '../lib/share';
+import { LOGIN_ENABLED, continueAsGuest, startKakaoLogin, useLogin } from '../lib/share';
 import background from '../assets/login-background.webp';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 /**
- * 카카오로 로그인해야 앱을 엽니다. 로그인 전에는 앱을 그리지 않아 날씨·위치·CCTV 요청도 시작하지 않습니다.
+ * 첫 화면에서 카카오로 로그인하거나 로그인 없이 둘러볼 수 있습니다. 고르기 전에는 앱을 그리지 않아 날씨·위치·CCTV 요청도 시작하지 않습니다.
  * Supabase 설정이 없는 곳(로컬 개발 · GitHub Pages 사본)에서는 로그인할 방법이 없으므로 바로 엽니다.
  */
 export function LoginGate({ children }: { children: ReactNode }) {
-  return LOGIN_REQUIRED ? <Gate>{children}</Gate> : <>{children}</>;
+  return LOGIN_ENABLED ? <Gate>{children}</Gate> : <>{children}</>;
 }
 
 function Gate({ children }: { children: ReactNode }) {
   const { status, notice } = useLogin();
-  return status === 'in' ? <>{children}</> : <LoginScreen checking={status === 'checking'} notice={notice} />;
+  return status === 'in' || status === 'guest' ? <>{children}</> : <LoginScreen checking={status === 'checking'} notice={notice} />;
 }
 
 function LoginScreen({ checking, notice }: { checking: boolean; notice: 'failed' | 'left' | null }) {
@@ -95,6 +95,14 @@ function LoginScreen({ checking, notice }: { checking: boolean; notice: 'failed'
                 className="w-full rounded-xl bg-[#FEE500] px-5 py-3.5 text-base font-extrabold text-[#191919] transition hover:brightness-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
               >
                 {t.share.kakao}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={continueAsGuest}
+                className="mt-2.5 w-full rounded-xl bg-white/90 px-5 py-3 text-base font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+              >
+                {t.share.gateSkip}
               </button>
               <p className="mt-3 text-center text-xs leading-relaxed text-slate-600">
                 {t.share.consent}{' '}

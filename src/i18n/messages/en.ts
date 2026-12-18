@@ -484,7 +484,8 @@ export const en: Messages = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: 'See and share the sky travelers are looking at right now',
-    gateLead: 'Log in with Kakao to see live Jeju weather, the map, CCTV and reports from other travelers.',
+    gateLead: 'Find where it’s clear in Jeju right now. Log in to share weather reports with other travelers.',
+    gateSkip: 'Browse without logging in',
     gateChecking: 'Signing you in…',
     gateFailed: 'We couldn’t sign you in. Please try again.',
     note: 'Reports you post here are visible to other travelers, with your nickname, for 24 hours. They also adjust your own recommendations for 1 hour.',

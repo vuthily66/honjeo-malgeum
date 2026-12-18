@@ -483,7 +483,8 @@ export const zh: Messages = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: '一起分享游客此刻看到的天空',
-    gateLead: '使用 Kakao 登录，即可查看济州实时天气、地图、CCTV 和游客报告。',
+    gateLead: '马上找到济州此刻放晴的地方。登录后还可以与其他游客分享报告。',
+    gateSkip: '不登录，直接浏览',
     gateChecking: '正在登录…',
     gateFailed: '登录失败，请重试。',
     note: '你在这里发布的报告会连同昵称向其他游客显示24小时，并在1小时内用于调整你的推荐。',

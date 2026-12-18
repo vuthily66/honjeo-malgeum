@@ -6,16 +6,16 @@ import { DEMO } from './demo';
 import { isReportKind, type Report, type ReportKind } from './community';
 
 /**
- * 카카오 로그인(앱을 쓰려면 필수) · 커뮤니티 제보 공유 — Supabase (supabase/schema.sql)
+ * 카카오 로그인(선택 — 제보를 나눌 때 필요) · 커뮤니티 제보 공유 — Supabase (supabase/schema.sql)
  * VITE_SUPABASE_URL · VITE_SUPABASE_KEY 가 없으면 둘 다 꺼져 있어 로그인 없이 열리고, 제보는 이 기기에만 저장됩니다.
  * 이 키는 브라우저에 공개되는 키(publishable/anon)입니다. 권한은 DB 함수가 로그인한 본인만 허용하도록 막습니다.
  */
 const URL_ = import.meta.env.VITE_SUPABASE_URL?.trim() ?? '';
 const KEY = import.meta.env.VITE_SUPABASE_KEY?.trim() ?? '';
-/** 로그인해야 앱을 쓸 수 있음 (components/LoginGate.tsx) */
-export const LOGIN_REQUIRED = URL_ !== '' && KEY !== '';
+/** 로그인을 쓸 수 있음. 첫 화면에서 로그인하거나 로그인 없이 둘러볼 수 있음 (components/LoginGate.tsx) */
+export const LOGIN_ENABLED = URL_ !== '' && KEY !== '';
 /** 데모 모드의 예시 제보와 진짜 제보가 섞이지 않도록 데모에서는 끕니다 */
-export const SHARING = LOGIN_REQUIRED && !DEMO;
+export const SHARING = LOGIN_ENABLED && !DEMO;
 export const NICKNAME_MAX = 20;
 
 const SESSION_KEY = 'jeju-weather-escape:auth';
@@ -71,7 +71,7 @@ async function applySession(supabase: SupabaseClient, session: Session | null) {
     if (state.user?.id !== id) return;
     set({ nickname: !error && typeof data === 'string' ? data : null });
   }
-  if (SHARING && (id || hasStoredSession())) await refreshFeed();
+  if (SHARING && (id || hasStoredSession() || guest)) await refreshFeed();
 }
 
 interface FeedRow {
@@ -151,6 +151,27 @@ window.addEventListener('storage', (event) => {
   }
 });
 
+const GUEST_KEY = 'jeju-weather-escape:guest';
+let guest = (() => {
+  try {
+    return window.localStorage.getItem(GUEST_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
+
+/** 로그인 없이 둘러보기. 다음에 열 때도 첫 화면을 건너뜁니다 */
+export function continueAsGuest() {
+  guest = true;
+  try {
+    window.localStorage.setItem(GUEST_KEY, '1');
+  } catch {
+    // 저장하지 못하면 이번에만 건너뜀
+  }
+  setProgress(null);
+  if (SHARING && state.user === null) void refreshFeed();
+}
+
 export async function startKakaoLogin() {
   setProgress(null);
   const supabase = await client();
@@ -171,7 +192,7 @@ export async function startKakaoLogin() {
 /** 카카오에서 돌아온 주소의 로그인 코드를 처리하고 주소를 정리합니다 (폰 목업 안의 앱에는 자동으로 전해짐) */
 export async function finishLogin() {
   // 폰 목업 안의 앱은 바깥 창이 전해 주는 상태만 읽습니다
-  if (!LOGIN_REQUIRED || window.parent !== window) return;
+  if (!LOGIN_ENABLED || window.parent !== window) return;
   if (!new URLSearchParams(window.location.search).has(RETURN_PARAM)) {
     setProgress(null);
     return;
@@ -237,15 +258,18 @@ function hasStoredSession(): boolean {
   }
 }
 
-type LoginStatus = 'checking' | 'in' | 'out';
+type LoginStatus = 'checking' | 'in' | 'guest' | 'out';
 
 /**
  * 저장된 로그인 정보가 있으면 서버 확인을 기다리지 않고 엽니다. 인터넷이 끊겼거나 로그인 서버가 잠시 멈춰도
- * 이미 로그인한 사람은 계속 쓸 수 있고, 로그아웃·만료로 정보가 지워지면 로그인 화면으로 돌아갑니다.
+ * 이미 로그인한 사람은 계속 쓸 수 있습니다. 로그아웃·만료로 정보가 지워지면 첫 화면으로 돌아가고,
+ * '로그인 없이 둘러보기'를 고른 적이 있으면 앱에 그대로 남습니다.
  */
 function loginStatus(): LoginStatus {
   if (state.user || hasStoredSession()) return 'in';
-  return progress === 'pending' ? 'checking' : 'out';
+  if (progress === 'pending') return 'checking';
+  // 로그인 실패·탈퇴 안내가 있으면 둘러보던 사람에게도 첫 화면에서 알림
+  return guest && progress === null ? 'guest' : 'out';
 }
 
 /** 로그인 화면용 */
