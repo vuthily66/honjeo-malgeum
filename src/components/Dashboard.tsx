@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
-import { REGIONS, REGION_BY_ID, SPOTS, SPOT_BY_ID, driveMinutes, type Spot } from '../data/jeju';
+import { REGIONS, REGION_BY_ID, SPOTS, SPOT_BY_ID, type Spot } from '../data/jeju';
 import { locateRegion } from '../data/jejuGeo';
 import type { JejuCctv } from '../data/jejuCctv';
 import { haversineKm } from '../services/weatherApi';
@@ -12,12 +12,12 @@ import { useI18n } from '../i18n/context';
 import { useNow } from '../hooks/useNow';
 import type { TripMode } from '../hooks/useTripMode';
 import { NightEscape } from './NightEscape';
-import { HomeIntro } from './HomeIntro';
+import { AskBar, HomeGreeting } from './HomeIntro';
 import { SpotShowcase } from './SpotShowcase';
 import { useSpotWeather } from '../hooks/useSpotWeather';
 import { HeroEscape } from './HeroEscape';
 import { MapSection } from './MapSection';
-import { RegionCard } from './RegionCard';
+import { RegionList } from './RegionList';
 import { SpotPlainList } from './SpotPlainList';
 import { SpotDetailPanel } from './SpotDetailPanel';
 import { CctvModal, type CctvTarget } from './CctvModal';
@@ -268,66 +268,45 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
     return true;
   };
 
+  const regionList = (
+    <RegionList
+      snapshot={snapshot}
+      currentId={currentId}
+      recommendedId={recommendedId}
+      selectedId={selectedId}
+      night={night}
+      onPick={showRegion}
+      onOpenCctv={openRegionCctv}
+    />
+  );
+
   return (
     <BookingContext value={bookingApi}>
-      <InstallCard hiddenOnMobile={tab !== 'home'} />
-
-      <div className={onTab('home')}>
-        <HomeIntro
-          snapshot={snapshot}
-          currentId={currentId}
-          recommendedId={recommendedId}
-          nightTrip={tripMode === 'night'}
-          onAsk={askAssistant}
-          onPickRegion={showRegion}
-        />
+      {/* 홈 순서: ① 지금 날씨 ② 추천 3가지 ③ 6개 권역 ④ 관광지 3곳 ⑤ 날씨 제보 */}
+      <div className={cn(onTab('home'), 'space-y-3')}>
+        <HomeGreeting nightTrip={tripMode === 'night'} />
+        {!snapshot || !plan ? (
+          <>
+            {weatherFallback}
+            {regionList}
+          </>
+        ) : (
+          <HeroEscape
+            snapshot={snapshot}
+            currentId={currentId}
+            onCurrentChange={changeCurrent}
+            plan={plan}
+            now={now}
+            night={night}
+            locating={locating}
+            onLocate={locate}
+            onShowSpots={showRegion}
+            onOpenCctv={openRegionCctv}
+          >
+            {regionList}
+          </HeroEscape>
+        )}
       </div>
-
-      {!snapshot || !plan ? (
-        <div className={onTab('home')}>{weatherFallback}</div>
-      ) : (
-        <>
-          {tripMode === 'night' && (
-            <div className={onTab('home')}>
-              <NightEscape snapshot={snapshot} currentId={currentId} now={now} />
-            </div>
-          )}
-
-          <div className={onTab('home')}>
-            <HeroEscape
-              snapshot={snapshot}
-              currentId={currentId}
-              onCurrentChange={changeCurrent}
-              plan={plan}
-              spots={spots}
-              now={now}
-              night={night}
-              locating={locating}
-              onLocate={locate}
-              onShowSpots={showRegion}
-              onOpenCctv={openRegionCctv}
-            />
-          </div>
-
-          {/* 날씨가 실제와 다를 때: 지금 하늘을 바로 제보해 추천을 바로잡기 · 보정 중인 내용 (추천을 본 다음에) */}
-          <div className={onTab('home')}>
-            <AccuracyBar snapshot={snapshot} regionId={currentId} myReports={myReports} now={now} onToast={setToast} />
-          </div>
-
-          {tripMode === 'day' && (
-            <div className={onTab('home')}>
-              <SpotShowcase
-                currentId={currentId}
-                night={night}
-                now={now}
-                spotWeather={(spot) => spotWeather(spot)!}
-                onShowRegion={showRegion}
-                seeAllRegion={recommendedId ?? currentId}
-              />
-            </div>
-          )}
-        </>
-      )}
 
       <div className={cn('gap-6 lg:grid-cols-12', tab === 'cctv' || tab === 'tickets' || tab === 'community' ? 'hidden md:grid' : 'grid')}>
         <div className={cn('lg:col-span-7', onTab('map'))}>
@@ -350,35 +329,18 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
           />
         </div>
 
-        {snapshot && (
-        <section aria-labelledby="regions-title" className={cn('lg:col-span-5', onTab('home'))}>
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-            <div>
-              <h2 id="regions-title" className="text-lg font-extrabold text-slate-900">
-                {t.dashboard.regionsTitle}
-              </h2>
-              <p className="text-sm text-slate-500">{t.dashboard.regionsHint}</p>
-            </div>
-            <p className="text-xs font-medium text-slate-500">{t.dashboard.travelFrom(place.regionName(currentId))}</p>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {REGIONS.map((region) => (
-              <RegionCard
-                key={region.id}
-                region={region}
-                weather={snapshot.regions[region.id]}
-                selected={region.id === selectedId}
-                isCurrent={region.id === currentId}
-                isRecommended={region.id === recommendedId}
-                minutes={driveMinutes(currentId, region.id)}
-                night={night}
-                onSelect={() => setPickedSelected(region.id)}
-                onOpenCctv={() => openRegionCctv(region.id)}
-              />
+        <div className={cn('min-w-0 space-y-6 lg:col-span-5', onTab('home'))}>
+          {snapshot &&
+            (tripMode === 'night' ? (
+              <NightEscape snapshot={snapshot} currentId={currentId} now={now} />
+            ) : (
+              <SpotShowcase currentId={currentId} night={night} now={now} spotWeather={(spot) => spotWeather(spot)!} onShowRegion={showRegion} />
             ))}
-          </div>
-        </section>
-        )}
+          {/* 날씨가 실제와 다를 때: 지금 하늘을 제보해 추천을 바로잡기 · 보정 중인 내용 */}
+          {snapshot && <AccuracyBar snapshot={snapshot} regionId={currentId} myReports={myReports} now={now} onToast={setToast} />}
+          <AskBar onAsk={askAssistant} />
+          <InstallCard />
+        </div>
       </div>
 
       <div ref={detailRef} className={cn('scroll-mt-4 lg:scroll-mt-36', onTab('map'))}>

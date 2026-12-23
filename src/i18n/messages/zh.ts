@@ -99,9 +99,6 @@ export const zh: Messages = {
   hero: {
     whereAreYou: '您现在在哪里？',
     locate: '📍 自动设置我的位置',
-    regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
-      `${p.name}（${p.direction}）· ${p.cond} ${p.temp}°C`,
-    currentPart: (_name: string) => '{name}现在{cond}（{temp}，{wind}）{emoji}',
     stay: '{current} — 您所在的地方就是{shelter}！',
     shelterWord: '晴天避难所',
     escape: (p: { destName: string; destCond: string; urgent: boolean }) =>
@@ -110,16 +107,9 @@ export const zh: Messages = {
       '{current}{arrow}暂时没有晴天的地方，但开车约{minutes}的{dest}没有下雨，{cond}（{temp}）{emoji}。去那里躲躲雨吧！',
     allRainy: '现在全岛都在下雨或刮大风 🌧️ 建议以室内景点为主安排行程。',
     noneHere: '{current} — 目前没有晴天的区域，但这里没有降雨。可以先逛逛附近的景点。',
-    subline: '{name} · {desc} · 现在出发预计{time}到达',
-    goodNow: '现在适合去：{names}',
     night: '天已经黑了 · 夜间请减少前往海岸和火山丘，可作为明天行程的参考',
     showSpots: '查看推荐区域的景点',
     checkCctv: '用实时 CCTV 看看天空',
-    routeTitle: '晴天避难路线',
-    here: '当前位置',
-    shelter: '推荐避难所',
-    islandNow: '全岛实况',
-    overviewTitle: '各区域实时天气',
   },
 
   dashboard: {
@@ -128,8 +118,7 @@ export const zh: Messages = {
     toastLocatedSunny: (here: string) => `📍 您在${here} · 这里已经是晴天 ☀️`,
     locating: '正在定位…',
     regionsTitle: '各区域实时天气',
-    regionsHint: '点击卡片，下方会切换为该区域的景点天气',
-    travelFrom: (name: string) => `行车时间以从${name}出发计算`,
+    regionsHint: '点击区域查看当地景点',
     toastLocated: (name: string) => `已将当前位置设为${name}`,
     gpsProblem: {
       outside: '您目前不在济州岛，因此地图上不显示您的位置',
@@ -146,7 +135,6 @@ export const zh: Messages = {
     cctvTitle: '用实时 CCTV 查看天空',
     windSr: '风速',
     precipSr: '降水',
-    currentBadge: '出发区域',
     recommendedBadge: '☀️ 推荐避难所',
   },
 
@@ -602,7 +590,6 @@ export const zh: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
-    greeting: '你好，旅行者 👋',
     headline1: '一起去找',
     headline2: '晴朗的济州 !',
     headlineNight1: '今晚的济州，',
@@ -610,11 +597,11 @@ export const zh: Messages = {
     searchPlaceholder: '问问景点或天气',
     searchLabel: '询问助手',
     askButton: '提问',
-    whereTitle: '想去哪里？',
     spotsTitle: '现在适合去的景点',
     spotsHint: '晴朗、风小的地方优先',
     spotsHintNight: '天黑了 · 晚上也能去的地方优先',
-    seeAll: '查看全部',
+    showMore: '查看更多',
+    showLess: '收起',
     categoryTitle: '选择类别',
     allCategories: '全部',
     destTitle: '今日혼저맑음推荐',

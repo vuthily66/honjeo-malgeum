@@ -113,10 +113,6 @@ export const ru: Messages = {
   hero: {
     whereAreYou: 'Где вы сейчас?',
     locate: '📍 Определить моё местоположение',
-    regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
-      `${p.name} (${p.direction}) · ${p.cond} ${p.temp}°C`,
-    /** плейсхолдеры: {name} {cond} {temp} {wind} {emoji} */
-    currentPart: (_name: string) => '{name} сейчас: {cond} ({temp}, {wind}) {emoji}',
     /** плейсхолдеры: {current} {shelter} */
     stay: '{current} — ваше {shelter} прямо здесь!',
     shelterWord: 'солнечное убежище',
@@ -129,17 +125,9 @@ export const ru: Messages = {
       '{current}{arrow}Ясных мест нет, но {dest} (около {minutes} на машине) — без дождя: {cond} ({temp}) {emoji}. Уезжайте от дождя!',
     allRainy: 'Сейчас по всему острову дождь и сильный ветер 🌧️ Планируйте поездки в крытые места.',
     noneHere: '{current} — ясных районов сейчас нет, но здесь дождя не ожидается. Начните с ближайших мест.',
-    /** плейсхолдеры: {name} {desc} {time} */
-    subline: '{name} · {desc} · если выехать сейчас, прибытие в {time}',
-    goodNow: 'Сейчас хорошо: {names}',
     night: 'Уже стемнело · ночью лучше не ездить на побережье и орымы — используйте прогноз для планов на завтра',
     showSpots: 'Места в рекомендуемом районе',
     checkCctv: 'Проверить небо по CCTV',
-    routeTitle: 'Маршрут к солнцу',
-    here: 'Вы здесь',
-    shelter: 'Солнечное место',
-    islandNow: 'Весь остров сейчас',
-    overviewTitle: 'Погода по районам',
   },
 
   dashboard: {
@@ -148,8 +136,7 @@ export const ru: Messages = {
     toastLocatedSunny: (here: string) => `📍 Вы здесь: ${here} · здесь уже солнечно ☀️`,
     locating: 'Определяем местоположение…',
     regionsTitle: 'Погода по районам онлайн',
-    regionsHint: 'Нажмите на карточку — ниже появится погода по местам района',
-    travelFrom: (name: string) => `Время в пути считается от: ${name}`,
+    regionsHint: 'Нажмите на район, чтобы увидеть его места',
     toastLocated: (name: string) => `Ваше местоположение: ${name}`,
     gpsProblem: {
       outside: 'Вы сейчас не на Чеджу, поэтому ваше местоположение не показано на карте',
@@ -166,7 +153,6 @@ export const ru: Messages = {
     cctvTitle: 'Проверить небо по CCTV',
     windSr: 'Ветер',
     precipSr: 'Осадки',
-    currentBadge: 'Район отправления',
     recommendedBadge: '☀️ Рекомендуем',
   },
 
@@ -631,7 +617,6 @@ export const ru: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
-    greeting: 'Привет, путешественник 👋',
     headline1: 'Найдём солнечный',
     headline2: 'Чеджу !',
     headlineNight1: 'Чеджу вечером —',
@@ -639,14 +624,14 @@ export const ru: Messages = {
     searchPlaceholder: 'Спросите о местах или погоде',
     searchLabel: 'Спросить помощника',
     askButton: 'Спросить',
-    whereTitle: 'Куда хотите поехать?',
     spotsTitle: 'Куда стоит поехать сейчас',
     spotsHint: 'Сначала ясно и без сильного ветра',
     spotsHintNight: 'Солнце село · сначала места, открытые вечером',
-    seeAll: 'Все',
+    showMore: 'Показать ещё',
+    showLess: 'Свернуть',
     categoryTitle: 'Выберите категорию',
     allCategories: 'Все',
-    destTitle: 'Выбор Honjeo Malgeum на сегодня',
+    destTitle: 'Выбор на сегодня',
     openMap: 'На карте',
     photoCredits: 'Авторы фото',
     creditsIntro: 'Фото в приложении — изображения со свободной лицензией с Викисклада (уменьшены). Нажмите на фото, чтобы открыть оригинал и лицензию.',

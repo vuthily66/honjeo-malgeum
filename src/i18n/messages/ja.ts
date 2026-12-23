@@ -102,10 +102,6 @@ export const ja: Messages = {
   hero: {
     whereAreYou: '今どこにいますか？',
     locate: '📍 現在地を自動設定',
-    regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
-      `${p.name}（${p.direction}） · ${p.cond} ${p.temp}°C`,
-    /** プレースホルダー: {name} {cond} {temp} {wind} {emoji} */
-    currentPart: (_name: string) => '現在の{name}は{cond}（{temp}、{wind}）{emoji}',
     /** プレースホルダー: {current} {shelter} */
     stay: '{current} — 今いる場所こそが{shelter}です！',
     shelterWord: '晴れ避難所',
@@ -118,17 +114,9 @@ export const ja: Messages = {
       '{current}{arrow}晴れている場所はありませんが、車で約{minutes}の{dest}は雨が降っておらず{cond}（{temp}）{emoji}です。雨を避けて移動してみましょう！',
     allRainy: '今は島全体で雨・強風が続いています 🌧️ 屋内の観光地を中心に予定を立ててみましょう。',
     noneHere: '{current} — 今は晴れている地域はありませんが、ここは雨の心配がありません。近くの観光地から巡ってみましょう。',
-    /** プレースホルダー: {name} {desc} {time} */
-    subline: '{name} · {desc} · 今出発すれば{time}到着予定',
-    goodNow: '今行くのにおすすめの場所：{names}',
     night: '日が暮れました。夜間は海岸やオルムへの移動を控え、明日の計画の参考にしてください',
     showSpots: 'おすすめ地域の観光地を見る',
     checkCctv: 'リアルタイムCCTVで空を確認',
-    routeTitle: '晴れへの避難ルート',
-    here: '現在地',
-    shelter: 'おすすめ避難先',
-    islandNow: '島全体の今',
-    overviewTitle: '地域別の今の天気',
   },
 
   dashboard: {
@@ -137,8 +125,7 @@ export const ja: Messages = {
     toastLocatedSunny: (here: string) => `📍 現在地：${here} · ここはもう晴れています ☀️`,
     locating: '現在地を確認中…',
     regionsTitle: '地域別リアルタイム天気',
-    regionsHint: 'カードを押すと、下の観光地の天気が切り替わります',
-    travelFrom: (name: string) => `移動時間は${name}出発の目安です`,
+    regionsHint: 'エリアを押すと観光地が見られます',
     toastLocated: (name: string) => `現在地を${name}に設定しました`,
     gpsProblem: {
       outside: '現在、済州島の外にいるため、地図に現在地を表示していません',
@@ -155,7 +142,6 @@ export const ja: Messages = {
     cctvTitle: 'リアルタイムCCTVで空を確認',
     windSr: '風速',
     precipSr: '降水',
-    currentBadge: '出発エリア',
     recommendedBadge: '☀️ おすすめ避難先',
   },
 
@@ -618,7 +604,6 @@ export const ja: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
-    greeting: 'こんにちは、旅人さん 👋',
     headline1: '晴れの済州を',
     headline2: '探しに行こう !',
     headlineNight1: '今夜の済州、',
@@ -626,11 +611,11 @@ export const ja: Messages = {
     searchPlaceholder: 'スポットや天気を聞いてみよう',
     searchLabel: 'アシスタントに聞く',
     askButton: '聞く',
-    whereTitle: 'どこへ行きますか？',
     spotsTitle: '今行きたいスポット',
     spotsHint: '晴れて風が弱い場所から',
     spotsHintNight: '日が暮れました。夜も行ける場所から',
-    seeAll: 'すべて見る',
+    showMore: 'もっと見る',
+    showLess: '閉じる',
     categoryTitle: 'カテゴリーを選ぶ',
     allCategories: 'すべて',
     destTitle: '今日のホンジョマルグムおすすめ',
