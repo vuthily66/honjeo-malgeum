@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { loadModules } from './helpers.mjs';
 import { handleApiRequest } from '../server/apiProxy.mjs';
 
-const [{ tourPlace, kakaoPlace, mergePlaces, toAdmission }] = await loadModules('/src/services/placeSearch.ts');
+const [{ tourPlace, kakaoPlace, mergePlaces, toAdmission, feeFromInfo }] = await loadModules('/src/services/placeSearch.ts');
 
 const tour = tourPlace({ contentid: 1, contenttypeid: 12, title: '성산일출봉(UNESCO)', addr1: '제주특별자치도 서귀포시', mapx: '126.9410', mapy: '33.4581' });
 const kakao = (id, name, x, y, address = '제주특별자치도 서귀포시 성산읍') => kakaoPlace({ id, place_name: name, x, y, road_address_name: address });
@@ -26,10 +26,20 @@ test('이용 정보는 종류별 항목에서 읽고 태그를 지운다', () =>
   assert.equal(info.parking, '');
 });
 
+test('입장료는 반복 안내의 요금 항목에서 읽는다', () => {
+  const fee = feeFromInfo([
+    { infoname: '입 장 료', infotext: '어른 5,000원<br>어린이 2,500원' },
+    { infoname: '화장실', infotext: '있음' },
+  ]);
+  assert.equal(fee, '어른 5,000원\n어린이 2,500원');
+  assert.equal(feeFromInfo([]), '');
+});
+
 test('서버는 검색과 상세 조회만 더 허용한다', async () => {
   const call = async (path) => (await handleApiRequest('GET', new URL(`http://x/api/tour/B551011/KorService2/${path}`), {})).status;
   // 키가 없으면 503 (허용된 경로), 허용하지 않은 경로는 404
   assert.equal(await call('searchKeyword2'), 503);
   assert.equal(await call('detailIntro2'), 503);
+  assert.equal(await call('detailInfo2'), 503);
   assert.equal(await call('areaBasedSyncList2'), 404);
 });
