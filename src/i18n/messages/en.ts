@@ -838,7 +838,7 @@ export const en: Messages = {
   chat: {
     open: 'Open AI weather assistant',
     title: 'AI weather assistant',
-    subtitle: 'Ask by text or voice',
+    subtitle: 'Pick what you’d like to know',
     placeholder: 'e.g. Where is it sunniest right now?',
     send: 'Send',
     micStart: 'Ask by voice',
@@ -855,12 +855,36 @@ export const en: Messages = {
     bot: 'Assistant',
     quick: {
       night: 'Where can I go tonight without getting rained on?',
-      sunny: 'Where is it sunniest right now?',
       coastWind: 'How windy is it at the beaches?',
       cctv: 'Show me the CCTV for the recommended area',
     },
-    greeting:
-      '“Honjeo opseoye!” — that’s Jeju dialect for “welcome”! Honjeo Malgeum will tell you right away where it’s sunny in Jeju ☀️ Ask about regional weather, wind, CCTV or tonight’s plans by text or voice.',
+    greeting: '“Honjeo opseoye!” — that’s Jeju dialect for “welcome”! I’ll answer based on the weather in Jeju right now ☀️ Pick a question below.',
+    /** 선택지와 그 답변 */
+    topics: {
+      labels: { sunny: 'Where is it sunny now?', walk: 'Calm places for a walk', rain: 'Indoor cafés and spots for rain', info: 'Parking and hours nearby' },
+      type: 'Ask in your own words',
+      sunny: 'The sky is clear at these places now. Closest first.',
+      sunnyNone: 'It isn’t sunny anywhere right now. Here are places with no rain or strong wind instead.',
+      sunnyNight: 'The sun has set, so nowhere is sunny now. Here are night spots that are open, with little worry about rain.',
+      walk: 'Light wind and no rain at these places now. Calmest first.',
+      walkWindy: 'Nowhere has light wind right now. These are the least windy places without rain.',
+      dark: 'It’s after sunset, so I only picked places you can visit at night.',
+      rainNow: (n: string) => `It’s raining or snowing in ${n} now.`,
+      rainNot: (n: string) => `It isn’t raining in ${n} now.`,
+      indoor: 'These places are indoors or covered, closest first. Some also have outdoor sections.',
+      noOutdoor: 'If you leave now, there’s no good outdoor place without rain or strong wind.',
+      none: 'I couldn’t find an open place that fits right now.',
+      cafe: 'The app has no café list, so use Kakao Map to find one.',
+      nearMe: 'Hours and parking at sights near you.',
+      nearRegion: (n: string) => `Hours and parking at sights near ${n}.`,
+      parking: 'Look for other car parks on Kakao Map.',
+      check: 'Hours and parking are for reference. Check official info before you go.',
+      unknown: 'I can’t answer that yet. Pick a question below and I’ll answer based on the weather right now.',
+      links: {
+        cafe: (n: string) => `Find indoor cafés in ${n} on Kakao Map`,
+        parking: (n: string) => `Find parking in ${n} on Kakao Map`,
+      },
+    },
     answers: {
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}: ${p.cond}, ${p.temp}°C (feels like ${p.feels}°C), wind ${p.wind}m/s, ${p.precip}.`,

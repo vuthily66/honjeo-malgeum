@@ -493,7 +493,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
         spotWeather={(spotId) => spotWeather(SPOT_BY_ID[spotId])}
         onOpenCctv={openRegionCctv}
         onShowSpots={showRegion}
-        nightTrip={tripMode === 'night'}
         question={question}
       />
       {favoritesOpen && (
