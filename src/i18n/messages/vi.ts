@@ -237,6 +237,17 @@ export const vi: Messages = {
   },
 
   directions: {
+    origin: {
+      label: 'Điểm đi',
+      airport: 'Sân bay quốc tế Jeju',
+      me: 'Vị trí của tôi',
+      custom: 'Tự chọn',
+      change: 'Đổi',
+      search: 'Tìm theo tên địa điểm',
+      none: 'Không tìm thấy địa điểm',
+      locating: 'Đang xác định vị trí…',
+      noGps: 'Không lấy được vị trí nên điểm đi là sân bay Jeju',
+    },
     /** 네이버·Google 지도 메뉴 버튼 */
     button: 'Bản đồ khác',
     kakao: 'Chỉ đường KakaoMap',

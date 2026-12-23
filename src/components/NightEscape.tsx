@@ -1,3 +1,4 @@
+import { OriginBar } from './OriginBar';
 import { RegionLabel } from './PlaceName';
 import { useId, useMemo, useState } from 'react';
 import { ChevronDown, Crosshair, Info, Lightbulb, MoonStar, Store, Telescope, type LucideIcon } from 'lucide-react';
@@ -145,6 +146,8 @@ export function NightEscape({ snapshot, currentId, now, regionId, onSelectRegion
           })}
         </div>
       </div>
+
+      <OriginBar />
 
       {shown.length === 0 ? (
         <p className="rounded-2xl bg-white p-4 text-sm text-slate-500 ring-1 ring-slate-200">

@@ -1,4 +1,5 @@
 import type { DerivedWeather, RegionId } from '../types/weather';
+import { kakaoRouteUrl } from './directions';
 import { SPOT_BY_ID, type LatLng, type Spot } from '../data/jeju';
 import { spotInfo } from '../data/spotInfo';
 import { kstMonth } from './format';
@@ -117,5 +118,4 @@ export function pickCourses({ regionId, weather, now, spotWeather }: CourseConte
 }
 
 /** 카카오맵 여러 곳 길찾기 (첫 장소에서 출발해 차례로) */
-export const kakaoCourseUrl = (stops: ReadonlyArray<{ name: string; position: LatLng }>) =>
-  `https://map.kakao.com/link/by/car/${stops.map(({ name, position: [lat, lng] }) => `${encodeURIComponent(name)},${lat},${lng}`).join('/')}`;
+export const kakaoCourseUrl = (stops: ReadonlyArray<{ name: string; position: LatLng }>) => kakaoRouteUrl(stops);

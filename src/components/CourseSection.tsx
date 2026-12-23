@@ -5,6 +5,7 @@ import type { Spot } from '../data/jeju';
 import { kakaoCourseUrl, pickCourses, type CourseKind } from '../lib/courses';
 import { dayTarget } from '../lib/booking';
 import { useBooking } from '../hooks/useBooking';
+import { useOrigin } from '../hooks/useOrigin';
 import { useI18n } from '../i18n/context';
 import { Swipe } from './Swipe';
 
@@ -21,6 +22,7 @@ interface CourseSectionProps {
 export function CourseSection({ regionId, weather, now, spotWeather }: CourseSectionProps) {
   const { t, place } = useI18n();
   const booking = useBooking();
+  const { origin } = useOrigin();
   const { mood, courses } = pickCourses({ regionId, weather, now, spotWeather });
   if (courses.length === 0) return null;
   // 날씨로 고르지 않았을 때(밤 · 날씨 없음)는 ‘날씨 맞춤’이라고 하지 않음
@@ -73,7 +75,7 @@ export function CourseSection({ regionId, weather, now, spotWeather }: CourseSec
                 {t.courses.stay(t.spotInfo.minutes(minutes))}
               </p>
               <a
-                href={kakaoCourseUrl(stops)}
+                href={kakaoCourseUrl([{ name: origin.koName, position: origin.position }, ...stops])}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#FEE500] px-4 py-2 text-center text-sm font-bold leading-tight text-[#191919] shadow-sm transition hover:bg-[#F5DC00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"

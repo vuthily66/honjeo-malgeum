@@ -1,3 +1,4 @@
+import { OriginBar } from './OriginBar';
 import { useState, type ReactNode } from 'react';
 import { LoaderCircle, LocateFixed, MapPin, Minimize2, PartyPopper, Star } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
@@ -349,6 +350,7 @@ function MyLocationPanel({
             {/* 카카오·네이버 검색은 한국어 이름이 정확함 */}
             <KakaoRoute name={SPOT_BY_ID[sunnyRoute.spot.id].name} position={sunnyRoute.spot.position} from={location} />
             <DirectionsMenu name={SPOT_BY_ID[sunnyRoute.spot.id].name} position={sunnyRoute.spot.position} />
+            <OriginBar className="w-full" />
           </div>
         )}
       </div>

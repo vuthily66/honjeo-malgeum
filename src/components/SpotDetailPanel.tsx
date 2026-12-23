@@ -1,3 +1,4 @@
+import { OriginBar } from './OriginBar';
 import { RegionLabel } from './PlaceName';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowRight, Car, ChevronDown, Umbrella } from 'lucide-react';
@@ -182,6 +183,8 @@ export function SpotDetailPanel({
             </button>
           </div>
         </div>
+
+        <OriginBar className="mt-3" />
 
         <div className="mt-4">
           {showSkeleton ? (

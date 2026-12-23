@@ -244,6 +244,17 @@ export const ko = {
   },
 
   directions: {
+    origin: {
+      label: '출발',
+      airport: '제주국제공항',
+      me: '내 현재 위치',
+      custom: '직접 설정',
+      change: '바꾸기',
+      search: '관광지 이름으로 찾기',
+      none: '찾는 곳이 없어요',
+      locating: '현재 위치를 확인하는 중…',
+      noGps: '현재 위치를 확인할 수 없어 제주국제공항에서 출발해요',
+    },
     /** 네이버·Google 지도 메뉴 버튼 */
     button: '다른 지도',
     kakao: '카카오맵 길찾기',

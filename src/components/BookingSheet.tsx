@@ -1,3 +1,4 @@
+import { OriginBar } from './OriginBar';
 import { PlaceName } from './PlaceName';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Cctv, CheckCircle2, LoaderCircle, Minus, Plus, ShieldAlert, Sparkles, Ticket as TicketIcon, X, Zap } from 'lucide-react';
@@ -288,6 +289,7 @@ function InfoPanel({ target, text, night, userLocation, onOpenCctv, onBook }: In
         <KakaoLink name={target.koName} position={target.position} />
         <DistanceText position={target.position} from={userLocation} />
       </div>
+      <OriginBar />
 
       {DEMO && info.price && (
         <button

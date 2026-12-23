@@ -4,19 +4,19 @@ import type { UserLocation } from '../hooks/useUserLocation';
 import { haversineKm } from '../services/weatherApi';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
-
-/** 카카오맵 길찾기 링크 (목적지 이름은 한국어여야 카카오맵에서 정확히 보입니다) */
-export const kakaoRouteUrl = (koreanName: string, [lat, lng]: LatLng) =>
-  `https://map.kakao.com/link/to/${encodeURIComponent(koreanName)},${lat},${lng}`;
+import { useOrigin } from '../hooks/useOrigin';
+import { kakaoRouteUrl } from '../lib/directions';
 
 const formatKm = (km: number) => (km < 10 ? km.toFixed(1) : String(Math.round(km)));
 
 /** [🗺️ 카카오맵 길찾기] 버튼 — 카카오 노란색은 밤 색상표에서도 그대로 보이도록 hex로 고정 */
 export function KakaoLink({ name, position, compact = false, className }: { name: string; position: LatLng; compact?: boolean; className?: string }) {
   const { t } = useI18n();
+  const { origin } = useOrigin();
   return (
     <a
-      href={kakaoRouteUrl(name, position)}
+      // 이름은 한국어여야 카카오맵에서 정확히 보입니다
+      href={kakaoRouteUrl([{ name: origin.koName, position: origin.position }, { name, position }])}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(

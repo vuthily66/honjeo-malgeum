@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Dashboard } from './components/Dashboard';
+import { OriginProvider } from './components/OriginProvider';
 import { BottomNav, type AppTab, type NavItem } from './components/BottomNav';
 import { LoadingPanel, NoticeBanner, WeatherUnavailablePanel } from './components/StatusPanels';
 import { useJejuWeather } from './hooks/useJejuWeather';
@@ -89,6 +90,7 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
 
   // 모바일: 바깥 상자 아래를 하단 탭 바 높이 + 홈 바 영역만큼 비워 마지막 내용이 가리지 않게
   return (
+    <OriginProvider userLocation={userLocation}>
     <div className="min-h-dvh bg-white pb-[calc(var(--nav-h)+var(--safe-bottom))] pl-[var(--safe-left)] pr-[var(--safe-right)] md:pb-0">
       <a
         href="#main"
@@ -142,5 +144,6 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
       </div>
       <BottomNav tab={tab} chatOpen={chatOpen} onSelect={selectNav} />
     </div>
+    </OriginProvider>
   );
 }
