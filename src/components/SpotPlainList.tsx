@@ -51,6 +51,7 @@ export function SpotPlainList({ regionId, onSelectRegion, onOpenCctv }: SpotPlai
                 key={spot.id}
                 photo={spotPhoto(spot.id, spot.regionId)}
                 category={{ icon: category.icon, label: t.category[spot.category], chip: category.chip }}
+                favorite={`day:${spot.id}`}
                 name={text.name}
                 description={text.description}
                 actions={

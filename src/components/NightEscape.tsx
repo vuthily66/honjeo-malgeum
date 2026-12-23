@@ -202,6 +202,7 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
       )}
       category={{ icon: category.icon, label: t.night.categories[spot.category], chip: category.chip }}
       badge={{ label: openStatusText(open, t), chip: STATUS_STYLES[open.status] }}
+      favorite={`night:${spot.id}`}
       name={spot.name[lang]}
       subtitle={
         <>

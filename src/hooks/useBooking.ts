@@ -10,6 +10,8 @@ export type BookingTab = 'info' | 'ticket';
 export interface BookingApi {
   open: (target: BookTarget, tab: BookingTab) => void;
   /** 쿠폰 조건 판단용: 지금 내가 있는 권역과 그 날씨 */
+  /** 화면 아래에 잠깐 뜨는 알림 */
+  notify: (message: string) => void;
   currentId: RegionId;
   currentWeather: DerivedWeather | null;
   userLocation: UserLocation | null;

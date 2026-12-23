@@ -27,6 +27,7 @@ import { useFormat } from '../i18n/formatters';
 import { conditionLabel } from '../i18n/labels';
 import { nightPhoto, spotPhoto } from '../data/photos';
 import { ArrivalPanel } from './ArrivalInfo';
+import { FavoriteButton } from './FavoriteButton';
 import { PhotoImg } from './PhotoImg';
 import { WeatherIcon } from './WeatherIcon';
 import { DistanceText, KakaoLink } from './KakaoRoute';
@@ -112,6 +113,7 @@ export function BookingSheet({
               </h2>
             </div>
           </div>
+          <FavoriteButton id={`${target.kind}:${target.id}`} name={text.name} className="absolute right-14 top-2" />
           <button
             type="button"
             data-autofocus

@@ -14,10 +14,12 @@ export function useJejuWeather() {
   const [error, setError] = useState<WeatherLoadError | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const requestRef = useRef(0);
+  const loadedAtRef = useRef(0);
 
   const load = useCallback(async () => {
     const requestId = ++requestRef.current;
     setIsLoading(true);
+    loadedAtRef.current = Date.now();
     const result = await getJejuWeatherSnapshot();
     if (requestId !== requestRef.current) return; // 더 최근 요청이 있으면 버림
     if (result.ok) {
@@ -32,7 +34,15 @@ export function useJejuWeather() {
   useEffect(() => {
     void load();
     const timer = window.setInterval(() => void load(), REFRESH_INTERVAL_MS);
-    return () => window.clearInterval(timer);
+    // 휴대폰은 숨은 화면의 타이머를 멈추므로, 다시 보일 때 오래됐으면 바로 새로 받음
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - loadedAtRef.current >= REFRESH_INTERVAL_MS) void load();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [load]);
 
   const refresh = useCallback(() => void load(), [load]);

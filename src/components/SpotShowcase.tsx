@@ -11,6 +11,7 @@ import { useI18n } from '../i18n/context';
 import { conditionLabel, suitabilityText } from '../i18n/labels';
 import { dayTarget } from '../lib/booking';
 import { useBooking } from '../hooks/useBooking';
+import { FavoriteButton } from './FavoriteButton';
 import { PhotoImg } from './PhotoImg';
 import { Swipe } from './Swipe';
 import { WeatherIcon } from './WeatherIcon';
@@ -85,8 +86,8 @@ export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion 
             // 지금은 좋아도 도착할 때 나쁘면 미리 알림 (자세한 내용은 관광지 카드에서)
             const outlook = booking?.outlookOf(dayTarget(spot, weather));
             return (
+              <div key={spot.id} className="relative h-full">
               <button
-                key={spot.id}
                 type="button"
                 onClick={() => onShowRegion(spot.regionId)}
                 className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white text-left shadow-soft ring-1 ring-slate-100 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500"
@@ -112,6 +113,8 @@ export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion 
                   )}
                 </span>
               </button>
+              <FavoriteButton id={`day:${spot.id}`} name={place.spotName(spot.id)} className="absolute right-1.5 top-1.5 size-10" />
+              </div>
             );
           })}
         </Swipe>

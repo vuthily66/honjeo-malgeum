@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Car, Cctv, MapPinned } from 'lucide-react';
+import { Car, Cctv, Heart, MapPinned } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
 import { REGIONS, driveMinutes } from '../data/jeju';
 import { regionPhoto } from '../data/photos';
@@ -8,6 +8,8 @@ import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
+import { useFavorites } from '../lib/favorites';
+import { FavoriteButton } from './FavoriteButton';
 import { PhotoImg } from './PhotoImg';
 import { WeatherChips } from './WeatherChips';
 import { WeatherIcon } from './WeatherIcon';
@@ -31,6 +33,7 @@ interface RegionListProps {
 export function RegionList({ snapshot, currentId, recommendedId, initialOpenId, night, onSelect, onShowSpots, onOpenCctv }: RegionListProps) {
   const { t, place } = useI18n();
   const [openId, setOpenId] = useState(initialOpenId);
+  const favorites = useFavorites();
   const openWeather = openId && snapshot?.regions[openId];
 
   const toggle = (id: RegionId) => {
@@ -62,10 +65,11 @@ export function RegionList({ snapshot, currentId, recommendedId, initialOpenId, 
                 aria-label={weather ? t.regionCard.select({ name, cond: conditionLabel(weather, t), temp: round1(weather.temp) }) : name}
                 onClick={() => toggle(id)}
                 className={cn(
-                  'flex h-full min-h-20 w-full flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-center ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
+                  'relative flex h-full min-h-20 w-full flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-center ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
                   active ? 'bg-sky-50 ring-2 ring-sky-500' : 'bg-white shadow-soft ring-slate-100 hover:bg-slate-50',
                 )}
               >
+                {favorites.includes(`region:${id}`) && <Heart aria-hidden className="absolute right-2 top-2 size-3 fill-rose-500 text-rose-500" />}
                 {weather && (
                   <span className="flex items-center gap-1">
                     <WeatherIcon weather={weather} night={night} className="size-6" />
@@ -99,6 +103,7 @@ export function RegionList({ snapshot, currentId, recommendedId, initialOpenId, 
                 </p>
                 {openWeather && <WeatherChips weather={openWeather} className="mt-1.5" />}
               </div>
+              <FavoriteButton id={`region:${openId}`} name={place.regionName(openId)} className="self-start" />
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button

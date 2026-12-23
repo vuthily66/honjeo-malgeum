@@ -6,6 +6,8 @@ import { useI18n } from '../i18n/context';
 import { conditionLabel, precipLabel, skyLabel } from '../i18n/labels';
 import { TONE_STYLES } from '../lib/styles';
 import { cn } from '../lib/cn';
+import type { FavoriteKey } from '../lib/favorites';
+import { FavoriteButton } from './FavoriteButton';
 import { PhotoImg } from './PhotoImg';
 import { WeatherChips } from './WeatherChips';
 import { WeatherIcon } from './WeatherIcon';
@@ -21,6 +23,8 @@ interface SpotCardFrameProps {
   badge?: { icon?: LucideIcon; label: string; chip: string };
   /** 사진 아래쪽 뱃지: 방문 적합도 */
   verdict?: { label: string; chip: string };
+  /** 찜 버튼 (사진 오른쪽 아래) */
+  favorite: FavoriteKey;
   name: string;
   /** 이름 아래 한 줄: 권역 · 운영 시간 */
   subtitle?: ReactNode;
@@ -32,7 +36,7 @@ interface SpotCardFrameProps {
 }
 
 /** 관광지 카드의 공통 틀 (낮 · 밤 · 날씨 없음이 같은 모양) */
-export function SpotCardFrame({ photo, photoShade, category, badge, verdict, name, subtitle, description, dimmed = false, actions, children }: SpotCardFrameProps) {
+export function SpotCardFrame({ photo, photoShade, category, badge, verdict, favorite, name, subtitle, description, dimmed = false, actions, children }: SpotCardFrameProps) {
   const CategoryIcon = category.icon;
   const BadgeIcon = badge?.icon;
   return (
@@ -57,7 +61,8 @@ export function SpotCardFrame({ photo, photoShade, category, badge, verdict, nam
             </span>
           )}
         </div>
-        {verdict && <span className={cn(CHIP, 'absolute bottom-3 left-3 ring-1', verdict.chip)}>{verdict.label}</span>}
+        {verdict && <span className={cn(CHIP, 'absolute bottom-3 left-3 mr-16 ring-1', verdict.chip)}>{verdict.label}</span>}
+        <FavoriteButton id={favorite} name={name} className="absolute bottom-2 right-2" />
       </div>
       <div className="flex flex-1 flex-col gap-2.5 p-4">
         <div>
