@@ -153,12 +153,13 @@ export const zh: Messages = {
   },
   map: {
     title: '济州天气地图一览',
-    hint: '点击区域或图钉，下方会展开各景点的天气',
+    hint: '点击区域，下方会展开天气和推荐景点',
+    spotsHere: '推荐景点',
+    normalView: '普通地图',
+    satelliteView: '卫星地图',
     aria: '济州6大区域天气地图',
     showDetail: '查看景点天气',
-    selected: '已选区域',
     legendRoute: '推荐路线',
-    legendCctv: '可查看 CCTV',
     pinLabel: (p: { name: string; cond: string; temp: number; wind: number; precip: string }) =>
       `${p.name}：${p.cond}，气温${p.temp}度，风速 ${p.wind}m/s，${p.precip}`,
     pinCurrent: '出发区域',
@@ -480,6 +481,11 @@ export const zh: Messages = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: '一起分享游客此刻看到的天空',
+    langTitle: '请选择语言',
+    langLead: '在下一个画面还可以更改。',
+    langNext: '下一步',
+    gateTitle: '去寻找晴朗的济州',
+    gateOr: '或',
     gateLead: '马上找到济州此刻放晴的地方。登录后还可以与其他游客分享报告。',
     gateSkip: '不登录，直接浏览',
     gateChecking: '正在登录…',

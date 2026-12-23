@@ -160,12 +160,13 @@ export const ja: Messages = {
   },
   map: {
     title: 'ひと目でわかる済州天気マップ',
-    hint: '地域やピンを押すと、下に観光地ごとの天気が表示されます',
+    hint: 'エリアを押すと、下に天気とおすすめ観光地が表示されます',
+    spotsHere: 'おすすめ観光地',
+    normalView: '標準地図',
+    satelliteView: '衛星地図',
     aria: '済州6地域の天気マップ',
     showDetail: '観光地の天気を見る',
-    selected: '選択中の地域',
     legendRoute: 'おすすめ移動ルート',
-    legendCctv: 'CCTV確認可',
     pinLabel: (p: { name: string; cond: string; temp: number; wind: number; precip: string }) =>
       `${p.name}：${p.cond}、気温 ${p.temp}度、風速 ${p.wind}m/s、${p.precip}`,
     pinCurrent: '出発エリア',
@@ -494,6 +495,11 @@ export const ja: Messages = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: '旅行者が今見ている空をみんなで共有',
+    langTitle: '言語を選んでください',
+    langLead: '次の画面でも変更できます。',
+    langNext: '次へ',
+    gateTitle: '晴れた済州へ出かけよう',
+    gateOr: 'または',
     gateLead: '済州で今晴れている場所を探しましょう。ログインすると、旅行者と投稿を共有できます。',
     gateSkip: 'ログインせずに見る',
     gateChecking: 'ログインしています…',

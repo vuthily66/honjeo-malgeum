@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, Cctv, LoaderCircle, LocateFixed, Minimize2, PartyPopper } from 'lucide-react';
+import { LoaderCircle, LocateFixed, MapPin, Minimize2, PartyPopper, Star } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
 import { locateRegion } from '../data/jejuGeo';
 import { useI18n } from '../i18n/context';
-import { conditionLabel } from '../i18n/labels';
-import { TONE_ORDER, TONE_STYLES, mapToneGradient } from '../lib/styles';
+import { TONE_ORDER, mapToneGradient } from '../lib/styles';
 
 /** 지도 위 유리 단추 (밤 여행 색상표 전환을 받지 않도록 고정 색) */
 const MAP_GLASS_DAY =
@@ -21,9 +20,9 @@ import { SatelliteMap } from './SatelliteMap';
 import { useKakaoMaps } from '../lib/kakaoMap';
 import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoRoute } from './KakaoRoute';
-import { REGIONS, SPOT_BY_ID } from '../data/jeju';
+import { REGIONS, SPOT_BY_ID, type Spot } from '../data/jeju';
 import { DataTimes } from './DataTimes';
-import { WeatherIcon } from './WeatherIcon';
+import { RegionMapCard } from './RegionMapCard';
 import { NIGHT_CATEGORY_LIGHT } from '../lib/nightColors';
 import {
   FESTIVAL_DAYS_AHEAD,
@@ -46,6 +45,8 @@ interface MapSectionProps {
   night: boolean;
   onSelect: (id: RegionId) => void;
   onShowDetail: () => void;
+  onOpenCctv: (id: RegionId) => void;
+  spotWeather: (spot: Spot) => DerivedWeather | null;
   userLocation: UserLocation | null;
   locationProblem: LocationProblem | null;
   locating: boolean;
@@ -66,6 +67,8 @@ export function MapSection({
   night,
   onSelect,
   onShowDetail,
+  onOpenCctv,
+  spotWeather,
   userLocation,
   locationProblem,
   locating,
@@ -73,8 +76,13 @@ export function MapSection({
   onLocate,
   nightTrip = false,
 }: MapSectionProps) {
-  const { t, place } = useI18n();
-  const selectedWeather = snapshot?.regions[selectedId];
+  const { t } = useI18n();
+  // 지도에서 권역을 누르면 아래 카드가 펼쳐짐
+  const [cardOpen, setCardOpen] = useState(false);
+  const pickRegion = (id: RegionId) => {
+    onSelect(id);
+    setCardOpen(true);
+  };
   const [zoomed, setZoomed] = useState(false);
   const festivalState = useFestivals();
   const [festivalId, setFestivalId] = useState<string | null>(null);
@@ -101,9 +109,10 @@ export function MapSection({
   };
 
   return (
+    <div className="space-y-6">
     <section
       aria-labelledby="map-title"
-      className="flex h-full flex-col rounded-[2rem] bg-white p-4 shadow-soft ring-1 ring-slate-100 sm:p-5"
+      className="rounded-[2rem] bg-white p-4 shadow-soft ring-1 ring-slate-100 sm:p-5"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -129,7 +138,7 @@ export function MapSection({
             recommendedId={recommendedId}
             route={route}
             night={night}
-            onSelect={onSelect}
+            onSelect={pickRegion}
             userLocation={userLocation}
             sunnyRoute={sunnyRoute}
             zoomed={zoomed && userLocation !== null}
@@ -162,33 +171,26 @@ export function MapSection({
         </div>
       </div>
 
+      <RegionMapCard
+        snapshot={snapshot}
+        regionId={selectedId}
+        currentId={currentId}
+        now={now}
+        night={night}
+        nightTrip={nightTrip}
+        open={cardOpen}
+        onToggle={() => setCardOpen(!cardOpen)}
+        spotWeather={spotWeather}
+        onShowDetail={onShowDetail}
+        onOpenCctv={onOpenCctv}
+      />
+
       <MyLocationPanel hasWeather={snapshot !== null} location={userLocation} problem={locationProblem} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
 
-      <MapLegend showMe={userLocation !== null} nightTrip={nightTrip} showFestivals={festivalPins.length > 0} />
+      <MapLegend showMe={userLocation !== null} showRoute={route !== null} nightTrip={nightTrip} showFestivals={festivalPins.length > 0} />
+    </section>
 
-      <div
-        className={cn(
-          'mt-4 flex flex-col gap-3 rounded-2xl border px-4 py-3 sm:flex-row sm:items-center',
-          selectedWeather ? TONE_STYLES[selectedWeather.tone].surface : 'border-slate-200 bg-slate-50',
-        )}
-      >
-        {selectedWeather ? (
-          <SelectedSummary name={place.regionName(selectedId)} weather={selectedWeather} night={night} />
-        ) : (
-          <p className="min-w-0 flex-1 font-extrabold text-slate-900">
-            {place.regionName(selectedId)} <span className="text-sm font-semibold text-slate-500">{t.data.none}</span>
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={onShowDetail}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-sky-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-sky-200 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-        >
-          {snapshot ? t.map.showDetail : t.detail.viewSpots(place.regionName(selectedId))}
-          <ArrowDown aria-hidden className="size-4" />
-        </button>
-      </div>
-
+      {/* 행사·축제: 지도와 따로 */}
       <FestivalList
         state={festivalState}
         regionId={selectedId}
@@ -196,17 +198,17 @@ export function MapSection({
         onPick={pickFestival}
         onSelectRegion={onSelect}
       />
-    </section>
+    </div>
   );
 }
 
-/** 카카오맵 위성지도. 키가 없거나 불러오지 못하면 그림 지도 */
+/** 카카오맵(위성·일반). 키가 없거나 불러오지 못하면 그림 지도 */
 function WeatherMap(props: JejuMapProps) {
   const kakao = useKakaoMaps();
   if (kakao === 'ready') return <SatelliteMap {...props} />;
   if (kakao !== 'loading') return <JejuMap {...props} />;
   return (
-    <div className="grid aspect-[4/3] w-full place-items-center bg-[#16324a] text-[#ffffff]/80 sm:aspect-[1635/962]">
+    <div className="grid aspect-[6/5] min-h-68 w-full place-items-center bg-[#16324a] text-[#ffffff]/80 sm:aspect-[1635/962]">
       <LoaderCircle aria-hidden className="size-6 animate-spin" />
     </div>
   );
@@ -384,7 +386,7 @@ function FestivalList({
     festival.start === festival.end ? fmt.day(festival.start) : `${fmt.day(festival.start)} – ${fmt.day(festival.end)}`;
 
   return (
-    <section aria-labelledby="festival-title" className="mt-4 rounded-2xl bg-pink-50/70 px-4 py-3 ring-1 ring-pink-100">
+    <section aria-labelledby="festival-title" className="rounded-3xl bg-pink-50/70 px-4 py-4 ring-1 ring-pink-100 sm:px-5">
       <h3 id="festival-title" className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
         <span aria-hidden className="grid size-5 place-items-center rounded-full bg-[#db2777] text-[#ffffff]">
           <PartyPopper className="size-3" strokeWidth={2.6} />
@@ -468,30 +470,14 @@ function FestivalList({
   );
 }
 
-function SelectedSummary({ name, weather, night }: { name: string; weather: DerivedWeather; night: boolean }) {
-  const { t } = useI18n();
-  return (
-    <div className="flex min-w-0 flex-1 items-center gap-3">
-      <WeatherIcon weather={weather} night={night} className="size-8 shrink-0" />
-      <div className="min-w-0">
-        <p className="text-xs font-bold text-slate-500">{t.map.selected}</p>
-        <p className="font-extrabold text-slate-900">
-          {name}{' '}
-          <span className={cn('font-bold', TONE_STYLES[weather.tone].text)}>
-            {conditionLabel(weather, t)} {round1(weather.temp)}°C · {t.weather.wind(round1(weather.windSpeed))}
-          </span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export function MapLegend({
+function MapLegend({
   showMe = false,
+  showRoute = false,
   nightTrip = false,
   showFestivals = false,
 }: {
   showMe?: boolean;
+  showRoute?: boolean;
   nightTrip?: boolean;
   showFestivals?: boolean;
 }) {
@@ -519,6 +505,20 @@ export function MapLegend({
           </li>
         </>
       ) : (
+        <>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="grid size-4 place-items-center rounded-full bg-[#2563eb] text-[#ffffff]">
+            <MapPin className="size-2.5" strokeWidth={3} />
+          </span>
+          {t.map.pinCurrent}
+        </li>
+        {showRoute && (<>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="grid size-4 place-items-center rounded-full bg-[#d97706] text-[#ffffff]">
+            <Star className="size-2.5 fill-current" />
+          </span>
+          {t.map.pinRecommended}
+        </li>
         <li className="flex items-center gap-1.5">
           <svg aria-hidden width="28" height="8" viewBox="0 0 28 8">
             <line x1="2" y1="4" x2="26" y2="4" stroke="#0f172a" strokeOpacity="0.35" strokeWidth="6" strokeLinecap="round" />
@@ -526,11 +526,9 @@ export function MapLegend({
           </svg>
           {t.map.legendRoute}
         </li>
+        </>)}
+        </>
       )}
-      <li className="flex items-center gap-1.5">
-        <Cctv aria-hidden className="size-3.5 text-rose-500" />
-        {t.map.legendCctv}
-      </li>
       {showFestivals && (
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="grid size-4 place-items-center rounded-full bg-[#db2777] text-[#ffffff] ring-1 ring-[#ffffff]">

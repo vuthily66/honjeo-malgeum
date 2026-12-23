@@ -22,17 +22,17 @@ export interface KakaoOverlay extends KakaoShape {
 }
 export interface KakaoMap {
   setMapTypeId(id: number): void;
-  setBounds(bounds: unknown, top?: number, right?: number, bottom?: number, left?: number): void;
   setCenter(position: KakaoLatLng): void;
   getLevel(): number;
   setLevel(level: number): void;
   relayout(): void;
+  /** 좌표 → 지도 칸 안의 픽셀 자리 */
+  getProjection(): { containerPointFromCoords(position: KakaoLatLng): { x: number; y: number } };
 }
 export interface KakaoMaps {
   load(callback: () => void): void;
   Map: new (container: HTMLElement, options: { center: KakaoLatLng; level: number; scrollwheel?: boolean }) => KakaoMap;
   LatLng: new (lat: number, lng: number) => KakaoLatLng;
-  LatLngBounds: new (southWest: KakaoLatLng, northEast: KakaoLatLng) => unknown;
   CustomOverlay: new (options: {
     position: KakaoLatLng;
     content: HTMLElement;
@@ -43,7 +43,7 @@ export interface KakaoMaps {
   }) => KakaoOverlay;
   Polyline: new (options: Record<string, unknown>) => KakaoShape;
   Circle: new (options: Record<string, unknown>) => KakaoShape;
-  MapTypeId: { HYBRID: number };
+  MapTypeId: { ROADMAP: number; HYBRID: number };
   event: {
     addListener(target: KakaoMap, type: string, handler: (event: { latLng: KakaoLatLng }) => void): void;
     removeListener(target: KakaoMap, type: string, handler: (event: { latLng: KakaoLatLng }) => void): void;

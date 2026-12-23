@@ -3,15 +3,15 @@ import type { TripMode } from '../hooks/useTripMode';
 import { useI18n } from '../i18n/context';
 import { cn } from '../lib/cn';
 
-/** 헤더의 [☀️ 낮 여행 | 🌙 밤 여행] 전환 (좁은 화면에서는 아이콘만) */
-export function TripModeToggle({ mode, onChange }: { mode: TripMode; onChange: (mode: TripMode) => void }) {
+/** 헤더의 [☀️ 낮 여행 | 🌙 밤 여행] 전환 */
+export function TripModeToggle({ mode, onChange, className }: { mode: TripMode; onChange: (mode: TripMode) => void; className?: string }) {
   const { t } = useI18n();
   const options: ReadonlyArray<{ id: TripMode; label: string; icon: typeof Sun }> = [
     { id: 'day', label: t.night.day, icon: Sun },
     { id: 'night', label: t.night.night, icon: Moon },
   ];
   return (
-    <div role="group" aria-label={t.night.toggleAria} className="flex shrink-0 rounded-full bg-white p-0.5 shadow-xs ring-1 ring-slate-200">
+    <div role="group" aria-label={t.night.toggleAria} className={cn('flex shrink-0 rounded-full bg-white p-0.5 shadow-xs ring-1 ring-slate-200', className)}>
       {options.map(({ id, label, icon: Icon }) => {
         const active = id === mode;
         return (
@@ -22,16 +22,16 @@ export function TripModeToggle({ mode, onChange }: { mode: TripMode; onChange: (
             title={label}
             onClick={() => onChange(id)}
             className={cn(
-              'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
+              'inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
               active
                 ? id === 'day'
-                  ? 'bg-amber-400 text-white shadow-sm'
+                  ? 'bg-[#fbbf24] text-[#451a03] shadow-sm'
                   : 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900',
+                : 'text-slate-600 hover:text-slate-900',
             )}
           >
             <Icon aria-hidden className={cn('size-3.5', active && id === 'night' && 'fill-white/30')} strokeWidth={2.5} />
-            <span className="sr-only sm:not-sr-only">{label}</span>
+            {label}
           </button>
         );
       })}

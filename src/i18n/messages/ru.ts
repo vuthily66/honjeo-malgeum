@@ -171,12 +171,13 @@ export const ru: Messages = {
   },
   map: {
     title: 'Карта погоды Чеджу',
-    hint: 'Нажмите на район или метку — ниже появится погода по местам',
+    hint: 'Нажмите на район — ниже появятся погода и рекомендуемые места',
+    spotsHere: 'Рекомендуемые места',
+    normalView: 'Карта',
+    satelliteView: 'Спутник',
     aria: 'Карта погоды 6 районов Чеджу',
     showDetail: 'Погода по местам',
-    selected: 'Выбранный район',
     legendRoute: 'Рекомендуемый маршрут',
-    legendCctv: 'Есть CCTV',
     pinLabel: (p: { name: string; cond: string; temp: number; wind: number; precip: string }) =>
       `${p.name}: ${p.cond}, температура ${p.temp}°C, ветер ${p.wind}m/s, ${lcFirst(p.precip)}`,
     pinCurrent: 'Район отправления',
@@ -402,7 +403,7 @@ export const ru: Messages = {
 
   spotInfo: {
     hours: 'Часы',
-    duration: 'На посещение',
+    duration: 'На визит',
     minutes: (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ''}` : `${m} мин`),
     parkingLabel: 'Парковка',
     parking: { free: 'Бесплатная парковка', paid: 'Платная парковка', none: 'Трудно припарковаться' },
@@ -507,6 +508,11 @@ export const ru: Messages = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: 'Делитесь небом, которое путешественники видят прямо сейчас',
+    langTitle: 'Выберите язык',
+    langLead: 'Его можно изменить на следующем экране.',
+    langNext: 'Далее',
+    gateTitle: 'В солнечный Чеджу с',
+    gateOr: 'или',
     gateLead: 'Узнайте, где на Чеджу сейчас ясно. Войдите, чтобы делиться сообщениями с другими путешественниками.',
     gateSkip: 'Смотреть без входа',
     gateChecking: 'Выполняется вход…',

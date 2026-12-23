@@ -150,12 +150,13 @@ export const en: Messages = {
   },
   map: {
     title: 'Jeju weather at a glance',
-    hint: 'Tap an area or pin to see the weather at each spot below',
+    hint: 'Tap an area to see its weather and suggested spots below',
+    spotsHere: 'Suggested spots',
+    normalView: 'Map',
+    satelliteView: 'Satellite',
     aria: 'Weather map of Jeju’s 6 areas',
     showDetail: 'See spot weather',
-    selected: 'Selected area',
     legendRoute: 'Suggested route',
-    legendCctv: 'CCTV available',
     pinLabel: (p: { name: string; cond: string; temp: number; wind: number; precip: string }) =>
       `${p.name}: ${p.cond}, ${p.temp} degrees, wind ${p.wind}m/s, ${p.precip}`,
     pinCurrent: 'Starting area',
@@ -479,6 +480,11 @@ export const en: Messages = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: 'See and share the sky travelers are looking at right now',
+    langTitle: 'Choose your language',
+    langLead: 'You can change it again on the next screen.',
+    langNext: 'Next',
+    gateTitle: 'Find sunny Jeju with',
+    gateOr: 'or',
     gateLead: 'Find where it’s clear in Jeju right now. Log in to share weather reports with other travelers.',
     gateSkip: 'Browse without logging in',
     gateChecking: 'Signing you in…',

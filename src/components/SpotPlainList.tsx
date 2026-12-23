@@ -1,9 +1,13 @@
-import { Cctv } from 'lucide-react';
 import type { RegionId } from '../types/weather';
 import { REGIONS, spotsOf, type Spot } from '../data/jeju';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
+import { spotPhoto } from '../data/photos';
+import { CATEGORY_STYLES } from '../lib/styles';
+import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoLink } from './KakaoRoute';
+import { CardButtonRow, CctvButton } from './SpotActions';
+import { SpotCardFrame } from './SpotCardFrame';
 
 interface SpotPlainListProps {
   regionId: RegionId;
@@ -36,25 +40,28 @@ export function SpotPlainList({ regionId, onSelectRegion, onOpenCctv }: SpotPlai
         {place.regionName(regionId)}
       </h2>
       <p className="mt-0.5 text-sm text-slate-600">{t.data.spotsOnly}</p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-        {spotsOf(regionId).map((spot) => (
-          <li key={spot.id} className="flex flex-col rounded-2xl p-4 ring-1 ring-slate-200">
-            <p className="text-xs font-bold text-slate-500">{t.category[spot.category]}</p>
-            <h3 className="font-extrabold text-slate-900">{place.spotName(spot.id)}</h3>
-            <p className="mt-1 flex-1 text-sm text-slate-600">{place.spot(spot.id).description}</p>
-            <div className="mt-3 grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                onClick={() => onOpenCctv(spot)}
-                className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-white px-2 py-2 text-center text-xs font-bold leading-tight text-sky-700 ring-1 ring-sky-200 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-              >
-                <Cctv aria-hidden className="size-3.5 shrink-0 text-rose-500" />
-                CCTV
-              </button>
-              <KakaoLink name={spot.name} position={spot.position} compact />
-            </div>
-          </li>
-        ))}
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {spotsOf(regionId).map((spot) => {
+          const text = place.spot(spot.id);
+          const category = CATEGORY_STYLES[spot.category];
+          return (
+            <li key={spot.id}>
+              <SpotCardFrame
+                photo={spotPhoto(spot.id, spot.regionId)}
+                category={{ icon: category.icon, label: t.category[spot.category], chip: category.chip }}
+                name={text.name}
+                description={text.description}
+                actions={
+                  <CardButtonRow>
+                    <CctvButton onClick={() => onOpenCctv(spot)} />
+                    <KakaoLink name={spot.name} position={spot.position} compact />
+                    <DirectionsMenu name={spot.name} position={spot.position} compact />
+                  </CardButtonRow>
+                }
+              />
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
