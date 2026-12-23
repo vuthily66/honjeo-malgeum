@@ -34,7 +34,7 @@ const SERVICES = {
   // 공공데이터포털 인증키는 계정마다 하나라서, 같은 계정으로 TourAPI 활용신청을 했다면 기상청 키를 그대로 씁니다.
   tour: {
     upstream: 'https://apis.data.go.kr',
-    allow: /^\/B551011\/KorService2\/(searchFestival2|searchKeyword2|detailIntro2)$/,
+    allow: /^\/B551011\/KorService2\/(searchFestival2|searchKeyword2|detailIntro2|detailInfo2)$/,
     keyParam: 'serviceKey',
     envNames: ['TOUR_API_KEY', 'KMA_API_KEY', 'VITE_KMA_API_KEY'],
     // 행사 목록은 하루에 몇 번 바뀌지 않으므로 오래 캐시
