@@ -2,14 +2,15 @@ import type { Lang } from '../i18n/types';
 import { JEJU_REGION_GRID, latLngToKmaGrid } from '../services/weatherApi';
 import { DEMO } from './demo';
 import { parseFavorite, type AlertSettings, type FavoriteKey } from './favorites';
+import { VAPID_PUBLIC_KEY } from './pushKey';
 import { daySpot, nightSpot } from './search';
 
 /**
  * 앱을 닫아도 오는 알림 (서버 푸시) — supabase/PUSH-SETUP.md
  * 켠 사람만 알림 주소·찜한 곳·설정·언어를 Supabase에 저장하고, 끄면 바로 지웁니다. 로그인과 이어지지 않습니다.
- * VITE_VAPID_PUBLIC_KEY 와 Supabase 설정이 모두 있을 때만 켜집니다. (이 키는 브라우저에 공개되는 키)
+ * 공개 키(pushKey.ts)와 Supabase 설정이 모두 있을 때만 켜집니다.
  */
-const VAPID_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY?.trim() ?? '';
+const VAPID_KEY: string = VAPID_PUBLIC_KEY;
 const URL_ = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, '') ?? '';
 const KEY = import.meta.env.VITE_SUPABASE_KEY?.trim() ?? '';
 const PUSH_ENABLED = VAPID_KEY !== '' && URL_ !== '' && KEY !== '' && !DEMO;

@@ -1,5 +1,5 @@
 -- 혼저맑음: 날씨 확인 예약 (오전 7시~오후 10시, 15분마다)
--- 먼저 supabase/PUSH-SETUP.md 의 1~4단계를 마친 뒤 SQL Editor에서 실행하세요. 다시 실행하면 같은 예약을 덮어씁니다.
+-- scripts/setup-push.mjs 가 실행합니다 (supabase/PUSH-SETUP.md). 다시 실행하면 같은 예약을 덮어씁니다.
 -- 비밀 값은 이 파일에 쓰지 않습니다. Vault에 넣은 weather_push_url · weather_push_secret 을 읽습니다.
 
 create extension if not exists pg_cron;
