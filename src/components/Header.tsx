@@ -74,7 +74,7 @@ export function Brand({ mobileStatus }: { mobileStatus?: ReactNode }) {
           <span className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">{t.common.appName}</span>
           {/* 영문 병기 (이름이 이미 로마자인 언어에서는 생략) */}
           {t.common.appName !== BRAND_LATIN && (
-            <span className={cn('text-[11px] font-bold uppercase tracking-wider text-sky-600', Boolean(mobileStatus) && 'hidden md:inline')}>{BRAND_LATIN}</span>
+            <span className={cn('text-2xs font-bold uppercase tracking-wider text-sky-600', Boolean(mobileStatus) && 'hidden md:inline')}>{BRAND_LATIN}</span>
           )}
         </h1>
         {mobileStatus && <div className="md:hidden">{mobileStatus}</div>}
@@ -136,7 +136,7 @@ function TrustBar({ snapshot, error, isLoading, onRefresh }: TrustBarProps) {
         <Clock aria-hidden className="size-3.5 text-slate-400" />
         <span className="sr-only">{t.header.nowTime}</span>
         <LiveClock className="tabular-nums" />
-        <span className="text-slate-400">KST</span>
+        <span className="text-slate-500">KST</span>
       </span>
 
       {snapshot && (

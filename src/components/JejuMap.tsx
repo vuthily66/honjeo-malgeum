@@ -556,7 +556,7 @@ export function JejuMap({
         {sunPoint && sunnyRoute && mePoint && (
           <span
             className={cn(
-              'pointer-events-none absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-tight transition-[scale] duration-700 [scale:var(--pin-scale)] sm:rounded-xl sm:px-2.5 sm:py-1 sm:text-[11px]',
+              'pointer-events-none absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-2xs font-bold leading-tight transition-[scale] duration-700 [scale:var(--pin-scale)] sm:rounded-xl sm:px-2.5 sm:py-1 sm:text-2xs',
               DARK_GLASS,
             )}
             style={{

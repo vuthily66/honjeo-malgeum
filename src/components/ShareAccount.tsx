@@ -44,7 +44,7 @@ export function ShareAccount({ share, onToast }: { share: ShareState; onToast: (
           >
             {t.share.kakao}
           </button>
-          <p className="mt-2 text-[11px] leading-snug text-slate-500">
+          <p className="mt-2 text-2xs leading-snug text-slate-500">
             {t.share.consent}{' '}
             <a className={LINK} href={withBase('terms.html')} target="_blank" rel="noopener">
               {t.share.terms}

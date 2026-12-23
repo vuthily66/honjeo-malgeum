@@ -102,7 +102,7 @@ export function SpotDetailPanel({
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wide text-sky-600">{t.detail.eyebrow}</p>
             <h2 id="detail-title" className="mt-1 text-2xl font-extrabold text-slate-900">
-              {region.name} <span className="text-base font-semibold text-slate-400">{region.direction}</span>
+              {region.name} <span className="text-base font-semibold text-slate-500">{region.direction}</span>
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">{region.description}</p>
           </div>
@@ -162,7 +162,7 @@ export function SpotDetailPanel({
                 >
                   {Icon && <Icon aria-hidden className="size-3.5" />}
                   {t.category[item]}
-                  <span className={cn('tabular-nums', active ? 'text-sky-100' : 'text-slate-400')}>{count}</span>
+                  <span className={cn('tabular-nums', active ? 'text-sky-100' : 'text-slate-500')}>{count}</span>
                 </button>
               );
             })}
@@ -224,7 +224,7 @@ export function SpotDetailPanel({
           )}
         </div>
 
-        <p className="mt-5 flex items-start gap-1.5 text-xs leading-relaxed text-slate-400">
+        <p className="mt-5 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
           <Info aria-hidden className="mt-px size-3.5 shrink-0" />
           {t.detail.footnote}
         </p>

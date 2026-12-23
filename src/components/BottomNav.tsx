@@ -46,15 +46,15 @@ export function BottomNav({ tab, chatOpen, onSelect }: BottomNavProps) {
                 aria-current={id !== 'ai' && active ? 'page' : undefined}
                 aria-pressed={id === 'ai' ? chatOpen : undefined}
                 className={cn(
-                  'flex size-full flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-bold leading-tight transition focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sky-500',
-                  active ? 'text-sky-600' : 'text-slate-400 active:text-slate-900',
+                  'flex size-full flex-col items-center justify-center gap-0.5 text-2xs font-bold leading-tight transition focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sky-500',
+                  active ? 'text-sky-600' : 'text-slate-500 active:text-slate-900',
                 )}
               >
                 {/* TravelSafe 탭 바: 고른 탭은 파랗게 채운 아이콘 + 작은 점 */}
                 <span className="relative grid h-7 w-12 place-items-center">
                   <Icon aria-hidden className={cn('size-6 transition', active && 'fill-sky-100')} strokeWidth={active ? 2.4 : 2} />
                 </span>
-                <span className={cn('max-w-full truncate', active ? 'font-extrabold' : 'font-semibold')}>{t.nav[id]}</span>
+                <span className={cn('max-w-full truncate max-sm:tracking-tighter max-sm:[&:lang(vi)]:tracking-[-0.08em]', active ? 'font-extrabold' : 'font-semibold')}>{t.nav[id]}</span>
                 <span aria-hidden className={cn('size-1 rounded-full transition', active ? 'bg-sky-600' : 'bg-transparent')} />
               </button>
             </li>

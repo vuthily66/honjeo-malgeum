@@ -361,7 +361,7 @@ function RouteStop({ label, regionId, weather, night, highlight }: RouteStopProp
     >
       <WeatherIcon weather={weather} night={night} className="size-8 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[11px] font-bold text-slate-500">{label}</p>
+        <p className="truncate text-2xs font-bold text-slate-500">{label}</p>
         <p className="truncate font-extrabold text-slate-900">{place.regionName(regionId)}</p>
       </div>
       <div className="min-w-0 text-right">
@@ -428,7 +428,7 @@ function IslandOverview({ snapshot, currentId, night, onPick }: IslandOverviewPr
                 )}
               >
                 <WeatherIcon weather={weather} night={night} className="size-4 shrink-0" />
-                <span className="min-w-0 flex-1 truncate text-xs font-bold text-slate-800">
+                <span className="min-w-0 flex-1 text-xs font-bold leading-tight text-slate-800 [overflow-wrap:anywhere]">
                   {place.regionName(region.id)}
                   {region.id === currentId && <span className="ml-1 text-blue-600">({t.common.current})</span>}
                 </span>

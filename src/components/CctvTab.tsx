@@ -41,7 +41,7 @@ export function CctvTab({ snapshot, night, onOpen }: CctvTabProps) {
           <h3 className="mb-2 flex items-center gap-1.5 text-sm font-extrabold text-slate-700">
             <Icon aria-hidden className="size-4 text-sky-600" />
             {t.cctvTab[key]}
-            <span className="font-semibold text-slate-400">{cams.length}</span>
+            <span className="font-semibold text-slate-500">{cams.length}</span>
           </h3>
           <ul className="grid gap-2 sm:grid-cols-2">
             {cams.map((cam) => {
@@ -55,7 +55,7 @@ export function CctvTab({ snapshot, night, onOpen }: CctvTabProps) {
                     aria-label={t.cctvTab.open(name)}
                     className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-xs ring-1 ring-slate-200 transition active:scale-[0.99] active:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
                   >
-                    <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-slate-900 text-[10px] font-extrabold tracking-wide text-white">
+                    <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-slate-900 text-2xs font-extrabold tracking-wide text-white">
                       LIVE
                       <span aria-hidden className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-red-500 motion-safe:animate-pulse" />
                     </span>

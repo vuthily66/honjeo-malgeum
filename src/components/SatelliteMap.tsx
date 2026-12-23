@@ -201,7 +201,7 @@ export function SatelliteMap({
           {me && (
             <Pin map={map} position={me} zIndex={8} passive>
               <span className="relative flex size-4">
-                <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#dc2626] px-2 py-0.5 text-[11px] font-extrabold text-[#ffffff] shadow-lg ring-1 ring-[#fecaca]">
+                <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#dc2626] px-2 py-0.5 text-2xs font-extrabold text-[#ffffff] shadow-lg ring-1 ring-[#fecaca]">
                   {t.map.me}
                 </span>
                 <span className="absolute -inset-2 rounded-full border-2 border-[#ef4444]/70 motion-safe:animate-ping" />
@@ -321,7 +321,7 @@ function AccuracyCircle({ map, position: [lat, lng], radius }: { map: KakaoMap; 
 
 function RoutePill({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#0f172a]/85 px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#ffffff] ring-1 ring-[#ffffff]/30">
+    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#0f172a]/85 px-2 py-0.5 text-2xs font-bold tabular-nums text-[#ffffff] ring-1 ring-[#ffffff]/30">
       <Car aria-hidden className="size-3" />
       {children}
     </span>
@@ -363,7 +363,7 @@ function RegionBadge({
       style={{ borderBottomColor: MAP_TONE_COLORS[weather.tone][1] }}
     >
       {(tag || minutes) && (
-        <span className="absolute bottom-full mb-0.5 whitespace-nowrap rounded-full bg-[#0f172a]/90 px-1.5 py-px text-[10px] font-extrabold text-[#ffffff]">
+        <span className="absolute bottom-full mb-0.5 whitespace-nowrap rounded-full bg-[#0f172a]/90 px-1.5 py-px text-2xs font-extrabold text-[#ffffff]">
           {[tag, minutes].filter(Boolean).join(' · ')}
         </span>
       )}
@@ -371,7 +371,7 @@ function RegionBadge({
         <WeatherIcon weather={weather} night={night} className="size-4 sm:size-6" />
         <span className="text-sm font-black leading-none tabular-nums sm:text-xl">{Math.round(weather.temp)}°</span>
       </span>
-      <span className="whitespace-nowrap text-[10px] font-extrabold leading-tight sm:text-xs">{name}</span>
+      <span className="whitespace-nowrap text-2xs font-extrabold leading-tight sm:text-xs">{name}</span>
     </button>
   );
 }

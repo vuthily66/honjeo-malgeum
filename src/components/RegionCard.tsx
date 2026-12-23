@@ -63,7 +63,7 @@ export function RegionCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-extrabold text-slate-900 sm:text-base">{name}</h3>
-          <p className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">{text.direction}</p>
+          <p className="truncate text-2xs font-medium text-slate-500 sm:text-xs">{text.direction}</p>
         </div>
         <button
           type="button"
@@ -105,15 +105,15 @@ export function RegionCard({
 
       <div className="mt-3 flex flex-wrap gap-1">
         {isCurrent && (
-          <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{t.regionCard.currentBadge}</span>
+          <span className="rounded-full bg-blue-600 px-2 py-0.5 text-2xs font-extrabold text-white">{t.regionCard.currentBadge}</span>
         )}
         {isRecommended && (
-          <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
+          <span className="rounded-full bg-amber-400 px-2 py-0.5 text-2xs font-extrabold text-amber-950">
             {t.regionCard.recommendedBadge}
           </span>
         )}
         {!isCurrent && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-600 ring-1 ring-slate-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-2xs font-bold text-slate-600 ring-1 ring-slate-200">
             <Car aria-hidden className="size-3" />
             {t.common.aboutMinutes(minutes)}
           </span>

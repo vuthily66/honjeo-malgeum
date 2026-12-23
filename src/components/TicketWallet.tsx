@@ -91,14 +91,14 @@ export function TicketCard({ ticket, withActions = false }: { ticket: Ticket; wi
     <article className={cn('overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-slate-200', used && 'opacity-75')}>
       <header className="flex items-start justify-between gap-2 bg-sky-50 px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-sky-700">
+          <p className="text-2xs font-bold text-sky-700">
             {place.regionName(ticket.regionId)} · {ticket.kind === 'night' ? '🌙' : '☀️'}
           </p>
           <h3 className="text-base font-extrabold leading-snug text-slate-900 [overflow-wrap:anywhere]">{name}</h3>
         </div>
         <span
           className={cn(
-            'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold',
+            'shrink-0 rounded-full px-2 py-0.5 text-2xs font-extrabold',
             used ? 'bg-slate-200 text-slate-600' : 'bg-emerald-600 text-white',
           )}
         >
@@ -121,10 +121,10 @@ export function TicketCard({ ticket, withActions = false }: { ticket: Ticket; wi
             </span>
           )}
         </div>
-        <p className="mt-2 text-[11px] font-semibold text-slate-500">
+        <p className="mt-2 text-2xs font-semibold text-slate-500">
           {t.tickets.ticketNo} <span className="font-mono font-bold tracking-wider text-slate-900">{ticket.code}</span>
         </p>
-        <p className="mt-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-amber-900">{t.tickets.demo}</p>
+        <p className="mt-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-2xs font-extrabold tracking-wide text-amber-900">{t.tickets.demo}</p>
       </div>
 
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 px-4 py-4 text-xs">

@@ -187,7 +187,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
               <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-800">
                 <LiveCctvPlayer key={current.url} cctv={current} className="size-full" />
 
-                <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5 font-mono text-[11px] text-white sm:text-xs">
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5 font-mono text-2xs text-white sm:text-xs">
                   <span className="inline-flex min-w-0 items-center gap-1.5 rounded bg-black/55 px-2 py-1">
                     <span className="size-2 shrink-0 rounded-full bg-red-500 motion-safe:animate-pulse" />
                     <b className="font-bold">LIVE</b>
@@ -197,7 +197,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                     <LiveClock />
                   </span>
                 </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 font-mono text-[11px] text-white sm:text-xs">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 font-mono text-2xs text-white sm:text-xs">
                   <span className="rounded bg-black/55 px-2 py-1">
                     CAM {String(index + 1).padStart(2, '0')}
                     {` · ${round1(weather.temp)}°C · ${round1(weather.windSpeed)}m/s`}
@@ -234,7 +234,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
               <section className="rounded-2xl border border-slate-200 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-extrabold text-slate-900">{t.cctv.readingsTitle}</h3>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-2xs font-bold text-emerald-700">
                     {t.cctv.readingsLive}
                   </span>
                 </div>
@@ -269,7 +269,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                 </h3>
                 <ol className="mt-3 space-y-2 text-sm text-slate-700">
                   <li className="flex gap-2">
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-slate-900 text-[11px] font-bold text-white">
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-slate-900 text-2xs font-bold text-white">
                       1
                     </span>
                     <span>
@@ -279,7 +279,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                     </span>
                   </li>
                   <li className="flex gap-2">
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-slate-900 text-[11px] font-bold text-white">
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-slate-900 text-2xs font-bold text-white">
                       2
                     </span>
                     <span>
@@ -357,9 +357,9 @@ function CamSourceNote({ current, its }: { current: CctvInfo; its: ItsState }) {
 function Reading({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-xl bg-slate-50 px-3 py-2">
-      <dt className="text-[11px] font-semibold leading-tight text-slate-500">{label}</dt>
+      <dt className="text-2xs font-semibold leading-tight text-slate-500">{label}</dt>
       <dd className="text-sm font-extrabold tabular-nums text-slate-900">{value}</dd>
-      {sub && <dd className="text-[11px] text-slate-500">{sub}</dd>}
+      {sub && <dd className="text-2xs text-slate-500">{sub}</dd>}
     </div>
   );
 }

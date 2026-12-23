@@ -444,7 +444,7 @@ function FestivalList({
         </div>
       )}
 
-      <p className="mt-2 text-[11px] leading-snug text-slate-500">
+      <p className="mt-2 text-2xs leading-snug text-slate-500">
         {t.festival.source}
         {lang !== 'ko' && !none && <> {t.festival.koreanNames}</>}
       </p>

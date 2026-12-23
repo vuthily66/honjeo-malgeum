@@ -291,7 +291,7 @@ function InfoPanel({ target, text, night, userLocation, onOpenCctv, onBook }: In
           {t.spotInfo.book}
         </button>
       )}
-      <p className="text-[11px] leading-relaxed text-slate-400">{t.spotInfo.sampleNote}</p>
+      <p className="text-2xs leading-relaxed text-slate-500">{t.spotInfo.sampleNote}</p>
     </div>
   );
 }
@@ -358,7 +358,7 @@ function TicketPanel({ target, currentId, currentWeather, now, onIssued }: Ticke
         <legend className="flex w-full items-center justify-between gap-2 text-sm font-extrabold text-slate-900">
           {t.booking.date}
           {isToday && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-2xs font-bold text-emerald-700 ring-1 ring-emerald-200">
               <Zap aria-hidden className="size-3" />
               {t.booking.todayBadge}
             </span>
@@ -376,7 +376,7 @@ function TicketPanel({ target, currentId, currentWeather, now, onIssued }: Ticke
                 )}
               >
                 <input type="radio" name={`${groupId}-date`} value={key} checked={active} onChange={() => setDate(key)} className="sr-only" />
-                <span className={cn('text-[11px] font-bold', active ? 'text-white/90' : index === 0 ? 'text-emerald-600' : 'text-slate-500')}>
+                <span className={cn('text-2xs font-bold', active ? 'text-white/90' : index === 0 ? 'text-emerald-600' : 'text-slate-500')}>
                   {index === 0 ? t.booking.today : ' '}
                 </span>
                 <span className="whitespace-nowrap text-xs font-extrabold">{format.day(key)}</span>
@@ -396,10 +396,10 @@ function TicketPanel({ target, currentId, currentWeather, now, onIssued }: Ticke
               <li key={type} className="flex items-center gap-3 px-3 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-slate-900">
-                    {label} <span className="text-[11px] font-semibold text-slate-500">{t.booking.typeAges[type]}</span>
+                    {label} <span className="text-2xs font-semibold text-slate-500">{t.booking.typeAges[type]}</span>
                   </p>
                   <p className="text-xs tabular-nums">
-                    <s className="text-slate-400">{format.won(price[type])}</s>{' '}
+                    <s className="text-slate-500">{format.won(price[type])}</s>{' '}
                     <strong className="font-extrabold text-slate-900">{format.won(appUnitPrice(price, type))}</strong>
                   </p>
                 </div>
@@ -451,7 +451,7 @@ function TicketPanel({ target, currentId, currentWeather, now, onIssued }: Ticke
                     <span className="text-rose-600">-{COUPON_OFF[id]}%</span>
                     <span
                       className={cn(
-                        'rounded-full px-1.5 py-px text-[10px] font-bold',
+                        'rounded-full px-1.5 py-px text-2xs font-bold',
                         !ok ? 'bg-slate-100 text-slate-500' : id === autoCoupon ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
                       )}
                     >

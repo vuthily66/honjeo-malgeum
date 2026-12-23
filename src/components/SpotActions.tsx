@@ -57,11 +57,11 @@ export function SpotFacts({ target, info, className }: { target: BookTarget; inf
     <dl className={cn('grid grid-cols-3 gap-1.5', className)}>
       {items.map(({ icon: Icon, label, value }) => (
         <div key={label} className="min-w-0 rounded-xl bg-slate-50 px-2 py-1.5">
-          <dt className="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+          <dt className="flex items-center gap-1 text-2xs font-semibold text-slate-500">
             <Icon aria-hidden className="size-3 shrink-0" />
             {label}
           </dt>
-          <dd className="mt-0.5 text-[11px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">{value}</dd>
+          <dd className="mt-0.5 text-2xs font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">{value}</dd>
         </div>
       ))}
     </dl>
@@ -92,8 +92,8 @@ export function PriceTag({ target, info, className }: { target: BookTarget; info
   }
   return (
     <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
-      <span className="text-[11px] font-semibold text-slate-500">{t.spotInfo.perAdult}</span>
-      <s className="text-xs font-semibold text-slate-400 tabular-nums">
+      <span className="text-2xs font-semibold text-slate-500">{t.spotInfo.perAdult}</span>
+      <s className="text-xs font-semibold text-slate-500 tabular-nums">
         <span className="sr-only">{t.spotInfo.regularPrice} </span>
         {format.won(price.adult)}
       </s>
@@ -101,9 +101,9 @@ export function PriceTag({ target, info, className }: { target: BookTarget; info
         <span className="sr-only">{t.spotInfo.appPrice} </span>
         {format.won(appUnitPrice(price, 'adult'))}
       </strong>
-      <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-extrabold text-white">{t.spotInfo.off(price.appOff)}</span>
+      <span className="rounded-full bg-rose-500 px-2 py-0.5 text-2xs font-extrabold text-white">{t.spotInfo.off(price.appOff)}</span>
       {couponOff && (
-        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200">
+        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-2xs font-bold text-amber-800 ring-1 ring-amber-200">
           {t.spotInfo.weatherCoupon(couponOff)}
         </span>
       )}

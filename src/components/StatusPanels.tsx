@@ -14,7 +14,7 @@ export function WeatherUnavailablePanel({ reason, onRetry, retrying }: { reason:
       </span>
       <p className="mt-4 text-lg font-extrabold text-slate-900">{t.status.unavailableTitle}</p>
       <p className="mt-1 max-w-sm text-sm leading-relaxed text-slate-500">{t.status.unavailableHint}</p>
-      <p className="mt-3 max-w-sm text-xs text-slate-400">{t.status.reason(reason)}</p>
+      <p className="mt-3 max-w-sm text-xs text-slate-500">{t.status.reason(reason)}</p>
       <button
         type="button"
         onClick={onRetry}

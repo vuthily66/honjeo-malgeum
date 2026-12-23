@@ -40,7 +40,7 @@ export function HomeIntro({ snapshot, currentId, recommendedId, nightTrip, onAsk
         <h2 id="home-title" className="mt-1 text-[1.85rem] font-extrabold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl">
           {nightTrip ? t.home.headlineNight1 : t.home.headline1}
           <br />
-          <span className="text-sunset">{nightTrip ? t.home.headlineNight2 : t.home.headline2}</span>
+          <span className="text-sunset-ink">{nightTrip ? t.home.headlineNight2 : t.home.headline2}</span>
         </h2>
       </div>
 
@@ -99,7 +99,7 @@ export function HomeIntro({ snapshot, currentId, recommendedId, nightTrip, onAsk
                     </span>
                   </span>
                   <span className="w-full truncate text-center text-xs font-bold text-slate-800">{name}</span>
-                  <span className="-mt-1 text-[11px] font-semibold tabular-nums text-slate-500">{Math.round(weather.temp)}°</span>
+                  <span className="-mt-1 text-2xs font-semibold tabular-nums text-slate-500">{Math.round(weather.temp)}°</span>
                 </button>
               </li>
             );

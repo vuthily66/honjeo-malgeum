@@ -47,7 +47,7 @@ export function AccuracyBar({ snapshot, regionId, myReports, now, onToast }: Acc
               onClick={() => report(kind)}
               aria-pressed={active}
               className={cn(
-                'flex flex-col items-center gap-0.5 rounded-2xl px-1 py-2 text-[11px] font-bold leading-tight ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
+                'flex flex-col items-center gap-0.5 rounded-2xl px-1 py-2 text-2xs font-bold leading-tight ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
                 active ? 'bg-sky-600 text-white ring-sky-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50',
               )}
             >
