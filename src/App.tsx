@@ -8,7 +8,6 @@ import { LoadingPanel, NoticeBanner, WeatherUnavailablePanel } from './component
 import { useJejuWeather } from './hooks/useJejuWeather';
 import { useUserLocation } from './hooks/useUserLocation';
 import { useTripMode } from './hooks/useTripMode';
-import { NightSuggestion } from './components/TripModeToggle';
 import { useI18n } from './i18n/context';
 import { apiErrorText } from './i18n/labels';
 import { cn } from './lib/cn';
@@ -108,15 +107,6 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
         onTripModeChange={trip.setMode}
       />
       <main id="main" className="mx-auto max-w-7xl space-y-6 px-4 py-4 sm:px-6 md:py-6 lg:px-8">
-        {trip.suggestNight && (
-          <NightSuggestion
-            onAccept={() => {
-              trip.setMode('night');
-              changeTab('home');
-            }}
-            onDismiss={trip.dismissSuggestion}
-          />
-        )}
         {/* 받아 둔 날씨는 있는데 최신 날씨를 다시 불러오지 못한 경우: 마지막 관측값을 보여 주며 알림 */}
         {snapshot && error && (
           <NoticeBanner reason={apiErrorText(error.code, error.reason, t)} onRetry={refresh} />

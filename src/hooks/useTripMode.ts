@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isEveningOnDevice } from '../lib/nightLogic';
-import { useNow } from './useNow';
 
 export type TripMode = 'day' | 'night';
 
 const MODE_KEY = 'jeju-weather-escape:trip-mode';
-const DISMISS_KEY = 'jeju-weather-escape:night-suggest-dismissed';
 const THEME_COLOR: Record<TripMode, string> = { day: '#0EA5E9', night: '#0B1224' };
 
 /**
  * 지금이 어느 ‘시간대 묶음’인지: 같은 날 낮 / 그날 저녁(다음 날 새벽 5시까지).
- * 고른 모드와 ‘제안 닫기’는 이 묶음 안에서만 유지됩니다 → 어젯밤 켠 밤 모드가 아침까지 남지 않게.
+ * 고른 모드는 이 묶음 안에서만 유지됩니다 → 어젯밤 켠 밤 모드가 아침까지 남지 않게.
  */
 function periodKey(date: Date): string {
   const evening = isEveningOnDevice(date);
@@ -42,24 +40,15 @@ function initialMode(): TripMode {
 
 /**
  * ☀️ 낮 여행 / 🌙 밤 여행.
- * - 기기 시계로 18:00~05:00에는 밤 여행 모드를 제안합니다 (자동으로 바꾸지는 않음).
+ * - 모드는 사용자가 헤더에서 직접 고릅니다 (자동으로 바꾸지 않음).
  * - 밤 여행이면 <html class="night-trip">으로 Deep Navy 색상표를 켭니다 (src/index.css).
  */
 export function useTripMode() {
   const [mode, setModeState] = useState<TripMode>(initialMode);
-  const now = useNow(60_000);
-  const period = periodKey(now);
-  const [dismissed, setDismissed] = useState<string | null>(() => readStored<string>(DISMISS_KEY));
 
   const setMode = useCallback((next: TripMode) => {
     setModeState(next);
     writeStored(MODE_KEY, { mode: next, period: periodKey(new Date()) });
-  }, []);
-
-  const dismissSuggestion = useCallback(() => {
-    const key = periodKey(new Date());
-    setDismissed(key);
-    writeStored(DISMISS_KEY, key);
   }, []);
 
   useEffect(() => {
@@ -68,6 +57,5 @@ export function useTripMode() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[mode]);
   }, [mode]);
 
-  const suggestNight = mode === 'day' && isEveningOnDevice(now) && dismissed !== period;
-  return { mode, setMode, suggestNight, dismissSuggestion };
+  return { mode, setMode };
 }
