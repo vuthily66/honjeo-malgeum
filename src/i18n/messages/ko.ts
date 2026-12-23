@@ -586,7 +586,7 @@ export const ko = {
   share: {
     subtitle: '여행자들이 지금 보고 있는 하늘을 함께 나눠요',
     langTitle: '언어를 골라 주세요',
-    langLead: '다음 화면에서 다시 바꿀 수 있어요.',
+    langLead: '나중에 앱에서 다시 바꿀 수 있어요.',
     langNext: '다음',
     gateTitle: '맑은 제주로 떠나는',
     gateOr: '또는',

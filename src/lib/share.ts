@@ -160,7 +160,7 @@ let guest = (() => {
   }
 })();
 
-/** 로그인 없이 둘러보기. 다음에 열 때도 첫 화면을 건너뜁니다 */
+/** 로그인 없이 둘러보기. 다음에 열 때는 로그인 화면을 건너뜁니다 */
 export function continueAsGuest() {
   guest = true;
   try {
