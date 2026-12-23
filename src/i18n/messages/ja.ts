@@ -493,6 +493,44 @@ export const ja: Messages = {
 
   /** 💬 コミュニティ天気レポート · ☀️ マルグムポイント (DEMO) */
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
+  /** 언어 선택 다음의 제주 지도 퍼즐 */
+  puzzle: {
+    title: '済州の地図を完成させよう',
+    lead: 'ピースを地図へドラッグするか、ピースをタップしてから場所をタップしてください。',
+    tapPlace: (name: string) => `${name}：地図の場所をタップしてください`,
+    wrong: ({ name, dir }: { name: string; dir: string }) => `おしい！${name} → ${dir}`,
+    doneTitle: '済州の地図が完成！🎉',
+    doneLead: '次は地図で現在地を探しましょう。',
+    hereLead: '済州の東西南北がわかりましたね。',
+    finding: '現在地を探しています。確認が出たら位置情報を許可してください。',
+    youAreHere: '現在地',
+    sample: '例の位置',
+    sampleNote: 'そのため、例として済州空港にピンを立てました。',
+    problem: {
+      outside: '現在、済州島の外にいます。',
+      denied: '位置情報の許可がオフです。',
+      unsupported: 'このブラウザは位置情報に対応していません。',
+      failed: '現在地を取得できませんでした。',
+      rough: '位置の誤差が大きすぎます。',
+    },
+    go: 'この地域の天気・名所を見る',
+    retry: '現在地を探し直す',
+    again: 'もう一度',
+    skip: 'スキップ',
+    boardAria: '済州島の地図',
+    trayAria: 'パズルのピース',
+    loading: '天気を読み込んでいます…',
+    noWeather: '今は天気を取得できませんでした。',
+    wind: (ms: number) => `風速${ms}m`,
+    zones: {
+      north: { name: '済州市', dir: '北', spots: '空港、東門市場' },
+      east: { name: '城山・旧左', dir: '東', spots: '城山日出峰、牛島' },
+      south: { name: '西帰浦', dir: '南', spots: '中文、天地淵瀑布' },
+      west: { name: '涯月・翰林', dir: '西', spots: '挟才ビーチ、涯月カフェ通り' },
+      center: { name: '漢拏山', dir: '中央', spots: '霊室、1100高地' },
+    },
+  },
+
   share: {
     subtitle: '旅行者が今見ている空をみんなで共有',
     langTitle: '言語を選んでください',

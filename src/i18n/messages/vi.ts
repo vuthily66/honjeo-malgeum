@@ -510,6 +510,44 @@ export const vi: Messages = {
 
   /** 💬 Báo cáo thời tiết cộng đồng · ☀️ Điểm Malgeum (DEMO) */
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
+  /** 언어 선택 다음의 제주 지도 퍼즐 */
+  puzzle: {
+    title: 'Ghép bản đồ Jeju',
+    lead: 'Kéo mảnh ghép vào bản đồ, hoặc chạm mảnh ghép rồi chạm vị trí của nó.',
+    tapPlace: (name: string) => `${name}: chạm vào vị trí trên bản đồ`,
+    wrong: ({ name, dir }: { name: string; dir: string }) => `Chưa đúng. ${name} → ${dir}`,
+    doneTitle: 'Hoàn thành bản đồ Jeju! 🎉',
+    doneLead: 'Giờ hãy tìm vị trí của bạn trên bản đồ.',
+    hereLead: 'Giờ bạn đã nắm được bốn hướng của Jeju.',
+    finding: 'Đang tìm vị trí của bạn. Nếu được hỏi, hãy cho phép dùng vị trí.',
+    youAreHere: 'Bạn đang ở đây',
+    sample: 'Vị trí ví dụ',
+    sampleNote: 'Vì vậy ghim ví dụ được đặt ở sân bay Jeju.',
+    problem: {
+      outside: 'Bạn đang ở ngoài đảo Jeju.',
+      denied: 'Quyền vị trí đang tắt.',
+      unsupported: 'Trình duyệt này không hỗ trợ định vị.',
+      failed: 'Không tìm được vị trí của bạn.',
+      rough: 'Vị trí quá thiếu chính xác.',
+    },
+    go: 'Xem thời tiết và điểm đến ở đây',
+    retry: 'Tìm lại vị trí',
+    again: 'Ghép lại',
+    skip: 'Bỏ qua',
+    boardAria: 'Bản đồ đảo Jeju',
+    trayAria: 'Các mảnh ghép',
+    loading: 'Đang tải thời tiết…',
+    noWeather: 'Hiện không tải được thời tiết.',
+    wind: (ms: number) => `Gió ${ms} m/s`,
+    zones: {
+      north: { name: 'Thành phố Jeju', dir: 'Bắc', spots: 'sân bay, chợ Dongmun' },
+      east: { name: 'Seongsan·Gujwa', dir: 'Đông', spots: 'Seongsan Ilchulbong, đảo Udo' },
+      south: { name: 'Seogwipo', dir: 'Nam', spots: 'Jungmun, thác Cheonjiyeon' },
+      west: { name: 'Aewol·Hallim', dir: 'Tây', spots: 'biển Hyeopjae, phố cà phê Aewol' },
+      center: { name: 'Núi Hallasan', dir: 'Giữa', spots: 'Yeongsil, cao nguyên 1100' },
+    },
+  },
+
   share: {
     subtitle: 'Cùng chia sẻ bầu trời mà du khách đang nhìn thấy',
     langTitle: 'Chọn ngôn ngữ của bạn',

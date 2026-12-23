@@ -251,3 +251,85 @@ export function locateRegion(position: LatLng): RegionId | null {
   }
   return null;
 }
+
+/* ───────── 첫 화면 지도 퍼즐 (5조각) ─────────
+ * 여섯 권역을 관광객이 외우기 쉬운 동서남북 네 조각으로 묶고,
+ * 가운데 한라산을 한 조각으로 둡니다. 남쪽은 서귀포·중문 + 표선·남원.
+ */
+export type PuzzleId = 'north' | 'east' | 'south' | 'west' | 'center';
+
+/** 가운데 한라산 조각. 바깥 조각 이름이 들어갈 자리가 남게 권역 타원보다 조금 작게 */
+const HALLA_PIECE: Point[] = Array.from({ length: 48 }, (_, i) => {
+  const { cx, cy, rx, ry, rotate } = HALLA_ELLIPSE;
+  const turn = (i / 48) * Math.PI * 2;
+  const tilt = (rotate * Math.PI) / 180;
+  const x = rx * 0.8 * Math.cos(turn);
+  const y = ry * 0.8 * Math.sin(turn);
+  return { x: cx + x * Math.cos(tilt) - y * Math.sin(tilt), y: cy + x * Math.sin(tilt) + y * Math.cos(tilt) };
+});
+
+const PUZZLE_POLYGONS: Record<PuzzleId, Point[]> = {
+  north: ZONE_POLYGONS['jeju-city'].map(project),
+  east: ZONE_POLYGONS['seongsan-gujwa'].map(project),
+  south: (
+    [CENTER, ...E_EDGE, [33.28, FAR_E], [FAR_S, FAR_E], [FAR_S, FAR_W], [33.264, FAR_W], ...reversed(W_EDGE)] as LatLng[]
+  ).map(project),
+  west: ZONE_POLYGONS['aewol-hallim'].map(project),
+  center: HALLA_PIECE,
+};
+
+const COAST_POINTS = COASTLINE.map(project);
+
+function pieceBox(polygon: Point[]) {
+  // 조각의 테두리 = 조각 안에 드는 해안선(우도 포함) + 섬 안에 있는 자른 선의 꼭짓점
+  const points = [
+    ...[...COAST_POINTS, ...UDO.map(project)].filter((p) => insidePolygon(p, polygon)),
+    ...polygon.filter((p) => insidePolygon(p, COAST_POINTS)),
+    centerPoint,
+  ];
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const pad = 14;
+  const x = Math.min(...xs) - pad;
+  const y = Math.min(...ys) - pad;
+  return { x, y, width: Math.max(...xs) + pad - x, height: Math.max(...ys) + pad - y };
+}
+
+export interface PuzzlePiece {
+  id: PuzzleId;
+  path: string;
+  box: { x: number; y: number; width: number; height: number };
+  /** 그림·이름을 놓는 자리 */
+  mark: Point;
+}
+
+const PUZZLE_MARKS: Record<PuzzleId, LatLng> = {
+  north: [33.475, 126.54],
+  east: [33.455, 126.81],
+  south: [33.275, 126.56],
+  west: [33.375, 126.315],
+  center: CENTER,
+};
+
+export const PUZZLE_PIECES: readonly PuzzlePiece[] = (['north', 'east', 'south', 'west', 'center'] as const).map((id) => ({
+  id,
+  path: `${PUZZLE_POLYGONS[id].map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('')}Z`,
+  box: pieceBox(PUZZLE_POLYGONS[id]),
+  mark: project(PUZZLE_MARKS[id]),
+}));
+
+/** 지도 위 한 점(SVG 좌표)이 어느 조각 자리인지 */
+export function puzzleAt(point: Point): PuzzleId | null {
+  if (insidePolygon(point, HALLA_PIECE)) return 'center'; // 가운데는 바깥 조각 위에 놓임
+  return PUZZLE_PIECES.find(({ id }) => insidePolygon(point, PUZZLE_POLYGONS[id]))?.id ?? null;
+}
+
+/** 자석 거리(SVG 좌표): 조각 가운데가 제자리에서 이 안으로 들어오면 붙습니다 */
+export const SNAP_DISTANCE = 130;
+
+/** 끌어다 놓은 조각이 제자리에 붙는지: 자석 거리 안이고, 다른 조각 자리보다 제자리가 더 가까울 때. center = 놓은 조각 상자의 가운데 */
+export function snapsTo(piece: PuzzlePiece, center: Point): boolean {
+  const gap = ({ box }: PuzzlePiece) => Math.hypot(center.x - (box.x + box.width / 2), center.y - (box.y + box.height / 2));
+  const own = gap(piece);
+  return own <= SNAP_DISTANCE && PUZZLE_PIECES.every((other) => other === piece || gap(other) > own);
+}
