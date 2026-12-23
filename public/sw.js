@@ -41,6 +41,19 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** 날씨 변동 알림을 누르면 열려 있는 앱으로 (없으면 새로 열기) */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const open = windows.find((client) => client.frameType === 'top-level' && new URL(client.url).pathname.startsWith(BASE));
+      if (open) await open.focus();
+      else await self.clients.openWindow(BASE);
+    })(),
+  );
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;

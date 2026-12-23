@@ -37,6 +37,7 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
       category={{ icon: category.icon, label: t.category[spot.category], chip: category.chip }}
       badge={{ icon: Car, label: minutes === 0 ? t.spotCard.inRegion : t.common.byCar(minutes), chip: 'bg-white text-slate-700 ring-slate-200' }}
       verdict={{ label: `${SUITABILITY_EMOJI[assessment.level]} ${suitabilityText(assessment, t)}`, chip: SUITABILITY_STYLES[assessment.level].badge }}
+      favorite={`day:${spot.id}`}
       name={text.name}
       description={text.description}
       actions={

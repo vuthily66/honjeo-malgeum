@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
 import { REGIONS, REGION_BY_ID, SPOTS, SPOT_BY_ID, type Spot } from '../data/jeju';
 import { locateRegion } from '../data/jejuGeo';
@@ -14,7 +14,13 @@ import { useI18n } from '../i18n/context';
 import { useNow } from '../hooks/useNow';
 import type { TripMode } from '../hooks/useTripMode';
 import { NightEscape } from './NightEscape';
-import { AskBar, HomeGreeting } from './HomeIntro';
+import { HomeGreeting } from './HomeIntro';
+import { PlaceSearch, favoriteName } from './PlaceSearch';
+import { AlertToast, CHANGE_EMOJI, ChangesModal, FavoritesSheet } from './FavoritesSheet';
+import { useWeatherAlerts, type PlaceChange } from '../hooks/useWeatherAlerts';
+import { nightSpot, type SearchHit } from '../lib/search';
+import { useAlertSettings, useFavorites } from '../lib/favorites';
+import { showNotification } from '../lib/notify';
 import { SpotShowcase } from './SpotShowcase';
 import { useSpotWeather } from '../hooks/useSpotWeather';
 import { HeroEscape } from './HeroEscape';
@@ -31,7 +37,7 @@ import type { AppTab } from './BottomNav';
 import type { UserLocation, useUserLocation } from '../hooks/useUserLocation';
 import { nearestSunnySpot } from '../lib/userLocation';
 import { BookingContext, type BookingApi, type BookingTab } from '../hooks/useBooking';
-import type { BookTarget } from '../lib/booking';
+import { dayTarget, nightTarget, type BookTarget } from '../lib/booking';
 import { useTickets } from '../lib/tickets';
 import { BookingSheet } from './BookingSheet';
 import { TicketWallet } from './TicketWallet';
@@ -99,6 +105,13 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   // 관광지 상세·할인 티켓 예매 시트
   const [booking, setBooking] = useState<{ target: BookTarget; tab: BookingTab; key: number } | null>(null);
   const tickets = useTickets();
+  // 찜한 곳과 날씨 변동 알림
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [alertToast, setAlertToast] = useState<{ changes: PlaceChange[]; example: boolean } | null>(null);
+  const [alertModal, setAlertModal] = useState<{ changes: PlaceChange[]; example: boolean } | null>(null);
+  const favorites = useFavorites();
+  const { system: systemAlerts } = useAlertSettings();
+  const news = useWeatherAlerts(baseSnapshot);
 
   // 날씨 정확도 보정: 내 최근 제보(1시간) > 내 GPS 위치 격자 실황 > 권역 대표값
   const { location, problem, locating, locate: locateUser } = userLocation;
@@ -210,6 +223,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
 
   const bookingApi: BookingApi = {
     open: (target, bookingTab) => setBooking((previous) => ({ target, tab: bookingTab, key: (previous?.key ?? 0) + 1 })),
+    notify: setToast,
     currentId,
     currentWeather: snapshot?.regions[currentId] ?? null,
     userLocation: location,
@@ -220,6 +234,42 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
       showRegion(id);
     },
   };
+  const clearAlertToast = useCallback(() => setAlertToast(null), []);
+  const closeFavorites = useCallback(() => setFavoritesOpen(false), []);
+  const closeAlertModal = useCallback(() => setAlertModal(null), []);
+
+  // 찜한 곳의 날씨가 바뀜: 앱을 막 열었으면 창으로, 보고 있던 중이면 위쪽 알림으로, 다른 화면을 보는 중이면 기기 알림도
+  useEffect(() => {
+    if (!news) return;
+    const item = { changes: news.changes, example: false };
+    if (news.first && !booking && !cctvTarget && !favoritesOpen) setAlertModal(item);
+    else setAlertToast(item);
+    if (systemAlerts && document.hidden) {
+      const lines = news.changes.map(({ key, kind }) => `${CHANGE_EMOJI[kind]} ${favoriteName(key, place)}: ${t.alert.changes[kind]}`);
+      void showNotification(t.alert.changedTitle, lines.join('\n'));
+    }
+    // 새 소식이 왔을 때 한 번만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [news]);
+
+  const hitWeather = (hit: SearchHit): DerivedWeather | null =>
+    hit.kind === 'day' ? spotWeather(SPOT_BY_ID[hit.id]) : (snapshot?.regions[hit.regionId] ?? null);
+
+  /** 검색 결과·찜 목록에서 고른 곳: 지역은 지도와 목록으로, 관광지는 상세정보로 */
+  const openHit = (hit: SearchHit) => {
+    setFavoritesOpen(false);
+    setAlertModal(null);
+    const weather = hitWeather(hit);
+    const night = hit.kind === 'night' ? nightSpot(hit.id) : undefined;
+    if (hit.kind === 'region' || !weather) return showRegion(hit.regionId);
+    setPickedSelected(hit.regionId); // 그 관광지 격자의 날씨도 불러오게
+    bookingApi.open(night ? nightTarget(night, weather) : dayTarget(SPOT_BY_ID[hit.id], weather), 'info');
+  };
+
+  /** 예시 알림: 실제 날씨가 아니라는 ‘예시’ 표시를 붙임 */
+  const showExample = () =>
+    setAlertToast({ changes: [{ key: favorites[0] ?? 'day:yongduam', kind: 'rainStopped', at: new Date().toISOString() }], example: true });
+
   const clearToast = useCallback(() => setToast(null), []);
 
   /** 내 위치에서 직선거리로 가장 가까운 맑은 관광지 (지도 위 빨간 점 → ☀️ 점선) */
@@ -291,6 +341,10 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
 
   return (
     <BookingContext value={bookingApi}>
+      <div className={cn(tab === 'home' || tab === 'map' ? '' : 'hidden md:block')}>
+        <PlaceSearch night={night} weatherOf={hitWeather} onOpen={openHit} onAsk={askAssistant} onOpenFavorites={() => setFavoritesOpen(true)} />
+      </div>
+
       {/* 홈 순서: ① 지금 날씨 ② 추천 3가지 ③ 6개 권역 ④ 관광지 3곳 ⑤ 날씨 제보 */}
       <div className={cn(onTab('home'), 'space-y-3')}>
         <HomeGreeting nightTrip={tripMode === 'night'} />
@@ -350,7 +404,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             ))}
           {/* 날씨가 실제와 다를 때: 지금 하늘을 제보해 추천을 바로잡기 · 보정 중인 내용 */}
           {snapshot && <AccuracyBar snapshot={snapshot} regionId={currentId} myReports={myReports} now={now} onToast={setToast} />}
-          <AskBar onAsk={askAssistant} />
           <InstallCard />
         </div>
       </div>
@@ -406,7 +459,8 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
       {booking && snapshot && (
         <BookingSheet
           key={booking.key}
-          target={booking.target}
+          // 상세정보를 연 뒤에 그 관광지 격자의 날씨가 도착하면 바꿔 보여 줌
+          target={booking.target.kind === 'day' && SPOT_BY_ID[booking.target.id] ? dayTarget(SPOT_BY_ID[booking.target.id], spotWeather(SPOT_BY_ID[booking.target.id])!) : booking.target}
           initialTab={booking.tab}
           currentId={currentId}
           currentWeather={snapshot.regions[currentId]}
@@ -436,6 +490,22 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
         onShowSpots={showRegion}
         nightTrip={tripMode === 'night'}
         question={question}
+      />
+      {favoritesOpen && (
+        <FavoritesSheet night={night} weatherOf={hitWeather} onOpen={openHit} onClose={closeFavorites} onExample={showExample} />
+      )}
+      {alertModal && <ChangesModal {...alertModal} night={night} weatherOf={hitWeather} onOpen={openHit} onClose={closeAlertModal} />}
+      <AlertToast
+        changes={alertToast?.changes ?? null}
+        example={alertToast?.example ?? false}
+        onView={() => {
+          setBooking(null);
+          setCctvTarget(null);
+          setFavoritesOpen(false);
+          setAlertModal(alertToast);
+          setAlertToast(null);
+        }}
+        onDone={clearAlertToast}
       />
       <Toast message={toast} onDone={clearToast} />
     </BookingContext>
