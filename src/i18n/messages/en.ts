@@ -535,7 +535,7 @@ export const en: Messages = {
   share: {
     subtitle: 'See and share the sky travelers are looking at right now',
     langTitle: 'Choose your language',
-    langLead: 'You can change it again on the next screen.',
+    langLead: 'You can change it later in the app.',
     langNext: 'Next',
     gateTitle: 'Find sunny Jeju with',
     gateOr: 'or',

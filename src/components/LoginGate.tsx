@@ -6,6 +6,7 @@ import { cn } from '../lib/cn';
 import { withBase } from '../lib/basePath';
 import { onConsoleCommand, postToConsole } from '../lib/consoleBridge';
 import { LOGIN_ENABLED, continueAsGuest, startKakaoLogin, useLogin } from '../lib/share';
+import { markIntroSeen, needsIntro } from '../lib/intro';
 import { setStartRegion } from '../lib/startRegion';
 import { LANGUAGES } from '../i18n/types';
 import { PuzzleScreen } from './PuzzleScreen';
@@ -39,12 +40,23 @@ export function LoginGate({ children }: { children: ReactNode }) {
 
 function Gate({ children }: { children: ReactNode }) {
   const { status, notice } = useLogin();
-  if (status === 'in' || status === 'guest') return <>{children}</>;
-  return <Welcome checking={status === 'checking'} notice={notice} />;
+  const [intro, setIntro] = useState(needsIntro);
+  const known = status === 'in' || status === 'guest';
+  if (known && !intro) return <>{children}</>;
+  return (
+    <Welcome
+      checking={status === 'checking'}
+      notice={notice}
+      onIntroDone={() => {
+        markIntroSeen();
+        setIntro(false); // 이미 로그인했거나 둘러보던 사람은 로그인 화면 없이 바로 앱으로
+      }}
+    />
+  );
 }
 
 /** 언어 선택 → 제주 지도 퍼즐(건너뛸 수 있음) → 로그인. 카카오에서 돌아오는 중이거나 알릴 말이 있을 때만 로그인 화면부터 */
-function Welcome({ checking, notice }: { checking: boolean; notice: 'failed' | 'left' | null }) {
+function Welcome({ checking, notice, onIntroDone }: { checking: boolean; notice: 'failed' | 'left' | null; onIntroDone: () => void }) {
   const [step, setStep] = useState<'language' | 'puzzle' | 'login'>(checking || notice ? 'login' : 'language');
   // 로그인 화면에서 언어만 바꾸러 돌아온 경우에는 퍼즐을 다시 보여 주지 않음
   const [puzzleSeen, setPuzzleSeen] = useState(false);
@@ -54,6 +66,7 @@ function Welcome({ checking, notice }: { checking: boolean; notice: 'failed' | '
       setStartRegion(region);
       setPuzzleSeen(true);
       setStep('login');
+      onIntroDone();
     };
     return <PuzzleStep onLeave={leave} />;
   }

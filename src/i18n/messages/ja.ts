@@ -550,7 +550,7 @@ export const ja: Messages = {
   share: {
     subtitle: '旅行者が今見ている空をみんなで共有',
     langTitle: '言語を選んでください',
-    langLead: '次の画面でも変更できます。',
+    langLead: 'あとからアプリで変更できます。',
     langNext: '次へ',
     gateTitle: '晴れた済州へ出かけよう',
     gateOr: 'または',

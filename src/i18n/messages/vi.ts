@@ -567,7 +567,7 @@ export const vi: Messages = {
   share: {
     subtitle: 'Cùng chia sẻ bầu trời mà du khách đang nhìn thấy',
     langTitle: 'Chọn ngôn ngữ của bạn',
-    langLead: 'Bạn có thể đổi lại ở màn hình tiếp theo.',
+    langLead: 'Bạn có thể đổi lại sau trong app.',
     langNext: 'Tiếp tục',
     gateTitle: 'Đi tìm nắng Jeju cùng',
     gateOr: 'hoặc',

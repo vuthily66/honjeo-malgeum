@@ -536,7 +536,7 @@ export const zh: Messages = {
   share: {
     subtitle: '一起分享游客此刻看到的天空',
     langTitle: '请选择语言',
-    langLead: '在下一个画面还可以更改。',
+    langLead: '之后可以在应用里更改。',
     langNext: '下一步',
     gateTitle: '去寻找晴朗的济州',
     gateOr: '或',
