@@ -27,3 +27,4 @@ signing-key-info.txt
 *.apk
 
 .vercel
+supabase/.temp

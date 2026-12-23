@@ -4,7 +4,7 @@ import { REGION_BY_ID } from '../data/jeju';
 import { daySpot, nightSpot, type SearchHit } from './search';
 import type { PlaceRecord } from './weatherAlerts';
 
-/** 찜한 곳과 날씨 알림 설정 — 이 기기(localStorage)에만 저장하고 서버로 보내지 않습니다 */
+/** 찜한 곳과 날씨 알림 설정 — 이 기기(localStorage)에 저장. ‘앱을 닫아도 알림 받기’를 켠 사람만 서버에도 저장 (push.ts) */
 
 /** 'region:jeju-city' · 'day:yongduam' · 'night:olle-market' */
 export type FavoriteKey = `${SearchHit['kind']}:${string}`;
@@ -20,6 +20,8 @@ export interface AlertSettings {
   worse: boolean;
   /** 앱이 화면에 없을 때 휴대폰·PC 알림으로 */
   system: boolean;
+  /** 앱을 닫아도 서버가 보내는 알림으로 (push.ts) */
+  push: boolean;
 }
 
 function createStore<T>(key: string, parse: (value: unknown) => T) {
@@ -75,7 +77,7 @@ const favorites = createStore<readonly FavoriteKey[]>('jeju-weather-escape:favor
 );
 const settings = createStore<AlertSettings>('jeju-weather-escape:alerts', (value) => {
   const saved = (value ?? {}) as Partial<AlertSettings>;
-  return { on: saved.on === true, better: saved.better !== false, worse: saved.worse !== false, system: saved.system === true };
+  return { on: saved.on === true, better: saved.better !== false, worse: saved.worse !== false, system: saved.system === true, push: saved.push === true };
 });
 const records = createStore<Readonly<Record<string, PlaceRecord>>>('jeju-weather-escape:alert-states', (value) =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, PlaceRecord>) : {},

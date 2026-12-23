@@ -5,6 +5,7 @@ import type { SearchHit } from '../lib/search';
 import { parseFavorite, saveAlertSettings, useAlertRecords, useAlertSettings, useFavorites } from '../lib/favorites';
 import type { ChangeKind } from '../lib/weatherAlerts';
 import type { PlaceChange } from '../hooks/useWeatherAlerts';
+import { pushAvailable, pushPlaces, syncPush } from '../lib/push';
 import { askNotifyPermission, notifyPermission } from '../lib/notify';
 import { formatObservedAt } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -64,7 +65,7 @@ interface ListProps {
 
 /** 찜한 곳 목록 + 날씨 변동 알림 설정 */
 export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }: ListProps & { onExample: () => void }) {
-  const { t } = useI18n();
+  const { t, lang, place } = useI18n();
   const favorites = useFavorites();
   const records = useAlertRecords();
   const settings = useAlertSettings();
@@ -78,6 +79,25 @@ export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }:
     setPermission(result);
     saveAlertSettings({ system: result === 'granted' });
   };
+
+  const [push, setPush] = useState<'idle' | 'saving' | 'failed'>('idle');
+  const togglePush = async (next: boolean) => {
+    setPush('idle');
+    if (!next) return saveAlertSettings({ push: false }); // 서버에서 지우는 일은 usePushSync가
+    const result = await askNotifyPermission();
+    setPermission(result);
+    if (result !== 'granted') return;
+    setPush('saving');
+    try {
+      await syncPush({ settings: { ...settings, push: true }, lang, places: pushPlaces(favorites, (key) => favoriteName(key, place)) });
+      saveAlertSettings({ push: true });
+      setPush('idle');
+    } catch (error) {
+      console.warn('서버 알림을 켜지 못했어요', error);
+      setPush('failed');
+    }
+  };
+  const pushOn = settings.push && permission === 'granted' && pushAvailable();
 
   return (
     <Sheet title={t.fav.title} onClose={onClose}>
@@ -117,9 +137,18 @@ export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }:
               disabled={permission === 'unsupported'}
               onChange={(next) => void toggleSystem(next)}
             />
+            {pushAvailable() && (
+              <Switch
+                label={t.alert.push}
+                hint={permission === 'denied' ? t.alert.denied : push === 'failed' ? t.alert.pushFailed : t.alert.pushHint}
+                checked={pushOn}
+                disabled={push === 'saving'}
+                onChange={(next) => void togglePush(next)}
+              />
+            )}
           </div>
         )}
-        <p className="mt-2 text-xs leading-relaxed text-slate-600">{t.alert.note}</p>
+        <p className="mt-2 text-xs leading-relaxed text-slate-600">{settings.on && pushOn ? t.alert.notePush : t.alert.note}</p>
         <button
           type="button"
           onClick={onExample}

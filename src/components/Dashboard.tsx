@@ -18,6 +18,8 @@ import { HomeGreeting } from './HomeIntro';
 import { PlaceSearch, favoriteName } from './PlaceSearch';
 import { AlertToast, CHANGE_EMOJI, ChangesModal, FavoritesSheet } from './FavoritesSheet';
 import { useWeatherAlerts, type PlaceChange } from '../hooks/useWeatherAlerts';
+import { usePushSync } from '../hooks/usePushSync';
+import { pushAvailable } from '../lib/push';
 import { nightSpot, type SearchHit } from '../lib/search';
 import { useAlertSettings, useFavorites } from '../lib/favorites';
 import { showNotification } from '../lib/notify';
@@ -89,7 +91,7 @@ interface DashboardProps {
 
 /** 스냅샷 한 벌로 그리는 메인 화면 (데이터 모드가 바뀌면 key로 새로 마운트되어 선택 상태가 초기화됩니다) */
 export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, onChatOpenChange, userLocation, tripMode, weatherFallback }: DashboardProps) {
-  const { t, place } = useI18n();
+  const { t, place, lang } = useI18n();
   const now = useNow(60_000);
   const night = isNightAt(now);
 
@@ -110,8 +112,9 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   const [alertToast, setAlertToast] = useState<{ changes: PlaceChange[]; example: boolean } | null>(null);
   const [alertModal, setAlertModal] = useState<{ changes: PlaceChange[]; example: boolean } | null>(null);
   const favorites = useFavorites();
-  const { system: systemAlerts } = useAlertSettings();
+  const { system: systemAlerts, push: pushAlerts } = useAlertSettings();
   const news = useWeatherAlerts(baseSnapshot);
+  usePushSync(lang, (key) => favoriteName(key, place));
 
   // 날씨 정확도 보정: 내 최근 제보(1시간) > 내 GPS 위치 격자 실황 > 권역 대표값
   const { location, problem, locating, locate: locateUser } = userLocation;
@@ -244,7 +247,8 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
     const item = { changes: news.changes, example: false };
     if (news.first && !booking && !cctvTarget && !favoritesOpen) setAlertModal(item);
     else setAlertToast(item);
-    if (systemAlerts && document.hidden) {
+    // 서버 알림을 켰으면 같은 소식이 두 번 울리지 않게
+    if (systemAlerts && document.hidden && !(pushAlerts && pushAvailable())) {
       const lines = news.changes.map(({ key, kind }) => `${CHANGE_EMOJI[kind]} ${favoriteName(key, place)}: ${t.alert.changes[kind]}`);
       void showNotification(t.alert.changedTitle, lines.join('\n'));
     }
