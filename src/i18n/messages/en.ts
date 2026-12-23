@@ -494,6 +494,44 @@ export const en: Messages = {
 
   /** 💬 Community weather reports · ☀️ Malgeum Points (DEMO) */
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
+  /** 언어 선택 다음의 제주 지도 퍼즐 */
+  puzzle: {
+    title: 'Piece Jeju together',
+    lead: 'Drag a piece onto the map, or tap a piece and then its place.',
+    tapPlace: (name: string) => `${name}: tap its place on the map`,
+    wrong: ({ name, dir }: { name: string; dir: string }) => `Not quite. ${name} → ${dir}`,
+    doneTitle: 'You built Jeju! 🎉',
+    doneLead: 'Now let’s find you on the map.',
+    hereLead: 'Now you know your way around Jeju.',
+    finding: 'Finding you. If asked, please allow location access.',
+    youAreHere: 'You are here',
+    sample: 'Example',
+    sampleNote: 'So we placed an example pin at Jeju Airport.',
+    problem: {
+      outside: 'You’re outside Jeju right now.',
+      denied: 'Location access is off.',
+      unsupported: 'This browser can’t share your location.',
+      failed: 'We couldn’t find your location.',
+      rough: 'Your location was too imprecise.',
+    },
+    go: 'See weather and sights here',
+    retry: 'Find me again',
+    again: 'Play again',
+    skip: 'Skip',
+    boardAria: 'Map of Jeju',
+    trayAria: 'Puzzle pieces',
+    loading: 'Loading the weather…',
+    noWeather: 'We couldn’t load the weather right now.',
+    wind: (ms: number) => `Wind ${ms} m/s`,
+    zones: {
+      north: { name: 'Jeju City', dir: 'North', spots: 'airport, Dongmun Market' },
+      east: { name: 'Seongsan·Gujwa', dir: 'East', spots: 'Seongsan Ilchulbong, Udo' },
+      south: { name: 'Seogwipo', dir: 'South', spots: 'Jungmun, Cheonjiyeon Falls' },
+      west: { name: 'Aewol·Hallim', dir: 'West', spots: 'Hyeopjae Beach, Aewol cafés' },
+      center: { name: 'Hallasan', dir: 'Center', spots: 'Yeongsil, 1100 Highland' },
+    },
+  },
+
   share: {
     subtitle: 'See and share the sky travelers are looking at right now',
     langTitle: 'Choose your language',

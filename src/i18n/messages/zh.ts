@@ -495,6 +495,44 @@ export const zh: Messages = {
 
   /** 💬 社区天气报告 · ☀️ 晴天积分 (DEMO) */
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
+  /** 언어 선택 다음의 제주 지도 퍼즐 */
+  puzzle: {
+    title: '拼出济州地图',
+    lead: '把拼图拖到地图上，或先点拼图，再点它的位置。',
+    tapPlace: (name: string) => `${name}：请点地图上的位置`,
+    wrong: ({ name, dir }: { name: string; dir: string }) => `还不对。${name} → ${dir}`,
+    doneTitle: '济州地图完成！🎉',
+    doneLead: '现在来找找您在地图上的位置。',
+    hereLead: '济州的东南西北一目了然。',
+    finding: '正在查找您的位置。如有提示，请允许使用定位。',
+    youAreHere: '当前位置',
+    sample: '示例位置',
+    sampleNote: '因此以济州机场作为示例位置。',
+    problem: {
+      outside: '您目前不在济州岛。',
+      denied: '定位权限已关闭。',
+      unsupported: '此浏览器不支持定位。',
+      failed: '未能找到您的位置。',
+      rough: '定位误差过大。',
+    },
+    go: '查看这里的天气和景点',
+    retry: '重新定位',
+    again: '再拼一次',
+    skip: '跳过',
+    boardAria: '济州岛地图',
+    trayAria: '拼图块',
+    loading: '正在加载天气…',
+    noWeather: '暂时无法获取天气。',
+    wind: (ms: number) => `风速 ${ms} 米/秒`,
+    zones: {
+      north: { name: '济州市', dir: '北', spots: '机场、东门市场' },
+      east: { name: '城山·旧左', dir: '东', spots: '城山日出峰、牛岛' },
+      south: { name: '西归浦', dir: '南', spots: '中文、天地渊瀑布' },
+      west: { name: '涯月·翰林', dir: '西', spots: '挟才海滩、涯月咖啡街' },
+      center: { name: '汉拿山', dir: '中央', spots: '灵室、1100高地' },
+    },
+  },
+
   share: {
     subtitle: '一起分享游客此刻看到的天空',
     langTitle: '请选择语言',

@@ -5,6 +5,7 @@ import { locateRegion } from '../data/jejuGeo';
 import type { JejuCctv } from '../data/jejuCctv';
 import { haversineKm } from '../services/weatherApi';
 import { isNightAt } from '../lib/weatherLogic';
+import { getStartRegion } from '../lib/startRegion';
 import { pickDefaultCurrentRegion, recommend } from '../lib/recommend';
 import { spotOutlook } from '../lib/spotForecast';
 import { round1 } from '../lib/format';
@@ -88,7 +89,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
 
   // 직접 고른 ‘현재 위치’는 고를 당시의 GPS 권역(under)과 함께 기억: GPS 권역이 바뀌면 GPS가 우선
   const [pickedCurrent, setPickedCurrent] = useState<{ id: RegionId; under: RegionId | null } | null>(null);
-  const [pickedSelected, setPickedSelected] = useState<RegionId | null>(null);
+  const [pickedSelected, setPickedSelected] = useState<RegionId | null>(getStartRegion);
   const [cctvTarget, setCctvTarget] = useState<CctvTarget | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // 홈 검색창 → AI 도우미 질문

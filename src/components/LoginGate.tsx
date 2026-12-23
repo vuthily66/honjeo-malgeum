@@ -1,11 +1,14 @@
 import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { ArrowRight, Check, CloudRain, Globe, LoaderCircle, Sun } from 'lucide-react';
 import { useI18n } from '../i18n/context';
+import type { RegionId } from '../types/weather';
 import { cn } from '../lib/cn';
 import { withBase } from '../lib/basePath';
 import { onConsoleCommand, postToConsole } from '../lib/consoleBridge';
 import { LOGIN_ENABLED, continueAsGuest, startKakaoLogin, useLogin } from '../lib/share';
+import { setStartRegion } from '../lib/startRegion';
 import { LANGUAGES } from '../i18n/types';
+import { PuzzleScreen } from './PuzzleScreen';
 // 저녁 바다 그림: 앱 주인의 다른 앱(숨비해안로) 로그인 화면 그림에서 왼쪽 위 별만 지운 것
 import background from '../assets/login-evening-sea.webp';
 
@@ -40,11 +43,41 @@ function Gate({ children }: { children: ReactNode }) {
   return <Welcome checking={status === 'checking'} notice={notice} />;
 }
 
-/** 언어 선택 → 로그인. 카카오에서 돌아오는 중이거나 알릴 말이 있을 때만 로그인 화면부터 */
+/** 언어 선택 → 제주 지도 퍼즐(건너뛸 수 있음) → 로그인. 카카오에서 돌아오는 중이거나 알릴 말이 있을 때만 로그인 화면부터 */
 function Welcome({ checking, notice }: { checking: boolean; notice: 'failed' | 'left' | null }) {
-  const [step, setStep] = useState<'language' | 'login'>(checking || notice ? 'login' : 'language');
-  if (step === 'language') return <LanguageScreen onDone={() => setStep('login')} />;
+  const [step, setStep] = useState<'language' | 'puzzle' | 'login'>(checking || notice ? 'login' : 'language');
+  // 로그인 화면에서 언어만 바꾸러 돌아온 경우에는 퍼즐을 다시 보여 주지 않음
+  const [puzzleSeen, setPuzzleSeen] = useState(false);
+  if (step === 'language') return <LanguageScreen onDone={() => setStep(puzzleSeen ? 'login' : 'puzzle')} />;
+  if (step === 'puzzle') {
+    const leave = (region: RegionId | null) => {
+      setStartRegion(region);
+      setPuzzleSeen(true);
+      setStep('login');
+    };
+    return <PuzzleStep onLeave={leave} />;
+  }
   return <LoginScreen checking={checking} notice={notice} onChangeLang={() => setStep('language')} />;
+}
+
+function PuzzleStep({ onLeave }: { onLeave: (region: RegionId | null) => void }) {
+  const { t } = useI18n();
+  return (
+    <GateShell
+      bright
+      corner={
+        <button
+          type="button"
+          onClick={() => onLeave(null)}
+          className="h-11 rounded-full bg-[#ffffff]/85 px-4 text-sm font-bold text-[#075985] shadow-sm ring-1 ring-[#7dd3fc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0369a1]"
+        >
+          {t.puzzle.skip}
+        </button>
+      }
+    >
+      <PuzzleScreen onDone={onLeave} />
+    </GateShell>
+  );
 }
 
 function BrandMark() {
@@ -58,8 +91,8 @@ function BrandMark() {
   );
 }
 
-/** 두 화면이 함께 쓰는 틀: 저녁 바다 그림 + 어두운 그늘 + 가운데 한 줄 칸. 색은 밤 색상표와 상관없이 고정(hex) */
-function GateShell({ corner, children }: { corner?: ReactNode; children: ReactNode }) {
+/** 첫 화면들이 함께 쓰는 틀: 저녁 바다 그림 + 어두운 그늘(퍼즐은 밝은 하늘) + 가운데 한 줄 칸. 색은 밤 색상표와 상관없이 고정(hex) */
+function GateShell({ corner, bright = false, children }: { corner?: ReactNode; bright?: boolean; children: ReactNode }) {
   const { lang, setLang } = useI18n();
 
   // PC 폰 목업과 언어를 맞춤 (앱이 열리면 App이 이어받음)
@@ -67,18 +100,24 @@ function GateShell({ corner, children }: { corner?: ReactNode; children: ReactNo
     const stop = onConsoleCommand((command) => {
       if (command.type === 'lang') setLang(command.value);
     });
-    postToConsole({ type: 'theme', night: true });
+    postToConsole({ type: 'theme', night: !bright });
     return stop;
-  }, [setLang]);
+  }, [setLang, bright]);
   useEffect(() => postToConsole({ type: 'lang', value: lang }), [lang]);
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col bg-[#2a2535] text-[#ffffff]">
-      <img src={background} alt="" className="fixed inset-0 -z-10 size-full object-cover" />
-      <span
-        aria-hidden
-        className="fixed inset-0 -z-10 bg-[linear-gradient(180deg,rgba(20,14,40,0.3)_0%,rgba(20,14,40,0.12)_14%,rgba(30,16,56,0.58)_40%,rgba(24,12,44,0.82)_70%,rgba(18,10,34,0.94)_100%)]"
-      />
+    <div className={cn('relative isolate flex min-h-dvh flex-col', bright ? 'bg-[#e0f2fe]' : 'bg-[#2a2535] text-[#ffffff]')}>
+      {bright ? (
+        <span aria-hidden className="fixed inset-0 -z-10 bg-[linear-gradient(180deg,#a5e0fd_0%,#e0f5ff_45%,#fff3c9_100%)]" />
+      ) : (
+        <>
+          <img src={background} alt="" className="fixed inset-0 -z-10 size-full object-cover" />
+          <span
+            aria-hidden
+            className="fixed inset-0 -z-10 bg-[linear-gradient(180deg,rgba(20,14,40,0.3)_0%,rgba(20,14,40,0.12)_14%,rgba(30,16,56,0.58)_40%,rgba(24,12,44,0.82)_70%,rgba(18,10,34,0.94)_100%)]"
+          />
+        </>
+      )}
       <div className="flex min-h-11 justify-end px-5 pt-[calc(var(--safe-top)+0.625rem)]">{corner}</div>
       <main className="mx-auto flex w-full max-w-[30rem] flex-1 flex-col px-6 pb-[calc(var(--safe-bottom)+1rem)]">{children}</main>
     </div>

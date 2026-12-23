@@ -510,3 +510,31 @@
 @media (prefers-reduced-motion: reduce) {
   .glow-button { animation: none; }
 }
+
+/* 첫 화면 지도 퍼즐: 조각이 붙을 때 살짝 튐 · 완성 색종이 · 날씨 카드가 올라옴 */
+@keyframes puzzle-pop {
+  0% { transform: scale(1.07); filter: brightness(1.25); }
+  60% { transform: scale(0.985); }
+  100% { transform: none; filter: none; }
+}
+@keyframes puzzle-fall {
+  0% { transform: translateY(-1rem) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(20rem) rotate(540deg); opacity: 0; }
+}
+@keyframes puzzle-rise {
+  from { transform: translateY(1rem); opacity: 0; }
+}
+.puzzle-pop { transform-origin: 50% 50%; animation: puzzle-pop 0.38s ease-out; }
+.puzzle-rise { animation: puzzle-rise 0.45s ease-out; }
+.puzzle-confetti {
+  position: absolute;
+  top: 0;
+  width: 0.5rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  animation: puzzle-fall 1.4s ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-pop, .puzzle-rise { animation: none; }
+  .puzzle-confetti { display: none; }
+}

@@ -545,6 +545,44 @@ export const ko = {
 
   /** 💬 커뮤니티 날씨 제보 · ☀️ 맑음 포인트 (DEMO) */
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
+  /** 언어 선택 다음의 제주 지도 퍼즐 */
+  puzzle: {
+    title: '제주 지도를 맞춰 보세요',
+    lead: '조각을 끌어다 놓거나, 조각을 누른 뒤 지도에서 자리를 누르세요.',
+    tapPlace: (name: string) => `${name}: 지도에서 자리를 눌러 주세요`,
+    wrong: ({ name, dir }: { name: string; dir: string }) => `아직 아니에요. ${name}의 자리는 ${dir}이에요.`,
+    doneTitle: '제주 지도 완성! 🎉',
+    doneLead: '이제 지도에서 내 위치를 찾아볼게요.',
+    hereLead: '동서남북이 한눈에 보이죠?',
+    finding: '내 위치를 찾는 중이에요. 위치 사용을 물으면 허용해 주세요.',
+    youAreHere: '현재 위치',
+    sample: '예시 위치',
+    sampleNote: '그래서 예시로 제주공항에 핀을 꽂았어요.',
+    problem: {
+      outside: '지금 제주도 밖에 계세요.',
+      denied: '위치 권한이 꺼져 있어요.',
+      unsupported: '이 브라우저는 위치 확인을 지원하지 않아요.',
+      failed: '위치를 찾지 못했어요.',
+      rough: '위치가 너무 부정확해요.',
+    },
+    go: '이 지역 날씨·명소 보러 가기',
+    retry: '내 위치 다시 찾기',
+    again: '다시 맞추기',
+    skip: '건너뛰기',
+    boardAria: '제주도 지도 판',
+    trayAria: '퍼즐 조각',
+    loading: '날씨를 불러오는 중이에요…',
+    noWeather: '지금은 날씨를 불러오지 못했어요.',
+    wind: (ms: number) => `바람 초속 ${ms}m`,
+    zones: {
+      north: { name: '제주시', dir: '북쪽', spots: '공항, 동문시장' },
+      east: { name: '성산·구좌', dir: '동쪽', spots: '성산일출봉, 우도' },
+      south: { name: '서귀포', dir: '남쪽', spots: '중문, 천지연폭포' },
+      west: { name: '애월·한림', dir: '서쪽', spots: '협재해변, 애월 카페거리' },
+      center: { name: '한라산', dir: '가운데', spots: '영실, 1100고지' },
+    },
+  },
+
   share: {
     subtitle: '여행자들이 지금 보고 있는 하늘을 함께 나눠요',
     langTitle: '언어를 골라 주세요',

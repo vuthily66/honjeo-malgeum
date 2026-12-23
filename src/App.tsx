@@ -13,11 +13,13 @@ import { apiErrorText } from './i18n/labels';
 import { cn } from './lib/cn';
 import { onConsoleCommand, postToConsole, type ConsoleCommand } from './lib/consoleBridge';
 import { DEMO } from './lib/demo';
+import { getStartRegion, setStartRegion } from './lib/startRegion';
 
 /** 홈 화면 바로가기(manifest shortcuts)·공유 주소의 ?tab=map|cctv|tickets|community|ai 로 시작 화면을 고릅니다 */
 function initialNav(): { tab: AppTab; chat: boolean } {
   const value = new URLSearchParams(window.location.search).get('tab');
   if (value === 'map' || value === 'cctv' || (value === 'tickets' && DEMO) || value === 'community') return { tab: value, chat: false };
+  if (!value && getStartRegion()) return { tab: 'map', chat: false }; // 퍼즐에서 ‘이 지역 보러 가기’
   return { tab: 'home', chat: value === 'ai' };
 }
 
@@ -27,6 +29,8 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
   const { snapshot, error, isLoading, refresh } = useJejuWeather();
   const [tab, setTab] = useState<AppTab>(() => initialNav().tab);
   const [chatOpen, setChatOpen] = useState(() => initialNav().chat);
+  // 퍼즐에서 고른 권역은 첫 화면에서 한 번만 씀 (Dashboard가 처음 그려질 때 읽은 뒤 지움)
+  useEffect(() => setStartRegion(null), []);
   // Dashboard가 새로 그려져도 GPS 추적·테스트 위치는 그대로 유지
   const userLocation = useUserLocation();
   // ☀️ 낮 여행 / 🌙 밤 여행 (저녁 18~05시에는 밤 여행을 제안)
