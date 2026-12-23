@@ -188,12 +188,13 @@ export const ko = {
   },
   map: {
     title: '한눈에 보는 제주 날씨 지도',
-    hint: '권역이나 핀을 누르면 아래에 관광지별 날씨가 펼쳐져요',
+    hint: '권역을 누르면 아래에 날씨와 추천 관광지가 펼쳐져요',
+    spotsHere: '추천 관광지',
+    normalView: '일반지도',
+    satelliteView: '위성지도',
     aria: '제주 6개 권역 날씨 지도',
     showDetail: '관광지 날씨 보기',
-    selected: '선택한 권역',
     legendRoute: '추천 이동 경로',
-    legendCctv: 'CCTV 확인 가능',
     pinLabel: (p: { name: string; cond: string; temp: number; wind: number; precip: string }) =>
       `${p.name}: ${p.cond}, 기온 ${p.temp}도, 풍속 ${p.wind}m/s, ${p.precip}`,
     pinCurrent: '출발 권역',
@@ -530,6 +531,11 @@ export const ko = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: '여행자들이 지금 보고 있는 하늘을 함께 나눠요',
+    langTitle: '언어를 골라 주세요',
+    langLead: '다음 화면에서 다시 바꿀 수 있어요.',
+    langNext: '다음',
+    gateTitle: '맑은 제주로 떠나는',
+    gateOr: '또는',
     gateLead: '지금 제주에서 맑은 곳을 찾아보세요. 로그인하면 여행자들과 제보도 나눌 수 있어요.',
     gateSkip: '로그인 없이 둘러보기',
     gateChecking: '로그인하는 중이에요…',

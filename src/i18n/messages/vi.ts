@@ -176,12 +176,13 @@ export const vi: Messages = {
   },
   map: {
     title: 'Bản đồ thời tiết Jeju',
-    hint: 'Chạm vào vùng hoặc ghim để xem thời tiết từng điểm bên dưới',
+    hint: 'Chạm vào khu vực để xem thời tiết và điểm gợi ý bên dưới',
+    spotsHere: 'Điểm gợi ý',
+    normalView: 'Bản đồ',
+    satelliteView: 'Vệ tinh',
     aria: 'Bản đồ thời tiết 6 vùng của Jeju',
     showDetail: 'Xem thời tiết điểm tham quan',
-    selected: 'Vùng đã chọn',
     legendRoute: 'Lộ trình gợi ý',
-    legendCctv: 'Có CCTV',
     pinLabel: (p: { name: string; cond: string; temp: number; wind: number; precip: string }) =>
       `${p.name}: ${p.cond}, nhiệt độ ${p.temp} độ, gió ${p.wind}m/s, ${p.precip}`,
     pinCurrent: 'Khu vực xuất phát',
@@ -511,6 +512,11 @@ export const vi: Messages = {
   /** 커뮤니티 제보 공유 · 카카오 로그인 */
   share: {
     subtitle: 'Cùng chia sẻ bầu trời mà du khách đang nhìn thấy',
+    langTitle: 'Chọn ngôn ngữ của bạn',
+    langLead: 'Bạn có thể đổi lại ở màn hình tiếp theo.',
+    langNext: 'Tiếp tục',
+    gateTitle: 'Đi tìm nắng Jeju cùng',
+    gateOr: 'hoặc',
     gateLead: 'Tìm nơi đang nắng ở Jeju ngay bây giờ. Đăng nhập để chia sẻ báo cáo với du khách khác.',
     gateSkip: 'Xem không cần đăng nhập',
     gateChecking: 'Đang đăng nhập…',

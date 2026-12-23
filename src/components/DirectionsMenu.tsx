@@ -62,7 +62,7 @@ export function DirectionsMenu({ name, position, className, compact = false }: D
         onClick={() => setOpen((value) => !value)}
         className={cn(
           'inline-flex w-full items-center justify-center gap-1 rounded-full font-bold text-sky-700 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
-          compact ? 'px-2.5 py-1.5 text-xs ring-1 ring-sky-200' : 'border-[1.5px] border-sky-500 bg-white px-3 py-2 text-sm',
+          compact ? 'min-h-11 bg-white px-2 py-2 text-xs ring-1 ring-sky-200' : 'border-[1.5px] border-sky-500 bg-white px-3 py-2 text-sm',
         )}
       >
         {t.directions.button}

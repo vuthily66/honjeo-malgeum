@@ -320,6 +320,8 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             night={night}
             onSelect={setPickedSelected}
             onShowDetail={scrollToDetail}
+            onOpenCctv={openRegionCctv}
+            spotWeather={spotWeather}
             userLocation={location}
             locationProblem={problem}
             locating={locating}

@@ -30,25 +30,26 @@ export function Header({ snapshot, error, isLoading, onRefresh, onPhoneView, tri
   return (
     <header className="bg-white/90 pt-[var(--safe-top)] backdrop-blur-md lg:sticky lg:top-0 lg:z-40">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-x-3 gap-y-2 max-sm:flex-wrap">
           {/* 휴대폰: 앱 이름 아래에 소개 문구 대신 연결 상태(누르면 새로고침)만 한 줄로 */}
-          <Brand mobileStatus={<MobileStatus snapshot={snapshot} error={error} isLoading={isLoading} onRefresh={onRefresh} />} />
-          <div className="flex shrink-0 items-center gap-2">
-            {onPhoneView && (
-              <button
-                type="button"
-                onClick={onPhoneView}
-                className="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:inline-flex"
-              >
-                <Smartphone aria-hidden className="size-3.5 text-sky-600" />
-                <span className="hidden md:inline">{t.shell.phoneView}</span>
-                <span className="sr-only md:hidden">{t.shell.phoneView}</span>
-              </button>
-            )}
-            <TripModeToggle mode={tripMode} onChange={onTripModeChange} />
-            <LanguageSwitcher iconOnMobile />
+          <div className="min-w-0 flex-1">
+            <Brand mobileStatus={<MobileStatus snapshot={snapshot} error={error} isLoading={isLoading} onRefresh={onRefresh} />} />
           </div>
-        </div>
+          {onPhoneView && (
+            <button
+              type="button"
+              onClick={onPhoneView}
+              className="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:inline-flex"
+            >
+              <Smartphone aria-hidden className="size-3.5 text-sky-600" />
+              <span className="hidden lg:inline">{t.shell.phoneView}</span>
+              <span className="sr-only lg:hidden">{t.shell.phoneView}</span>
+            </button>
+          )}
+          {/* 휴대폰: ‘낮 여행 / 밤 여행’ 글자가 다 보이게 둘째 줄 전체로 */}
+          <TripModeToggle mode={tripMode} onChange={onTripModeChange} className="max-sm:order-last max-sm:w-full" />
+          <LanguageSwitcher iconOnMobile />
+      </div>
         <div className="hidden flex-col gap-3 md:flex xl:flex-row xl:items-center">
           <TrustBar snapshot={snapshot} error={error} isLoading={isLoading} onRefresh={onRefresh} />
         </div>

@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { ChevronDown, Crosshair, Info, Lightbulb, MoonStar, Store, Telescope, Thermometer, Wind, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Crosshair, Info, Lightbulb, MoonStar, Store, Telescope, type LucideIcon } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
 import type { NightCategory } from '../data/nightSpots';
 import { REGIONS } from '../data/jeju';
@@ -12,9 +12,8 @@ import { hoursText, openStatusText } from '../lib/nightText';
 import { formatKstClock, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
-import { precipLabel, skyLabel } from '../i18n/labels';
 import { WeatherIcon } from './WeatherIcon';
-import { PhotoImg } from './PhotoImg';
+import { SpotCardFrame, SpotWeather } from './SpotCardFrame';
 import { PHOTOS, nightPhoto } from '../data/photos';
 
 /* Tailwind가 찾을 수 있게 클래스는 통째로 적습니다 */
@@ -149,7 +148,7 @@ export function NightEscape({ snapshot, currentId, now, regionId, onSelectRegion
           {picks.length === 0 ? t.night.regionEmpty : t.night.empty}
         </p>
       ) : (
-        <ul className={cn('grid gap-3 sm:grid-cols-2', regionId ? 'xl:grid-cols-3' : 'lg:grid-cols-1')}>
+        <ul className={cn('grid gap-4 sm:grid-cols-2', regionId ? 'xl:grid-cols-3' : 'lg:grid-cols-1')}>
           {shown.map((pick) => (
             <li key={pick.spot.id}>
               <NightSpotCard pick={pick} />
@@ -184,99 +183,50 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
   const { t, lang, place } = useI18n();
   const { spot, weather, open, tags } = pick;
   const category = NIGHT_CATEGORY_STYLES[spot.category];
-  const CategoryIcon = category.icon;
-  const dimmed = open.status === 'closed';
-  const wet = weather.precipType !== 'none';
   const target = nightTarget(spot, weather);
   const info = spotInfo(spot.id);
 
   return (
-    <article
-      className={cn(
-        'flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-soft ring-1 ring-slate-200 transition',
-        dimmed && 'opacity-70',
+    <SpotCardFrame
+      photo={nightPhoto(spot.id, spot.regionId)}
+      // 밤 사진이 없으면 권역 낮 사진을 더 어둡게 덮어 씀
+      photoShade={cn(
+        'bg-linear-to-t from-[#0b1224]/85',
+        PHOTOS[`night:${spot.id}`] ? 'to-[#0b1224]/10' : 'to-[#0b1224]/55 mix-blend-multiply',
       )}
-    >
-      {/* 사진: 밤 사진이 없으면 권역 낮 사진을 어둡게 덮어 씀 */}
-      <div className="relative h-32">
-        <PhotoImg photo={nightPhoto(spot.id, spot.regionId)} className="absolute inset-0 size-full" />
-        <span
-          aria-hidden
-          className={cn(
-            'absolute inset-0 bg-linear-to-t from-[#0b1224]/85 to-[#0b1224]/10',
-            !PHOTOS[`night:${spot.id}`] && 'to-[#0b1224]/55 mix-blend-multiply',
-          )}
-        />
-        <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
-          <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-bold ring-1', category.chip)}>
-            <CategoryIcon aria-hidden className="size-3.5" />
-            {t.night.categories[spot.category]}
-          </span>
-          <span className={cn('rounded-full px-2 py-0.5 text-2xs font-bold ring-1', STATUS_STYLES[open.status])}>
-            {openStatusText(open, t)}
-          </span>
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-3 p-4">
-      <div>
-        <h3 className="text-base font-extrabold leading-snug text-slate-900">{spot.name[lang]}</h3>
-        <p className="mt-0.5 text-xs font-semibold text-slate-500">
+      category={{ icon: category.icon, label: t.night.categories[spot.category], chip: category.chip }}
+      badge={{ label: openStatusText(open, t), chip: STATUS_STYLES[open.status] }}
+      name={spot.name[lang]}
+      subtitle={
+        <>
           {place.regionName(spot.regionId)} · <span className="tabular-nums">{hoursText(spot.hours, t)}</span>
-        </p>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{spot.note[lang]}</p>
-        <p className="mt-1 text-2xs font-medium text-slate-500 tabular-nums">
-          {t.night.coords} {spot.position[0].toFixed(4)}, {spot.position[1].toFixed(4)}
-        </p>
-      </div>
-
+        </>
+      }
+      description={spot.note[lang]}
+      dimmed={open.status === 'closed'}
+      // 카카오맵·네이버는 한국어 이름으로
+      actions={
+        <SpotActions target={target}>
+          <DirectionsMenu name={spot.name.ko} position={spot.position} compact />
+        </SpotActions>
+      }
+    >
       <SpotFacts target={target} info={info} />
       <PriceTag target={target} info={info} />
-
-      <dl className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
-        <div>
-          <dt className="flex items-center gap-1 text-slate-500">
-            <Thermometer aria-hidden className="size-3.5" />
-            {t.night.nightTemp}
-          </dt>
-          <dd className="mt-0.5 font-bold text-slate-900 tabular-nums">
-            {round1(weather.temp)}°<span className="ml-1 font-medium text-slate-500">{t.night.feelsLike(round1(weather.feelsLike))}</span>
-          </dd>
-        </div>
-        <div>
-          <dt className="flex items-center gap-1 text-slate-500">
-            <Wind aria-hidden className="size-3.5" />
-            {t.night.wind}
-          </dt>
-          <dd className="mt-0.5 font-bold text-slate-900 tabular-nums">{round1(weather.windSpeed)}m/s</dd>
-        </div>
-        <div>
-          <dt className="flex items-center gap-1 text-slate-500">
-            <WeatherIcon weather={weather} night className="size-3.5" strokeWidth={2.2} />
-            {t.night.cloud}
-          </dt>
-          <dd className="mt-0.5 font-bold text-slate-900">
-            {skyLabel(weather.sky, t)}
-            {wet && <span className="block font-semibold text-blue-700">{precipLabel(weather.precipType, t)}</span>}
-          </dd>
-        </div>
-      </dl>
+      <SpotWeather weather={weather} night nightTrip />
 
       {tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
-            <li key={tag} className={cn('rounded-full px-2 py-0.5 text-2xs font-bold ring-1', TAG_STYLES[tag])}>
+            <li key={tag} className={cn('rounded-full px-2.5 py-1 text-xs font-bold ring-1', TAG_STYLES[tag])}>
               {t.night.tags[tag]}
             </li>
           ))}
         </ul>
       )}
-
-      {/* [상세정보] [🎟️ 할인 티켓 예매] [🗺️ 카카오맵 길찾기] — 카카오맵은 한국어 이름으로 */}
-      <div className="mt-auto pt-1">
-        <SpotActions target={target} extra={<DirectionsMenu name={spot.name.ko} position={spot.position} compact />} />
-      </div>
-      </div>
-    </article>
+      <p className="text-xs text-slate-500 tabular-nums">
+        {t.night.coords} {spot.position[0].toFixed(4)}, {spot.position[1].toFixed(4)}
+      </p>
+    </SpotCardFrame>
   );
 }

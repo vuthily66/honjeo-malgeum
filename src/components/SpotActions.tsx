@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Clock, Info, ParkingSquare, Ticket, Timer } from 'lucide-react';
+import { Cctv, Clock, Info, ParkingSquare, Ticket, Timer } from 'lucide-react';
 import { spotInfo, type SpotInfo } from '../data/spotInfo';
 import { NIGHT_SPOT_BY_ID } from '../data/nightSpots';
 import { SPOT_BY_ID } from '../data/jeju';
@@ -56,9 +56,9 @@ export function SpotFacts({ target, info, className }: { target: BookTarget; inf
   return (
     <dl className={cn('grid grid-cols-3 gap-1.5', className)}>
       {items.map(({ icon: Icon, label, value }) => (
-        <div key={label} className="min-w-0 rounded-xl bg-slate-50 px-2 py-1.5">
-          <dt className="flex items-center gap-1 text-2xs font-semibold text-slate-500">
-            <Icon aria-hidden className="size-3 shrink-0" />
+        <div key={label} className="min-w-0 rounded-xl bg-slate-50 px-2 py-1.5 max-[340px]:px-1">
+          <dt className="flex items-start gap-1 text-2xs font-semibold leading-tight text-slate-500">
+            <Icon aria-hidden className="size-3 shrink-0 max-[340px]:hidden" />
             {label}
           </dt>
           <dd className="mt-0.5 text-2xs font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">{value}</dd>
@@ -76,7 +76,7 @@ export function PriceTag({ target, info, className }: { target: BookTarget; info
   const price = info.price;
   if (!price) {
     return (
-      <p className={cn('inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200', className)}>
+      <p className={cn('inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200', className)}>
         {t.spotInfo.freeEntry}
       </p>
     );
@@ -111,28 +111,47 @@ export function PriceTag({ target, info, className }: { target: BookTarget; info
   );
 }
 
+/** 카드 버튼은 모두 같은 크기 */
+const CARD_BUTTON =
+  'inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-2 py-2 text-center text-xs font-bold leading-tight transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500';
+const CARD_BUTTON_PLAIN = 'bg-white text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50';
+
+/** 버튼을 두 칸씩, 하나만 있으면 한 줄 전체로 */
+export function CardButtonRow({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2">{children}</div>;
+}
+
+export function CctvButton({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" onClick={onClick} aria-label={t.spotCard.cctv} title={t.spotCard.cctv} className={cn(CARD_BUTTON, CARD_BUTTON_PLAIN)}>
+      <Cctv aria-hidden className="size-3.5 shrink-0 text-rose-500" />
+      CCTV
+    </button>
+  );
+}
+
 interface SpotActionsProps {
   target: BookTarget;
-  /** 거리·CCTV·다른 지도 줄 (카드마다 다름) */
-  extra?: ReactNode;
+  /** 둘째 줄 버튼: CCTV · 다른 지도 (카드마다 다름) */
+  children?: ReactNode;
 }
 
 /** 카드 아래 버튼 3종: [상세정보] [🎟️ 할인 티켓 예매] [🗺️ 카카오맵 길찾기] + 거리 */
-export function SpotActions({ target, extra }: SpotActionsProps) {
+export function SpotActions({ target, children }: SpotActionsProps) {
   const { t } = useI18n();
   const booking = useBooking();
   const info = spotInfo(target.id);
-  const button =
-    'inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-2 py-2 text-center text-xs font-bold leading-tight transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500';
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
+      <DistanceText position={target.position} from={booking?.userLocation ?? null} />
       <div className={cn('grid gap-1.5', DEMO ? 'grid-cols-3' : 'grid-cols-2')}>
         <button
           type="button"
           disabled={!booking}
           onClick={() => booking?.open(target, 'info')}
-          className={cn(button, 'bg-white text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50')}
+          className={cn(CARD_BUTTON, CARD_BUTTON_PLAIN)}
         >
           <Info aria-hidden className="size-3.5 shrink-0" />
           {t.spotInfo.detail}
@@ -143,20 +162,17 @@ export function SpotActions({ target, extra }: SpotActionsProps) {
             disabled={!booking}
             onClick={() => booking?.open(target, 'ticket')}
             // 주황 버튼 글자는 밤 색상표에서도 읽히도록 진한 갈색 hex로 고정
-            className={cn(button, 'bg-sunset text-[#3b1d00] shadow-sm hover:brightness-95')}
+            className={cn(CARD_BUTTON, 'bg-sunset text-[#3b1d00] shadow-sm hover:brightness-95')}
           >
             <Ticket aria-hidden className="size-3.5 shrink-0" />
             {t.spotInfo.book}
           </button>
         ) : (
-          <p className={cn(button, 'bg-emerald-50 font-semibold text-emerald-700 ring-1 ring-emerald-200')}>{t.spotInfo.bookFree}</p>
+          <p className={cn(CARD_BUTTON, 'bg-emerald-50 font-semibold text-emerald-700 ring-1 ring-emerald-200')}>{t.spotInfo.bookFree}</p>
         )}
         <KakaoLink name={target.koName} position={target.position} compact />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <DistanceText position={target.position} from={booking?.userLocation ?? null} />
-        {extra && <div className="ml-auto flex items-center gap-1.5">{extra}</div>}
-      </div>
+      {children && <CardButtonRow>{children}</CardButtonRow>}
     </div>
   );
 }
