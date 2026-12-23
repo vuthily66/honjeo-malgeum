@@ -13,6 +13,7 @@ import { matchPlace, normalizePlaceText } from '../i18n/placeAliases';
 import { assessVisit, isGoodNow, openState, rankNightSpots } from './nightLogic';
 import { answerForecast, detectForecastWhen } from './forecastAnswer';
 import { hoursText, openStatusText } from './nightText';
+import type { PlaceCardData } from './chatTopics';
 
 /**
  * 날씨 도우미의 답변 엔진.
@@ -28,6 +29,12 @@ export interface AssistantReply {
   actions: AssistantAction[];
   /** 답하면서 바로 실행할 동작 (CCTV 열기 등) */
   autoAction?: AssistantAction;
+  /** 추천 장소 카드 (선택지 답변) */
+  cards?: PlaceCardData[];
+  /** 앱에 목록이 없는 카페·주차장은 카카오맵 검색으로 */
+  link?: { kind: 'cafe' | 'parking'; regionId: RegionId; url: string };
+  /** 답하지 못했거나 도움말이면 선택지를 바로 아래에 다시 보여 줌 */
+  suggest?: boolean;
 }
 
 /** 날씨를 받지 못했을 때: CCTV·도움말·내일 이후 예보만 답하고 나머지는 못 한다고 알립니다 */
@@ -375,7 +382,7 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
   const intents = detectIntents(text, match?.alias);
   const regionId = match?.regionId;
 
-  const help: AssistantReply = { render: (t) => `${t.chat.answers.help} ${t.chat.answers.helpNight}`, actions: [] };
+  const help: AssistantReply = { render: (t) => `${t.chat.answers.help} ${t.chat.answers.helpNight}`, actions: [], suggest: true };
   let reply: AssistantReply;
   if (intents.has('help') && !match) {
     return help;
@@ -420,7 +427,7 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
   } else if (intents.has('sunny') || intents.has('weather') || intents.has('recommend')) {
     reply = answerRecommend(context);
   } else {
-    return help;
+    return { render: (t) => t.chat.topics.unknown, actions: [], suggest: true };
   }
 
   return reply;

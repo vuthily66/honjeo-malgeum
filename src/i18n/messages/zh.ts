@@ -841,7 +841,7 @@ export const zh: Messages = {
   chat: {
     open: '打开 AI 天气助手',
     title: 'AI 天气助手',
-    subtitle: '可以打字或语音提问',
+    subtitle: '请选择想了解的内容',
     placeholder: '例如：现在哪里最晴朗？',
     send: '发送',
     micStart: '语音提问',
@@ -858,12 +858,36 @@ export const zh: Messages = {
     bot: '助手',
     quick: {
       night: '今晚去哪里玩不会淋雨？',
-      sunny: '现在哪里最晴朗？',
       coastWind: '海边风大吗？',
       cctv: '打开推荐地区的CCTV',
     },
-    greeting:
-      '“혼저옵서예！”这是济州方言的“欢迎光临”😊 혼저맑음马上告诉你现在济州哪里是晴天 ☀️ 各地区天气、风力、CCTV和今晚去处，都可以用文字或语音问我。',
+    greeting: '“혼저옵서예！”这是济州方言的“欢迎光临”😊 我会根据济州现在的天气马上回答 ☀️ 请选择想了解的内容。',
+    /** 선택지와 그 답변 */
+    topics: {
+      labels: { sunny: '现在哪里有太阳', walk: '风小适合散步的地方', rain: '下雨时的室内咖啡馆和去处', info: '附近停车场和开放时间' },
+      type: '自己输入问题',
+      sunny: '这些地方现在天气晴朗，按由近到远排列。',
+      sunnyNone: '现在没有出太阳的地方。为您选了没有雨和强风的地方。',
+      sunnyNight: '太阳已经下山，现在没有晴天的地方。为您选了正在开放、不太用担心下雨的夜间景点。',
+      walk: '这些地方现在风小、没有雨，按风力从小到大排列。',
+      walkWindy: '现在没有风小的地方。以下是没有雨的地方中风相对较小的。',
+      dark: '天已经黑了，所以只选了晚上可以去的地方。',
+      rainNow: (n: string) => `${n}现在在下雨或下雪。`,
+      rainNot: (n: string) => `${n}现在没有下雨。`,
+      indoor: '为您选了室内或有顶棚的地方，按由近到远排列。有些地方也有室外区域。',
+      noOutdoor: '如果现在出发，没有不用担心下雨或强风的户外去处。',
+      none: '没有找到现在符合条件且正在开放的地方。',
+      cafe: '应用里没有咖啡馆名单，请在Kakao地图上查找。',
+      nearMe: '这是您附近景点的开放时间和停车信息。',
+      nearRegion: (n: string) => `这是${n}附近景点的开放时间和停车信息。`,
+      parking: '其他停车场请在Kakao地图上查找。',
+      check: '开放时间和停车信息仅供参考，出发前请确认官方信息。',
+      unknown: '这个问题我还答不上来。请从下面选择，我会根据现在的天气马上回答。',
+      links: {
+        cafe: (n: string) => `在Kakao地图上找${n}的室内咖啡馆`,
+        parking: (n: string) => `在Kakao地图上找${n}的停车场`,
+      },
+    },
     answers: {
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}：${p.cond}，${p.temp}°C（体感 ${p.feels}°C），风 ${p.wind}m/s，${p.precip}。`,

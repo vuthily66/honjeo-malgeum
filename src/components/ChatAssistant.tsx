@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Bot, Cctv, MapPinned, Mic, MicOff, SendHorizontal, Square, Volume2, VolumeX, X } from 'lucide-react';
+import { Bot, Cctv, Keyboard, MapPinned, Mic, MicOff, SendHorizontal, Square, Volume2, VolumeX, X } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
 import type { Recommendation } from '../lib/recommend';
+import { TOPIC_IDS, answerNearby, answerTopic, type TopicId } from '../lib/chatTopics';
+import { isNightAt } from '../lib/weatherLogic';
+import { useBooking } from '../hooks/useBooking';
+import { ChatPlaceCard } from './ChatPlaceCard';
 import { answerQuestion, answerWithoutWeather, type AssistantAction, type AssistantReply } from '../lib/assistant';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
@@ -53,7 +57,9 @@ function pickVoice(bcp47: string): SpeechSynthesisVoice | null {
 
 /* ───────── 컴포넌트 ───────── */
 
-type ChatMessage = { id: number; role: 'user'; text: string } | { id: number; role: 'bot'; reply: AssistantReply };
+const TOPIC_EMOJI: Record<TopicId, string> = { sunny: '☀️', walk: '🍃', rain: '☔', info: '🅿️' };
+
+type ChatMessage = { id: number; role: 'user'; text: string | { topic: TopicId } } | { id: number; role: 'bot'; reply: AssistantReply };
 
 interface ChatAssistantProps {
   /** 열림 상태는 바깥(모바일 하단 ‘AI 가이드’ 탭·데스크톱 버튼)이 함께 씁니다 */
@@ -66,8 +72,6 @@ interface ChatAssistantProps {
   spotWeather: (spotId: string) => DerivedWeather | null;
   onOpenCctv: (regionId: RegionId) => void;
   onShowSpots: (regionId: RegionId) => void;
-  /** 🌙 밤 여행 모드면 ‘오늘 밤’ 질문을 맨 앞 추천 질문으로 */
-  nightTrip?: boolean;
   /** 홈 검색창에서 보낸 질문 (id가 바뀔 때마다 한 번 묻습니다) */
   question?: { id: number; text: string } | null;
 }
@@ -81,12 +85,14 @@ export function ChatAssistant({
   spotWeather,
   onOpenCctv,
   onShowSpots,
-  nightTrip = false,
   question = null,
 }: ChatAssistantProps) {
   const { t, lang, bcp47, place } = useI18n();
   const panelId = useId();
+  const booking = useBooking();
   const [input, setInput] = useState('');
+  /** 자유 입력창은 접어 두고, 누른 사람에게만 펼침 */
+  const [typing, setTyping] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -137,16 +143,18 @@ export function ChatAssistant({
     if (hasSynthesis()) window.speechSynthesis.cancel();
   }, []);
 
-  // 새 메시지가 오면 맨 아래로
+  // 새 답이 오면 방금 한 질문이 맨 위에 오게 (카드가 길어도 답의 첫 줄부터 읽게)
   useEffect(() => {
     const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
+    const asked = log?.querySelectorAll<HTMLElement>('[data-asked]');
+    const last = asked?.[asked.length - 1];
+    if (log && last) log.scrollTop = last.offsetTop - log.offsetTop - 12;
   }, [messages, open]);
 
-  // 데스크톱에서 열면 바로 입력할 수 있게 (휴대폰은 키보드가 대화를 가려서 자동 포커스 안 함)
+  // 입력창을 펼친 사람은 바로 쓸 수 있게
   useEffect(() => {
-    if (open && window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) inputRef.current?.focus();
-  }, [open]);
+    if (typing) inputRef.current?.focus();
+  }, [typing]);
 
   // ESC로 닫기
   useEffect(() => {
@@ -212,6 +220,22 @@ export function ChatAssistant({
     }
   };
 
+  const askTopic = (topic: TopicId) => {
+    const now = new Date();
+    const context = snapshot && plan ? { snapshot, currentId, plan, spotWeather: (id: string) => spotWeather(id)!, now } : null;
+    const reply: AssistantReply =
+      topic === 'info'
+        ? answerNearby({ currentId, now, position: booking?.userLocation?.position ?? null, weather: context })
+        : context
+          ? answerTopic(topic, context)
+          : { render: (m) => m.data.chatUnavailable, actions: [] };
+    const userId = nextId.current++;
+    const botId = nextId.current++;
+    setMessages((list) => [...list, { id: userId, role: 'user', text: { topic } }, { id: botId, role: 'bot', reply }]);
+    setNotice(null);
+    speak(reply.render(t, place));
+  };
+
   // 홈 검색창 질문: 최신 ask 함수로 한 번만 보냄
   const askRef = useRef(ask);
   useEffect(() => {
@@ -274,9 +298,29 @@ export function ChatAssistant({
     }
   };
 
-  const quickPrompts = nightTrip
-    ? [t.chat.quick.night, t.chat.quick.sunny, t.chat.quick.cctv]
-    : [t.chat.quick.sunny, t.chat.quick.night, t.chat.quick.coastWind, t.chat.quick.cctv];
+  const quickPrompts = [t.chat.quick.night, t.chat.quick.coastWind, t.chat.quick.cctv];
+  const nightNow = isNightAt(new Date());
+  const chipClass =
+    'min-h-11 rounded-full bg-sky-50 px-3.5 py-2 text-xs font-bold text-sky-800 ring-1 ring-sky-100 transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500';
+
+  /** 큰 선택지 4개 (처음 화면과, 답하지 못했을 때) */
+  const topicGrid = (
+    <div className="grid grid-cols-2 gap-2">
+      {TOPIC_IDS.map((topic) => (
+        <button
+          key={topic}
+          type="button"
+          onClick={() => askTopic(topic)}
+          className="flex min-h-20 flex-col items-start gap-1 rounded-2xl bg-sky-50 p-3 text-left text-sm font-extrabold leading-snug text-slate-900 ring-1 ring-sky-200 transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+        >
+          <span aria-hidden className="text-xl leading-none">
+            {TOPIC_EMOJI[topic]}
+          </span>
+          <span className="[overflow-wrap:anywhere]">{t.chat.topics.labels[topic]}</span>
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -333,16 +377,50 @@ export function ChatAssistant({
 
           <ol ref={logRef} aria-live="polite" className="min-h-40 flex-1 space-y-3 overflow-y-auto px-4 py-4">
             <BotBubble text={t.chat.greeting} label={t.chat.bot} />
+            {messages.length === 0 && (
+              <li className="space-y-2">
+                {topicGrid}
+                <div className="flex flex-wrap gap-1.5">
+                  {quickPrompts.map((prompt) => (
+                    <button key={prompt} type="button" onClick={() => ask(prompt)} className={cn(chipClass, 'max-w-full text-left')}>
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </li>
+            )}
             {messages.map((message) =>
               message.role === 'user' ? (
-                <li key={message.id} className="flex justify-end">
+                <li key={message.id} data-asked className="flex justify-end">
                   <p className="max-w-[85%] rounded-2xl rounded-br-md bg-sky-600 px-3.5 py-2 text-sm text-white [overflow-wrap:anywhere]">
                     <span className="sr-only">{t.chat.you}: </span>
-                    {message.text}
+                    {typeof message.text === 'string' ? message.text : `${TOPIC_EMOJI[message.text.topic]} ${t.chat.topics.labels[message.text.topic]}`}
                   </p>
                 </li>
               ) : (
-                <BotBubble key={message.id} text={message.reply.render(t, place)} label={t.chat.bot}>
+                <BotBubble key={message.id} text={message.reply.render(t, place)} label={t.chat.bot} wide={Boolean(message.reply.cards?.length)}>
+                  {message.reply.cards && message.reply.cards.length > 0 && (
+                    <>
+                      <ul className="mt-2 space-y-2">
+                        {message.reply.cards.map((card) => (
+                          <ChatPlaceCard key={`${card.kind}-${card.id}`} card={card} night={nightNow} />
+                        ))}
+                      </ul>
+                      <p className="mt-2 text-xs leading-snug text-slate-600">{t.chat.topics.check}</p>
+                    </>
+                  )}
+                  {message.reply.link && (
+                    <a
+                      href={message.reply.link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#FEE500] px-4 py-2 text-center text-xs font-bold leading-tight text-[#191919] transition hover:bg-[#F5DC00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+                    >
+                      <span aria-hidden>🗺️</span>
+                      {t.chat.topics.links[message.reply.link.kind](place.regionName(message.reply.link.regionId))}
+                    </a>
+                  )}
+                  {message.reply.suggest && <div className="mt-2">{topicGrid}</div>}
                   {message.reply.actions.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {message.reply.actions.map((action) => {
@@ -370,18 +448,21 @@ export function ChatAssistant({
           </ol>
 
           <div className="border-t border-slate-100 px-4 pb-4 pt-3">
-            <div className="scrollbar-none -mx-1 mb-2.5 flex gap-1.5 overflow-x-auto px-1">
-              {quickPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => ask(prompt)}
-                  className="shrink-0 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 ring-1 ring-sky-100 transition hover:bg-sky-100"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+            {/* 답을 본 뒤에도 다른 선택지를 바로 고를 수 있게 */}
+            {messages.length > 0 && (
+              <div className="scrollbar-none -mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 py-0.5">
+                {TOPIC_IDS.map((topic) => (
+                  <button key={topic} type="button" onClick={() => askTopic(topic)} className={cn(chipClass, 'shrink-0')}>
+                    <span aria-hidden>{TOPIC_EMOJI[topic]}</span> {t.chat.topics.labels[topic]}
+                  </button>
+                ))}
+                {quickPrompts.map((prompt) => (
+                  <button key={prompt} type="button" onClick={() => ask(prompt)} className={cn(chipClass, 'shrink-0')}>
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {(listening || notice) && (
               <p
@@ -396,43 +477,55 @@ export function ChatAssistant({
               </p>
             )}
 
-            <form onSubmit={onSubmit} className="flex items-center gap-2">
+            {!typing && (
               <button
                 type="button"
-                onClick={toggleListening}
-                disabled={!canListen}
-                aria-pressed={listening}
-                aria-label={listening ? t.chat.micStop : t.chat.micStart}
-                title={canListen ? (listening ? t.chat.micStop : t.chat.micStart) : t.chat.noMic}
-                className={cn(
-                  'grid size-10 shrink-0 place-items-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:opacity-40',
-                  listening ? 'bg-rose-500 text-white motion-safe:animate-pulse' : 'bg-slate-100 text-slate-700 hover:bg-slate-200',
-                )}
+                onClick={() => setTyping(true)}
+                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-bold text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500"
               >
-                {canListen ? <Mic aria-hidden className="size-5" /> : <MicOff aria-hidden className="size-5" />}
+                <Keyboard aria-hidden className="size-4 shrink-0" />
+                {t.chat.topics.type}
               </button>
-              <label className="sr-only" htmlFor={`${panelId}-input`}>
-                {t.chat.placeholder}
-              </label>
-              <input
-                ref={inputRef}
-                id={`${panelId}-input`}
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                placeholder={t.chat.placeholder}
-                autoComplete="off"
-                enterKeyHint="send"
-                className="min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-sky-500 focus-visible:outline-2 focus-visible:outline-sky-200"
-              />
-              <button
-                type="submit"
-                disabled={!input.trim()}
-                aria-label={t.chat.send}
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-sky-600 text-white transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-40"
-              >
-                <SendHorizontal aria-hidden className="size-5" />
-              </button>
-            </form>
+            )}
+            {typing && (
+              <form onSubmit={onSubmit} className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleListening}
+                  disabled={!canListen}
+                  aria-pressed={listening}
+                  aria-label={listening ? t.chat.micStop : t.chat.micStart}
+                  title={canListen ? (listening ? t.chat.micStop : t.chat.micStart) : t.chat.noMic}
+                  className={cn(
+                    'grid size-10 shrink-0 place-items-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:opacity-40',
+                    listening ? 'bg-rose-500 text-white motion-safe:animate-pulse' : 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+                  )}
+                >
+                  {canListen ? <Mic aria-hidden className="size-5" /> : <MicOff aria-hidden className="size-5" />}
+                </button>
+                <label className="sr-only" htmlFor={`${panelId}-input`}>
+                  {t.chat.placeholder}
+                </label>
+                <input
+                  ref={inputRef}
+                  id={`${panelId}-input`}
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  placeholder={t.chat.placeholder}
+                  autoComplete="off"
+                  enterKeyHint="send"
+                  className="min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-sky-500 focus-visible:outline-2 focus-visible:outline-sky-200"
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim()}
+                  aria-label={t.chat.send}
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-sky-600 text-white transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-40"
+                >
+                  <SendHorizontal aria-hidden className="size-5" />
+                </button>
+              </form>
+            )}
           </div>
         </section>
       )}
@@ -440,10 +533,10 @@ export function ChatAssistant({
   );
 }
 
-function BotBubble({ text, label, children }: { text: string; label: string; children?: ReactNode }) {
+function BotBubble({ text, label, wide = false, children }: { text: string; label: string; /** 장소 카드가 있으면 폭을 다 씀 */ wide?: boolean; children?: ReactNode }) {
   return (
     <li className="flex">
-      <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-slate-100 px-3.5 py-2 text-sm leading-relaxed text-slate-800">
+      <div className={cn('rounded-2xl rounded-bl-md bg-slate-100 py-2 text-sm leading-relaxed text-slate-800', wide ? 'w-full px-2.5' : 'max-w-[90%] px-3.5')}>
         <span className="sr-only">{label}: </span>
         <p className="whitespace-pre-line [overflow-wrap:anywhere]">{text}</p>
         {children}

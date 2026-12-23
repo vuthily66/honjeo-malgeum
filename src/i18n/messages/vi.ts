@@ -862,7 +862,7 @@ export const vi: Messages = {
   chat: {
     open: 'Mở trợ lý thời tiết AI',
     title: 'Trợ lý thời tiết AI',
-    subtitle: 'Hỏi bằng chữ hoặc giọng nói',
+    subtitle: 'Hãy chọn điều bạn muốn biết',
     placeholder: 'VD: Chỗ nào đang nắng nhất?',
     send: 'Gửi',
     micStart: 'Hỏi bằng giọng nói',
@@ -879,12 +879,36 @@ export const vi: Messages = {
     bot: 'Trợ lý',
     quick: {
       night: 'Tối nay đi đâu chơi không bị dính mưa?',
-      sunny: 'Chỗ nào đang nắng nhất?',
       coastWind: 'Gió ở biển mạnh không?',
       cctv: 'Mở CCTV khu vực được gợi ý',
     },
-    greeting:
-      '“Honjeo opseoye!” — tiếng địa phương Jeju nghĩa là “chào mừng”! Honjeo Malgeum sẽ cho bạn biết ngay nơi nào ở Jeju đang nắng ☀️ Hãy hỏi về thời tiết, gió, CCTV hay chỗ chơi tối nay bằng chữ hoặc giọng nói.',
+    greeting: '“Honjeo opseoye!” — tiếng địa phương Jeju nghĩa là “chào mừng”! Mình sẽ trả lời theo thời tiết Jeju ngay lúc này ☀️ Hãy chọn câu hỏi bên dưới.',
+    /** 선택지와 그 답변 */
+    topics: {
+      labels: { sunny: 'Nơi đang có nắng', walk: 'Nơi ít gió, dễ đi dạo', rain: 'Quán cà phê, chỗ trong nhà khi mưa', info: 'Bãi đỗ xe, giờ mở cửa gần đây' },
+      type: 'Tự nhập câu hỏi',
+      sunny: 'Trời đang quang ở những nơi này. Nơi gần hơn được xếp trước.',
+      sunnyNone: 'Hiện không có nơi nào có nắng. Mình chọn những nơi không mưa và không có gió mạnh.',
+      sunnyNight: 'Mặt trời đã lặn nên hiện không có nơi nào có nắng. Mình chọn các điểm chơi đêm đang mở và ít lo bị mưa.',
+      walk: 'Những nơi này đang ít gió và không mưa. Nơi ít gió nhất được xếp trước.',
+      walkWindy: 'Hiện không có nơi nào ít gió. Đây là những nơi không mưa và gió nhẹ hơn cả.',
+      dark: 'Trời đã tối nên mình chỉ chọn những nơi có thể đi vào buổi tối.',
+      rainNow: (n: string) => `${n} đang có mưa hoặc tuyết.`,
+      rainNot: (n: string) => `${n} hiện không mưa.`,
+      indoor: 'Đây là những nơi trong nhà hoặc có mái che, gần nhất trước. Một số nơi vẫn có khu ngoài trời.',
+      noOutdoor: 'Nếu đi ngay bây giờ thì không có chỗ ngoài trời nào mà không lo mưa hoặc gió mạnh.',
+      none: 'Mình không tìm thấy nơi nào phù hợp và đang mở cửa lúc này.',
+      cafe: 'App không có danh sách quán cà phê nên bạn hãy tìm trên Kakao Map.',
+      nearMe: 'Giờ mở cửa và chỗ đỗ xe ở các điểm gần bạn.',
+      nearRegion: (n: string) => `Giờ mở cửa và chỗ đỗ xe ở các điểm gần ${n}.`,
+      parking: 'Hãy tìm các bãi đỗ xe khác trên Kakao Map.',
+      check: 'Giờ mở cửa và chỗ đỗ xe chỉ để tham khảo. Hãy kiểm tra thông tin chính thức trước khi đi.',
+      unknown: 'Câu này mình chưa trả lời được. Hãy chọn một mục bên dưới, mình sẽ trả lời ngay theo thời tiết hiện tại.',
+      links: {
+        cafe: (n: string) => `Tìm quán cà phê trong nhà ở ${n} trên Kakao Map`,
+        parking: (n: string) => `Tìm bãi đỗ xe ở ${n} trên Kakao Map`,
+      },
+    },
     answers: {
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}: ${p.cond}, ${p.temp}°C (cảm giác ${p.feels}°C), gió ${p.wind}m/s, ${p.precip}.`,
