@@ -46,11 +46,11 @@ export interface SunnyRoute {
 }
 
 /** 지금 맑은 관광지 중 직선거리(하버사인)로 가장 가까운 곳. 밤에는 밤에도 열린 곳을 먼저 고릅니다. 맑은 곳이 없으면 null */
-export function nearestSunnySpot(position: LatLng, weatherOf: (spot: Spot) => DerivedWeather, now: Date): SunnyRoute | null {
+export function nearestSunnySpot(position: LatLng, weatherOf: (spot: Spot) => DerivedWeather | null, now: Date): SunnyRoute | null {
   const [lat, lng] = position;
   let best: { spot: Spot; km: number; dark: boolean } | null = null;
   for (const spot of SPOTS) {
-    if (weatherOf(spot).tone !== 'sunny') continue;
+    if (weatherOf(spot)?.tone !== 'sunny') continue;
     const km = haversineKm(lat, lng, spot.position[0], spot.position[1]);
     const dark = isDarkAt(spot.id, now);
     if (!best || (dark === best.dark ? km < best.km : best.dark)) best = { spot, km, dark };

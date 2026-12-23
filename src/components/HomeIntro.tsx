@@ -10,7 +10,8 @@ import { conditionLabel } from '../i18n/labels';
 import { PhotoImg } from './PhotoImg';
 
 interface HomeIntroProps {
-  snapshot: WeatherSnapshot;
+  /** 날씨를 받지 못했으면 null (사진과 이름만) */
+  snapshot: WeatherSnapshot | null;
   currentId: RegionId;
   recommendedId: RegionId | null;
   nightTrip: boolean;
@@ -71,7 +72,7 @@ export function HomeIntro({ snapshot, currentId, recommendedId, nightTrip, onAsk
         <h3 className="text-lg font-extrabold text-slate-900">{t.home.whereTitle}</h3>
         <ul className="-mx-4 mt-1.5 flex gap-4 overflow-x-auto px-4 pb-1 pt-1.5 scrollbar-none sm:mx-0 sm:px-0">
           {REGIONS.map((region) => {
-            const weather = snapshot.regions[region.id];
+            const weather = snapshot?.regions[region.id];
             const name = place.regionName(region.id);
             const current = region.id === currentId;
             const recommended = region.id === recommendedId;
@@ -80,7 +81,7 @@ export function HomeIntro({ snapshot, currentId, recommendedId, nightTrip, onAsk
                 <button
                   type="button"
                   onClick={() => onPickRegion(region.id)}
-                  aria-label={`${name} · ${conditionLabel(weather, t)} ${Math.round(weather.temp)}°C`}
+                  aria-label={weather ? `${name} · ${conditionLabel(weather, t)} ${Math.round(weather.temp)}°C` : name}
                   className="group flex w-[4.5rem] flex-col items-center gap-1.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
                 >
                   <span className="relative">
@@ -91,15 +92,19 @@ export function HomeIntro({ snapshot, currentId, recommendedId, nightTrip, onAsk
                         recommended ? 'ring-sunset' : current ? 'ring-sky-600' : 'ring-transparent',
                       )}
                     />
-                    <span
-                      aria-hidden
-                      className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full bg-white text-sm shadow-md"
-                    >
-                      {conditionEmoji(weather)}
-                    </span>
+                    {weather && (
+                      <span
+                        aria-hidden
+                        className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full bg-white text-sm shadow-md"
+                      >
+                        {conditionEmoji(weather)}
+                      </span>
+                    )}
                   </span>
                   <span className="w-full truncate text-center text-xs font-bold text-slate-800">{name}</span>
-                  <span className="-mt-1 text-2xs font-semibold tabular-nums text-slate-500">{Math.round(weather.temp)}°</span>
+                  {weather && (
+                    <span className="-mt-1 text-2xs font-semibold tabular-nums text-slate-500">{Math.round(weather.temp)}°</span>
+                  )}
                 </button>
               </li>
             );

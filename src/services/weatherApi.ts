@@ -15,6 +15,7 @@
  */
 import type {
   DerivedWeather,
+  HourForecast,
   KmaGrid,
   PrecipType,
   RegionId,
@@ -311,22 +312,22 @@ async function fetchUltraSrtSky(grid: KmaGrid, now: Date): Promise<SkyState | nu
   return nearest ? (SKY_CODE[String(Math.round(Number(nearest.fcstValue)))] ?? null) : null;
 }
 
-async function fetchVilagePop(grid: KmaGrid, now: Date): Promise<number | null> {
-  const items = await requestKma('getVilageFcst', { ...getVilageFcstBase(now), ...grid, numOfRows: 150 });
-  const nowKey = kstHourKey(now);
-  const pops = items
-    .filter((item) => item.category === 'POP' && item.fcstDate && item.fcstTime)
-    .map((item) => ({ key: `${item.fcstDate}${item.fcstTime}`, value: toNumber(item.fcstValue) }))
-    .sort((a, b) => a.key.localeCompare(b.key));
-  const upcoming = pops.find((pop) => pop.key >= nowKey) ?? pops.at(-1);
-  return upcoming?.value ?? null;
+/** 앞으로 약 12시간의 시간별 단기예보: 강수확률 보강과 도착 시각 날씨에 함께 씁니다 */
+async function fetchVilageHours(grid: KmaGrid, now: Date): Promise<HourForecast[]> {
+  const numOfRows = 150;
+  const items = await requestKma('getVilageFcst', { ...getVilageFcstBase(now), ...grid, numOfRows });
+  const hours = toHourly(items).sort((a, b) => hourKey(a).localeCompare(hourKey(b)));
+  // 줄 수 제한에 걸리면 마지막 시각은 항목이 빠져 있을 수 있어 버립니다
+  return items.length >= numOfRows ? hours.slice(0, -1) : hours;
 }
 
+const hourKey = ({ date, hour }: HourForecast) => `${date}${pad2(hour)}00`;
+
 async function loadGridWeather(grid: KmaGrid, now: Date): Promise<WeatherReading> {
-  const [ncst, sky, pop] = await Promise.allSettled([
+  const [ncst, sky, vilage] = await Promise.allSettled([
     fetchUltraSrtNcst(grid, now),
     fetchUltraSrtSky(grid, now),
-    fetchVilagePop(grid, now),
+    fetchVilageHours(grid, now),
   ]);
   if (ncst.status === 'rejected') throw ncst.reason;
 
@@ -337,6 +338,8 @@ async function loadGridWeather(grid: KmaGrid, now: Date): Promise<WeatherReading
   if (temp == null) throw new WeatherApiError('기온(T1H) 관측값이 비어 있어요', 'NO_DATA');
   const humidity = toNumber(values.REH) ?? 70;
   const precipType = PTY_CODE[String(Math.round(toNumber(values.PTY) ?? 0))] ?? 'none';
+  const hourly = vilage.status === 'fulfilled' && vilage.value.length > 0 ? vilage.value : undefined;
+  const nowKey = kstHourKey(now);
   const skyFromApi = sky.status === 'fulfilled' ? sky.value : null;
 
   return {
@@ -348,7 +351,8 @@ async function loadGridWeather(grid: KmaGrid, now: Date): Promise<WeatherReading
     precipType,
     sky: skyFromApi ?? estimateSky(precipType, humidity),
     skyEstimated: skyFromApi == null,
-    pop: pop.status === 'fulfilled' ? pop.value : null,
+    pop: (hourly?.find((hour) => hourKey(hour) >= nowKey) ?? hourly?.at(-1))?.pop ?? null,
+    hourly,
     observedAt: kmaBaseToIso(ncst.value.base),
     source: 'kma',
     grid,
@@ -372,18 +376,6 @@ export async function fetchJejuWeatherByGrid(nx: number, ny: number, options: { 
   gridCache.set(key, { at: Date.now(), promise });
   promise.catch(() => gridCache.delete(key)); // 실패한 응답은 캐시하지 않습니다
   return promise;
-}
-
-/** 단기예보의 한 시간치 */
-export interface HourForecast {
-  /** YYYYMMDD (KST) */
-  date: string;
-  hour: number;
-  temp: number | null;
-  sky: SkyState | null;
-  precipType: PrecipType;
-  pop: number;
-  windSpeed: number;
 }
 
 const forecastCache = new Map<string, { at: number; promise: Promise<HourForecast[]> }>();
@@ -459,8 +451,7 @@ export async function getJejuWeatherSnapshot(now: Date = new Date()): Promise<We
     const observedAt =
       entries
         .map(([, weather]) => weather.observedAt)
-        .sort()
-        .at(-1) ?? floorToHour(now).toISOString();
+        .sort()[0] ?? floorToHour(now).toISOString();
     return { ok: true, snapshot: { source: 'kma', regions, spots: null, observedAt, fetchedAt: now.toISOString() } };
   } catch (error) {
     return { ok: false, error: { code: apiErrorCode(error), reason: describeApiError(error) } };

@@ -1,6 +1,6 @@
-import type { PrecipType, SkyState } from '../types/weather';
+import type { HourForecast, PrecipType, SkyState } from '../types/weather';
 import { REGIONS, SPOT_BY_ID } from '../data/jeju';
-import { JEJU_REGION_GRID, fetchHourlyForecast, type HourForecast } from '../services/weatherApi';
+import { JEJU_REGION_GRID, fetchHourlyForecast } from '../services/weatherApi';
 import { normalizePlaceText, type PlaceMatch } from '../i18n/placeAliases';
 import { pad2, toKst } from './format';
 import type { AssistantReply } from './assistant';

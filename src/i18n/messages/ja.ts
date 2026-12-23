@@ -23,8 +23,8 @@ export const ja: Messages = {
     refresh: '更新',
     current: '現在',
     minutes: (n: number) => `${n}分`,
-    aboutMinutes: (n: number) => `約${n}分`,
-    byCar: (n: number) => `車で約${n}分`,
+    aboutMinutes: (n: number) => `推定${n}分`,
+    byCar: (n: number) => `車で約${n}分（推定）`,
     arriveAt: (time: string) => `${time}到着`,
     places: (n: number) => `${n}か所`,
     observedAt: (time: string) => `${time}観測`,
@@ -129,14 +129,11 @@ export const ja: Messages = {
     shelter: 'おすすめ避難先',
     islandNow: '島全体の今',
     overviewTitle: '地域別の今の天気',
-    altStay: '近くのほかの晴れスポット',
-    altDry: 'ほかの候補',
-    altEscape: 'ほかの晴れスポット',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 現在地：${p.here} → いちばん近い晴れの場所：${p.dest}（車で約${p.minutes}分）`,
+      `📍 現在地：${p.here} → 総合おすすめ：${p.dest}（車で約${p.minutes}分、推定）`,
     toastLocatedSunny: (here: string) => `📍 現在地：${here} · ここはもう晴れています ☀️`,
     locating: '現在地を確認中…',
     regionsTitle: '地域別リアルタイム天気',
@@ -195,7 +192,7 @@ export const ja: Messages = {
     legendMe: '現在地',
     legendMyRoute: '晴れの場所への道',
     nearestTitle: '現在地から一番近い晴れの場所',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 車で約${p.minutes}分`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 車で約${p.minutes}分 (推定)`,
     noSunny: 'いま島内に晴れている観光地はありません',
     idle: '位置情報をオンにすると、赤い点と一番近い晴れの場所への道を地図に表示します',
     retry: 'もう一度確認',
@@ -323,6 +320,49 @@ export const ja: Messages = {
     imageAlt: (name: string) => `${name}のCCTV画面`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: '3つのおすすめ',
+    overall: '総合おすすめ',
+    best: '今いちばん天気がよい場所',
+    nearest: 'いちばん近い訪問可能エリア',
+    here: '今いる場所',
+    basis: '総合おすすめは、到着時の予報と移動時間も考慮します。移動時間は推定です。',
+    noneClear: '今、晴れているエリアはありません。',
+    noneVisitable: '今出発しても、到着時はどのエリアも雨か強風の予報です 🌧️ 屋内の観光地を中心に回りましょう。',
+    now: (p: { cond: string; temp: number }) => `現在 ${p.cond} ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `${p.time}到着（推定）· 予報 ${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 降水確率${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}到着時の天気まで考えると、車で約{minutes}の{dest}のほうがよさそうです。現在 {cond}（{temp}）{emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — 移動時間と到着時の天気まで考えると、今はここがいちばんです。',
+    reasons: {
+      clearNow: '今、空が晴れています',
+      clearestNow: '晴れではありませんが、今いちばん天気がよいです',
+      clearAtArrival: '到着時は晴れの予報です',
+      dryAtArrival: '到着時に雨・強風の予報はありません',
+      dryLater: '続く3時間は雨の予報がありません',
+      closest: '雨・強風のないエリアの中でいちばん近いです',
+      hereOk: '今、雨・強風はありません',
+      cold: '寒いので暖かい服装で',
+      noForecast: '予報を取得できず、現在の天気だけで選びました',
+      badAtArrival: '到着時は雨か強風の予報です',
+      calm: (wind: number) => `風が弱いです（${wind}m/s）`,
+      breezy: (wind: number) => `少し風があります（${wind}m/s）`,
+      rainLater: (p: { hour: number; kind: string }) => `${p.hour}時ごろ${p.kind}の予報です`,
+      popLater: (pop: number) => `その後、降水確率が${pop}%まで上がります`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `観測 ${p.observed} · 更新 ${p.fetched}`,
+    stale: '古い天気データ',
+    staleHint: '最新の天気ではありません。更新してください。',
+    none: '天気データなし',
+    spotsOnly: '天気を取得できないため、おすすめ度なしで観光地だけを表示しています。',
+    chatUnavailable: '今は天気を読み込めず、お答えできません。CCTVは見られます。例：「中文のCCTVを見せて」',
+  },
   status: {
     fallbackTitle: '最新の天気を読み込めなかったため、最後に受け取った天気を表示しています。',
     reason: (reason: string) => `理由：${reason}`,
@@ -704,15 +744,6 @@ export const ja: Messages = {
     greeting:
       '「ホンジョオプソイェ！」は済州の方言で「ようこそ」！ホンジョマルグムが、今済州のどこが晴れているかすぐにお知らせします ☀️ 地域の天気・風、CCTV、今夜の行き先も文字や音声で聞いてください。',
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `今いちばん晴れているのは${p.name}です ☀️ ${p.cond}、${p.temp}°C、風 ${p.wind}m/s。${
-          p.minutes ? `${p.from}から車で約${p.minutes}分です。` : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `今いる${p.name}はすでに${p.cond}（${p.temp}°C）です ☀️ 近くの観光地から巡ってみましょう！`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `今は晴れている場所がありません。比較的天気がよいのは${p.name}（${p.cond}、${p.temp}°C）です。`,
-      allRainy: '今は島全体で雨か強風です 🌧️ 屋内の観光地をおすすめします。',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}：${p.cond}、${p.temp}°C（体感 ${p.feels}°C）、風 ${p.wind}m/s、${p.precip}。`,
       regionGood: 'お出かけにぴったりの天気です 👍',

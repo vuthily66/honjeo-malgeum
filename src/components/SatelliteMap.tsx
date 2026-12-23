@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Car, Minus, PartyPopper, Plus, Sun } from 'lucide-react';
+import { Car, CloudOff, Minus, PartyPopper, Plus, Sun } from 'lucide-react';
 import type { DerivedWeather, RegionId } from '../types/weather';
 import { REGIONS, type LatLng } from '../data/jeju';
 import { locateRegion } from '../data/jejuGeo';
 import { NIGHT_SPOTS } from '../data/nightSpots';
 import { useI18n } from '../i18n/context';
-import { conditionLabel, precipSummary } from '../i18n/labels';
+import { pinLabel } from '../i18n/labels';
 import { cn } from '../lib/cn';
 import { round1 } from '../lib/format';
 import type { KakaoMap, KakaoOverlay, KakaoShape } from '../lib/kakaoMap';
@@ -137,7 +137,7 @@ export function SatelliteMap({
             )}
 
           {REGIONS.map((region) => {
-            const weather = regions[region.id];
+            const weather = regions?.[region.id] ?? null;
             const selected = region.id === selectedId;
             return (
               <Pin key={region.id} map={map} position={REGION_ANCHORS[region.id]} zIndex={selected ? 4 : 3}>
@@ -149,13 +149,7 @@ export function SatelliteMap({
                   tag={
                     region.id === currentId && !me ? t.map.pinCurrent : region.id === recommendedId ? t.map.pinRecommended : null
                   }
-                  label={t.map.pinLabel({
-                    name: place.regionName(region.id),
-                    cond: conditionLabel(weather, t),
-                    temp: round1(weather.temp),
-                    wind: round1(weather.windSpeed),
-                    precip: precipSummary(weather, t),
-                  })}
+                  label={pinLabel(place.regionName(region.id), weather, t)}
                   minutes={route?.to === region.id ? minutes : null}
                   onSelect={() => onSelect(region.id)}
                 />
@@ -339,7 +333,7 @@ function RegionBadge({
   onSelect,
 }: {
   name: string;
-  weather: DerivedWeather;
+  weather: DerivedWeather | null;
   night: boolean;
   selected: boolean;
   tag: string | null;
@@ -360,7 +354,7 @@ function RegionBadge({
         'relative flex flex-col items-center rounded-xl border-b-4 bg-[#ffffff]/95 px-2 pt-1 pb-0.5 text-[#0f172a] shadow-lg transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0ea5e9] sm:px-3 sm:py-1.5',
         selected && 'ring-[3px] ring-[#facc15]',
       )}
-      style={{ borderBottomColor: MAP_TONE_COLORS[weather.tone][1] }}
+      style={{ borderBottomColor: weather ? MAP_TONE_COLORS[weather.tone][1] : '#94a3b8' }}
     >
       {(tag || minutes) && (
         <span className="absolute bottom-full mb-0.5 whitespace-nowrap rounded-full bg-[#0f172a]/90 px-1.5 py-px text-2xs font-extrabold text-[#ffffff]">
@@ -368,8 +362,14 @@ function RegionBadge({
         </span>
       )}
       <span className="flex items-center gap-1">
-        <WeatherIcon weather={weather} night={night} className="size-4 sm:size-6" />
-        <span className="text-sm font-black leading-none tabular-nums sm:text-xl">{Math.round(weather.temp)}°</span>
+        {weather ? (
+          <>
+            <WeatherIcon weather={weather} night={night} className="size-4 sm:size-6" />
+            <span className="text-sm font-black leading-none tabular-nums sm:text-xl">{Math.round(weather.temp)}°</span>
+          </>
+        ) : (
+          <CloudOff aria-hidden className="size-4 opacity-60 sm:size-6" />
+        )}
       </span>
       <span className="whitespace-nowrap text-2xs font-extrabold leading-tight sm:text-xs">{name}</span>
     </button>

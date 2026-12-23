@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { ArrowUpRight, Car, Cctv, ChevronDown, LoaderCircle, MapPin, MapPinned, Moon, Sparkles } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot, WeatherTone } from '../types/weather';
 import { REGIONS, spotsOf } from '../data/jeju';
-import { conditionEmoji, type EscapeOption, type EscapePlan } from '../lib/weatherLogic';
+import { conditionEmoji } from '../lib/weatherLogic';
+import type { Pick, Recommendation } from '../lib/recommend';
 import { assessVisit } from '../lib/nightLogic';
 import { TONE_ORDER, TONE_STYLES } from '../lib/styles';
 import { arrivalClock, round1 } from '../lib/format';
@@ -11,6 +12,8 @@ import { useI18n } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
 import { fill } from '../i18n/rich';
 import { WeatherIcon } from './WeatherIcon';
+import { DataTimes } from './DataTimes';
+import { RecommendationList } from './RecommendationList';
 import { PhotoImg } from './PhotoImg';
 import { regionPhoto } from '../data/photos';
 
@@ -18,7 +21,7 @@ interface HeroEscapeProps {
   snapshot: WeatherSnapshot;
   currentId: RegionId;
   onCurrentChange: (id: RegionId) => void;
-  plan: EscapePlan;
+  plan: Recommendation;
   /** 선택 권역 관광지 날씨(실시간 모드에서 지연 로딩된 값) */
   spots: Record<string, DerivedWeather> | null;
   now: Date;
@@ -114,9 +117,11 @@ export function HeroEscape({
             </button>
           </div>
 
+          <DataTimes snapshot={snapshot} now={now} className="mt-3" />
+
           <h2
             id="hero-title"
-            className="mt-5 text-xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-2xl lg:text-[1.75rem] lg:leading-snug"
+            className="mt-4 text-xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-2xl lg:text-[1.75rem] lg:leading-snug"
           >
             <HeroMessage plan={plan} currentId={currentId} snapshot={snapshot} />
           </h2>
@@ -148,7 +153,7 @@ export function HeroEscape({
             </button>
           </div>
 
-          {plan.alternatives.length > 0 && <Alternatives plan={plan} onPick={onShowSpots} />}
+          <RecommendationList rec={plan} now={now} night={night} onPick={onShowSpots} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2">
@@ -172,7 +177,7 @@ function Em({ tone, children }: { tone: WeatherTone; children: ReactNode }) {
 }
 
 interface HeroMessageProps {
-  plan: EscapePlan;
+  plan: Recommendation;
   currentId: RegionId;
   snapshot: WeatherSnapshot;
 }
@@ -197,14 +202,16 @@ function HeroMessage({ plan, currentId, snapshot }: HeroMessageProps) {
     });
   }
 
-  if ((plan.kind === 'escape' || plan.kind === 'dry') && plan.primary) {
+  if (plan.primary) {
     const destName = place.regionName(plan.primary.regionId);
     const destWeather = plan.primary.weather;
     const destCond = conditionLabel(destWeather, t);
     const template =
       plan.kind === 'dry'
         ? t.hero.dry({ destName, destCond })
-        : t.hero.escape({ destName, destCond, urgent: currentWeather.tone === 'rainy' });
+        : plan.kind === 'better'
+          ? t.rec.better
+          : t.hero.escape({ destName, destCond, urgent: currentWeather.tone === 'rainy' });
 
     return fill(template, {
       current: currentPart,
@@ -217,14 +224,14 @@ function HeroMessage({ plan, currentId, snapshot }: HeroMessageProps) {
     });
   }
 
-  // none: 맑은 권역이 없고, 지금 있는 곳이 흐리거나(비는 없음) 섬 전체가 비·강풍
-  const allRainy = Object.values(snapshot.regions).every((weather) => weather.tone === 'rainy');
-  if (allRainy) return <>{t.hero.allRainy}</>;
-  return fill(t.hero.noneHere, { current: currentPart });
+  if (plan.kind === 'none') return <>{plan.allRainy ? t.hero.allRainy : t.rec.noneVisitable}</>;
+  // here: ‘비 소식이 없다’는 앞으로 3시간 예보로 확인했을 때만 말합니다
+  const dryAhead = plan.overall?.reasons.some((reason) => reason.code === 'dryLater');
+  return fill(plan.noneClear && dryAhead ? t.hero.noneHere : t.rec.hereBest, { current: currentPart });
 }
 
 interface HeroSublineProps {
-  plan: EscapePlan;
+  plan: Recommendation;
   targetId: RegionId;
   goodSpotNames: string[];
   now: Date;
@@ -314,7 +321,7 @@ function DestinationPhoto({ regionId, weather, minutes, night, onOpen }: Destina
 interface RouteCardProps {
   currentId: RegionId;
   currentWeather: DerivedWeather;
-  option: EscapeOption;
+  option: Pick;
   now: Date;
   night: boolean;
 }
@@ -423,14 +430,15 @@ function IslandOverview({ snapshot, currentId, night, onPick }: IslandOverviewPr
                 type="button"
                 onClick={() => onPick(region.id)}
                 className={cn(
-                  'flex w-full items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition hover:brightness-95',
+                  'flex w-full items-center gap-1.5 rounded-lg border px-1.5 py-1.5 text-left transition hover:brightness-95',
                   TONE_STYLES[weather.tone].surface,
                 )}
               >
                 <WeatherIcon weather={weather} night={night} className="size-4 shrink-0" />
-                <span className="min-w-0 flex-1 text-xs font-bold leading-tight text-slate-800 [overflow-wrap:anywhere]">
-                  {place.regionName(region.id)}
-                  {region.id === currentId && <span className="ml-1 text-blue-600">({t.common.current})</span>}
+                <span className="min-w-0 flex-1 text-xs font-bold leading-tight text-slate-800 wrap-break-word max-sm:tracking-tighter">
+                  {/* 지명은 가운뎃점 뒤에서 줄바꿈 (낱말 중간에서 끊기지 않게) */}
+                  {place.regionName(region.id).replace(/[·・]/g, '$&\u200b')}
+                  {region.id === currentId && <span className="block text-blue-600">({t.common.current})</span>}
                 </span>
                 <span className="text-xs font-bold tabular-nums text-slate-700">{Math.round(weather.temp)}°</span>
               </button>
@@ -438,33 +446,6 @@ function IslandOverview({ snapshot, currentId, night, onPick }: IslandOverviewPr
           );
         })}
       </ul>
-    </div>
-  );
-}
-
-function Alternatives({ plan, onPick }: { plan: EscapePlan; onPick: (id: RegionId) => void }) {
-  const { t, place } = useI18n();
-  const title = plan.kind === 'stay' ? t.hero.altStay : plan.kind === 'dry' ? t.hero.altDry : t.hero.altEscape;
-  return (
-    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-      <span className="font-bold text-slate-500">{title}</span>
-      {plan.alternatives.map((option) => (
-        <button
-          key={option.regionId}
-          type="button"
-          onClick={() => onPick(option.regionId)}
-          className={cn(
-            'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-bold transition hover:brightness-95',
-            TONE_STYLES[option.weather.tone].surface,
-            TONE_STYLES[option.weather.tone].text,
-          )}
-        >
-          {conditionEmoji(option.weather)} {place.regionName(option.regionId)}
-          <span className="font-semibold opacity-80">
-            {Math.round(option.weather.temp)}° · {t.common.minutes(option.minutes)}
-          </span>
-        </button>
-      ))}
     </div>
   );
 }

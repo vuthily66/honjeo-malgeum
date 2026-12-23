@@ -17,8 +17,8 @@ export const en: Messages = {
     refresh: 'Refresh',
     current: 'Now',
     minutes: (n: number) => `${n} min`,
-    aboutMinutes: (n: number) => `about ${n} min`,
-    byCar: (n: number) => `about ${n} min by car`,
+    aboutMinutes: (n: number) => `est. ${n} min`,
+    byCar: (n: number) => `about ${n} min by car (est.)`,
     arriveAt: (time: string) => `Arrive ${time}`,
     places: (n: number) => `${n} ${n === 1 ? 'place' : 'places'}`,
     observedAt: (time: string) => `Observed at ${time}`,
@@ -117,14 +117,11 @@ export const en: Messages = {
     shelter: 'Recommended shelter',
     islandNow: 'Island right now',
     overviewTitle: 'Weather by area now',
-    altStay: 'Other sunny spots nearby',
-    altDry: 'Other options',
-    altEscape: 'Other sunny spots',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 You’re in ${p.here} → nearest sunny spot: ${p.dest} (about ${p.minutes} min by car)`,
+      `📍 You’re in ${p.here} → best overall: ${p.dest} (about ${p.minutes} min by car, est.)`,
     toastLocatedSunny: (here: string) => `📍 You’re in ${here} · it’s already sunny here ☀️`,
     locating: 'Finding your location…',
     regionsTitle: 'Live weather by area',
@@ -183,7 +180,7 @@ export const en: Messages = {
     legendMe: 'My location',
     legendMyRoute: 'Way to the sun',
     nearestTitle: 'Nearest sunny spot from you',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} km · about ${p.minutes} min by car`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} km · about ${p.minutes} min by car (est.)`,
     noSunny: 'No sunny spots anywhere on the island right now',
     idle: 'Turn on your location to see a red dot and the way to the nearest sunny spot',
     retry: 'Check again',
@@ -306,6 +303,49 @@ export const en: Messages = {
     imageAlt: (name: string) => `${name} CCTV view`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: 'Three picks',
+    overall: 'Best overall',
+    best: 'Best weather right now',
+    nearest: 'Nearest place you can visit',
+    here: 'Where you are',
+    basis: '“Best overall” also weighs the forecast when you arrive and the drive. Drive times are estimates.',
+    noneClear: 'No area has clear skies right now.',
+    noneVisitable: 'Everywhere has rain or strong wind forecast by the time you’d arrive 🌧️ Indoor attractions are your best bet.',
+    now: (p: { cond: string; temp: number }) => `Now ${p.cond}, ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `Arrive ${p.time} (est.) · forecast ${p.cond}, ${p.temp}°C${p.pop === null ? '' : ` · rain chance ${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}{dest}, about {minutes} by car, looks better once you count the weather on arrival. Now {cond} ({temp}) {emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — counting the drive and the weather on arrival, staying here is your best option.',
+    reasons: {
+      clearNow: 'Clear sky right now',
+      clearestNow: 'Not clear, but the best weather right now',
+      clearAtArrival: 'Clear sky forecast when you arrive',
+      dryAtArrival: 'No rain or strong wind forecast when you arrive',
+      dryLater: 'No rain forecast for the following 3 hours',
+      closest: 'Closest place without rain or strong wind',
+      hereOk: 'No rain or strong wind right now',
+      cold: 'It’s cold, so dress warmly',
+      noForecast: 'No forecast available, so this is based on current weather only',
+      badAtArrival: 'Rain or strong wind is forecast when you’d arrive',
+      calm: (wind: number) => `Light wind (${wind}m/s)`,
+      breezy: (wind: number) => `A bit windy (${wind}m/s)`,
+      rainLater: (p: { hour: number; kind: string }) => `${p.kind} forecast around ${p.hour}:00`,
+      popLater: (pop: number) => `Rain chance rises to ${pop}% after that`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `Observed ${p.observed} · updated ${p.fetched}`,
+    stale: 'Outdated weather',
+    staleHint: 'This isn’t the latest weather. Please refresh.',
+    none: 'No weather data',
+    spotsOnly: 'We couldn’t load the weather, so spots are shown without a suitability rating.',
+    chatUnavailable: 'I can’t load the weather right now, so I can’t answer that. CCTV still works, e.g. “Show me Jungmun CCTV”.',
+  },
   status: {
     fallbackTitle: 'Couldn’t load the latest weather, so we’re showing the last update we received.',
     reason: (reason: string) => `Reason: ${reason}`,
@@ -382,8 +422,8 @@ export const en: Messages = {
     points: {
       rainIndoor: "It's raining, but you'll stay dry under the roof here",
       rainOutdoor: "It's raining now — bring an umbrella or pair it with an indoor spot nearby",
-      windStrong: (wind: number) => `Strong wind (${wind} m/s) — take care on the coast and high ground`,
-      calmOutdoor: (wind: number) => `The wind is calm right now (${wind} m/s) — perfect for an outdoor walk`,
+      windStrong: (wind: number) => `Strong wind (${wind}m/s) — take care on the coast and high ground`,
+      calmOutdoor: (wind: number) => `The wind is calm right now (${wind}m/s) — perfect for an outdoor walk`,
       cold: (feels: number) => `Feels like ${feels}° — bring a warm layer`,
       clearStars: 'Clear skies — a great night for stargazing',
       mild: 'The weather is fine right now — enjoy your visit',
@@ -687,15 +727,6 @@ export const en: Messages = {
     greeting:
       '“Honjeo opseoye!” — that’s Jeju dialect for “welcome”! Honjeo Malgeum will tell you right away where it’s sunny in Jeju ☀️ Ask about regional weather, wind, CCTV or tonight’s plans by text or voice.',
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `The sunniest place right now is ${p.name} ☀️ ${p.cond}, ${p.temp}°C, wind ${p.wind}m/s.${
-          p.minutes ? ` It’s about ${p.minutes} min by car from ${p.from}.` : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `${p.name}, where you are, is already ${p.cond} (${p.temp}°C) ☀️ Start with the spots nearby!`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `Nowhere is sunny right now. The best weather is in ${p.name} (${p.cond}, ${p.temp}°C).`,
-      allRainy: 'There’s rain or strong wind across the whole island right now 🌧️ I’d suggest indoor attractions.',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}: ${p.cond}, ${p.temp}°C (feels like ${p.feels}°C), wind ${p.wind}m/s, ${p.precip}.`,
       regionGood: 'Great weather for getting out 👍',

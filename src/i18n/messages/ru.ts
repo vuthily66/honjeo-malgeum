@@ -34,8 +34,8 @@ export const ru: Messages = {
     refresh: 'Обновить',
     current: 'Сейчас',
     minutes: (n: number) => `${n} мин`,
-    aboutMinutes: (n: number) => `около ${n} мин`,
-    byCar: (n: number) => `около ${n} мин на машине`,
+    aboutMinutes: (n: number) => `≈ ${n} мин`,
+    byCar: (n: number) => `около ${n} мин на машине (оценка)`,
     arriveAt: (time: string) => `прибытие в ${time}`,
     places: (n: number) => `${n} ${plural(n, 'место', 'места', 'мест')}`,
     observedAt: (time: string) => `данные на ${time}`,
@@ -140,14 +140,11 @@ export const ru: Messages = {
     shelter: 'Солнечное место',
     islandNow: 'Весь остров сейчас',
     overviewTitle: 'Погода по районам',
-    altStay: 'Другие ясные места рядом',
-    altDry: 'Другие варианты',
-    altEscape: 'Другие ясные места',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 Вы здесь: ${p.here} → ближайшее солнечное место: ${p.dest} (около ${p.minutes} мин на машине)`,
+      `📍 Вы здесь: ${p.here} → лучший выбор: ${p.dest} (около ${p.minutes} мин на машине, оценка)`,
     toastLocatedSunny: (here: string) => `📍 Вы здесь: ${here} · здесь уже солнечно ☀️`,
     locating: 'Определяем местоположение…',
     regionsTitle: 'Погода по районам онлайн',
@@ -206,7 +203,7 @@ export const ru: Messages = {
     legendMe: 'Вы здесь',
     legendMyRoute: 'Путь к солнцу',
     nearestTitle: 'Ближайшее к вам солнечное место',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} км · около ${p.minutes} мин на машине`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} км · около ${p.minutes} мин на машине (оценка)`,
     noSunny: 'Сейчас на всём острове нет солнечных мест',
     idle: 'Включите геолокацию — на карте появятся красная точка и путь к ближайшему солнечному месту',
     retry: 'Проверить ещё раз',
@@ -336,6 +333,49 @@ export const ru: Messages = {
     imageAlt: (name: string) => `Кадр CCTV: ${name}`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: 'Три совета',
+    overall: 'Лучший выбор',
+    best: 'Лучшая погода сейчас',
+    nearest: 'Ближайший доступный район',
+    here: 'Вы здесь',
+    basis: '«Лучший выбор» учитывает и прогноз на время прибытия, и дорогу. Время в пути — оценка.',
+    noneClear: 'Сейчас ясных районов нет.',
+    noneVisitable: 'К моменту прибытия везде прогнозируют дождь или сильный ветер 🌧️ Лучше выбрать крытые места.',
+    now: (p: { cond: string; temp: number }) => `Сейчас: ${p.cond.toLowerCase()}, ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `Прибытие ${p.time} (оценка) · прогноз: ${p.cond.toLowerCase()}, ${p.temp}°C${p.pop === null ? '' : ` · вероятность дождя ${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}с учётом погоды к прибытию лучше {dest}: около {minutes} на машине. Сейчас {cond} ({temp}) {emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — с учётом дороги и погоды к прибытию сейчас лучше остаться здесь.',
+    reasons: {
+      clearNow: 'Сейчас ясно',
+      clearestNow: 'Не солнечно, но погода сейчас лучшая',
+      clearAtArrival: 'К прибытию прогнозируют ясную погоду',
+      dryAtArrival: 'К прибытию дождя и сильного ветра не ожидается',
+      dryLater: 'В следующие 3 часа дождя по прогнозу нет',
+      closest: 'Ближайшее место без дождя и сильного ветра',
+      hereOk: 'Сейчас нет дождя и сильного ветра',
+      cold: 'Холодно, одевайтесь теплее',
+      noForecast: 'Прогноза нет, выбрано только по текущей погоде',
+      badAtArrival: 'К прибытию прогнозируют дождь или сильный ветер',
+      calm: (wind: number) => `Слабый ветер (${wind}m/s)`,
+      breezy: (wind: number) => `Немного ветрено (${wind}m/s)`,
+      rainLater: (p: { hour: number; kind: string }) => `Около ${p.hour}:00 прогнозируют: ${p.kind.toLowerCase()}`,
+      popLater: (pop: number) => `Затем вероятность дождя вырастет до ${pop}%`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `Наблюдение ${p.observed} · обновлено ${p.fetched}`,
+    stale: 'Погода устарела',
+    staleHint: 'Это не самые свежие данные. Обновите страницу.',
+    none: 'Нет данных о погоде',
+    spotsOnly: 'Погоду загрузить не удалось, поэтому места показаны без оценки.',
+    chatUnavailable: 'Сейчас не могу загрузить погоду и ответить. Камеры работают, например: «Покажи камеру Чунмун».',
+  },
   status: {
     fallbackTitle: 'Не удалось загрузить свежую погоду — показываем последние полученные данные.',
     reason: (reason: string) => `Причина: ${reason}`,
@@ -717,17 +757,6 @@ export const ru: Messages = {
     greeting:
       '«Хонджо опсоё!» — так на диалекте Чеджу говорят «добро пожаловать»! Honjeo Malgeum сразу подскажет, где на Чеджу сейчас солнечно ☀️ Спрашивайте о погоде, ветре, CCTV или планах на вечер текстом или голосом.',
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `Солнечнее всего сейчас здесь: ${p.name} ☀️ ${p.cond}, ${p.temp}°C, ветер ${p.wind}m/s.${
-          p.minutes
-            ? ` Дорога от: ${p.from} — примерно ${p.minutes} ${plural(p.minutes, 'минута', 'минуты', 'минут')} на машине.`
-            : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `Там, где вы сейчас (${p.name}), уже ${lcFirst(p.cond)} (${p.temp}°C) ☀️ Начните с ближайших мест!`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `Ясных мест сейчас нет. Лучше всего погода здесь: ${p.name} (${lcFirst(p.cond)}, ${p.temp}°C).`,
-      allRainy: 'Сейчас по всему острову дождь или сильный ветер 🌧️ Советую крытые места.',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}: ${lcFirst(p.cond)}, ${p.temp}°C (ощущается как ${p.feels}°C), ветер ${p.wind}m/s, ${lcFirst(p.precip)}.`,
       regionGood: 'Отличная погода для прогулки 👍',

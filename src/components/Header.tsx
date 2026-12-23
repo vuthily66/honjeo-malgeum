@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import { CloudOff, CloudRain, Clock, LoaderCircle, RefreshCw, ShieldCheck, Smartphone, Sun, TriangleAlert } from 'lucide-react';
 import type { WeatherLoadError, WeatherSnapshot } from '../types/weather';
 import { formatObservedAt } from '../lib/format';
+import { isStale } from '../lib/recommend';
 import { cn } from '../lib/cn';
+import { useNow } from '../hooks/useNow';
 import { LiveClock } from './LiveClock';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { TripModeToggle } from './TripModeToggle';
@@ -91,10 +93,17 @@ interface TrustBarProps {
   onRefresh: () => void;
 }
 
+/** 관측값이 오래됐는지 (1분마다 다시 확인) */
+function useStale(snapshot: WeatherSnapshot | null): boolean {
+  const now = useNow(60_000);
+  return snapshot !== null && isStale(snapshot, now);
+}
+
 /** 휴대폰 헤더: 연결 상태 한 줄. 누르면 날씨를 새로고침 */
 function MobileStatus({ snapshot, error, isLoading, onRefresh }: TrustBarProps) {
   const { t } = useI18n();
-  const label = error ? t.header.apiFallback : snapshot ? t.header.liveOn : t.header.connecting;
+  const stale = useStale(snapshot);
+  const label = error && !snapshot ? t.header.apiFallback : stale ? t.data.stale : error ? t.header.apiFallback : snapshot ? t.header.liveOn : t.header.connecting;
   return (
     <button
       type="button"
@@ -103,7 +112,7 @@ function MobileStatus({ snapshot, error, isLoading, onRefresh }: TrustBarProps) 
       aria-label={`${label} · ${t.common.refresh}`}
       className={cn(
         '-my-3.5 inline-flex min-h-11 items-center gap-1.5 rounded-full text-left text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
-        error ? 'text-orange-700' : snapshot ? 'text-emerald-700' : 'text-sky-700',
+        error || stale ? 'text-orange-700' : snapshot ? 'text-emerald-700' : 'text-sky-700',
       )}
     >
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
@@ -115,7 +124,8 @@ function MobileStatus({ snapshot, error, isLoading, onRefresh }: TrustBarProps) 
 
 function TrustBar({ snapshot, error, isLoading, onRefresh }: TrustBarProps) {
   const { t } = useI18n();
-  const live = snapshot?.source === 'kma';
+  const stale = useStale(snapshot);
+  const live = snapshot?.source === 'kma' && !stale;
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-xs">
       <span
@@ -130,7 +140,7 @@ function TrustBar({ snapshot, error, isLoading, onRefresh }: TrustBarProps) {
         <span className="hidden 2xl:inline">{t.header.trustLong}</span>
       </span>
 
-      <StatusPill snapshot={snapshot} error={error} />
+      <StatusPill snapshot={snapshot} error={error} stale={stale} />
 
       <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-medium text-slate-600 ring-1 ring-slate-200">
         <Clock aria-hidden className="size-3.5 text-slate-400" />
@@ -141,7 +151,7 @@ function TrustBar({ snapshot, error, isLoading, onRefresh }: TrustBarProps) {
 
       {snapshot && (
         <span className="hidden items-center rounded-full bg-white px-3 py-1 text-slate-500 ring-1 ring-slate-200 md:inline-flex">
-          {t.header.autoRefresh(formatObservedAt(snapshot.observedAt))}
+          {t.data.times({ observed: formatObservedAt(snapshot.observedAt), fetched: formatObservedAt(snapshot.fetchedAt) })}
         </span>
       )}
 
@@ -158,7 +168,7 @@ function TrustBar({ snapshot, error, isLoading, onRefresh }: TrustBarProps) {
   );
 }
 
-function StatusPill({ snapshot, error }: { snapshot: WeatherSnapshot | null; error: WeatherLoadError | null }) {
+function StatusPill({ snapshot, error, stale }: { snapshot: WeatherSnapshot | null; error: WeatherLoadError | null; stale: boolean }) {
   const { t } = useI18n();
   const base = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-bold';
 
@@ -180,6 +190,15 @@ function StatusPill({ snapshot, error }: { snapshot: WeatherSnapshot | null; err
       <span className={cn(base, 'bg-sky-50 text-sky-700 ring-1 ring-sky-200')}>
         <LoaderCircle aria-hidden className="size-3.5 animate-spin" />
         {t.header.connecting}
+      </span>
+    );
+  }
+
+  if (stale) {
+    return (
+      <span title={t.data.staleHint} className={cn(base, 'bg-orange-50 text-orange-700 ring-1 ring-orange-200')}>
+        <TriangleAlert aria-hidden className="size-3.5" />
+        {t.data.stale}
       </span>
     );
   }

@@ -1,6 +1,8 @@
 import type { DerivedWeather, RegionId, SpotAssessment, WeatherSnapshot } from '../types/weather';
 import { REGIONS, SPOTS, SPOT_BY_ID } from '../data/jeju';
-import { SUITABILITY_RANK, assessSpot, type EscapePlan } from './weatherLogic';
+import { SUITABILITY_RANK, assessSpot, isCold } from './weatherLogic';
+import type { Recommendation } from './recommend';
+import { groupPicks, recommendationText } from './recommendText';
 import { round1 } from './format';
 import type { Messages } from '../i18n/messages';
 import type { PlaceNames } from '../i18n/context';
@@ -26,10 +28,26 @@ export interface AssistantReply {
   autoAction?: AssistantAction;
 }
 
+/** 날씨를 받지 못했을 때: CCTV·도움말·내일 이후 예보만 답하고 나머지는 못 한다고 알립니다 */
+export function answerWithoutWeather(text: string, currentId: RegionId, now: Date): AssistantReply | Promise<AssistantReply> {
+  const match = matchPlace(text);
+  const intents = detectIntents(text, match?.alias);
+  if (intents.has('cctv')) return openCctvReply(match?.regionId ?? currentId);
+  const when = detectForecastWhen(text);
+  if (when) return answerForecast(when, match, now);
+  return { render: (t) => t.data.chatUnavailable, actions: [] };
+}
+
+function openCctvReply(regionId: RegionId): AssistantReply {
+  const action: AssistantAction = { kind: 'cctv', regionId };
+  return { render: (t, place) => t.chat.answers.cctvOpening(place.regionName(regionId)), actions: [action], autoAction: action };
+}
+
 export interface AssistantContext {
   snapshot: WeatherSnapshot;
   currentId: RegionId;
-  plan: EscapePlan;
+  /** 홈 화면과 같은 추천 */
+  plan: Recommendation;
   spotWeather: (spotId: string) => DerivedWeather;
   /** 야간 관광지 영업 상태 계산용 (테스트에서 시각을 고정할 수 있게) */
   now?: Date;
@@ -37,13 +55,17 @@ export interface AssistantContext {
 
 /* ───────── 의도 판별 ───────── */
 
-type Intent = 'help' | 'cctv' | 'ferry' | 'hike' | 'indoor' | 'night' | 'coast' | 'wind' | 'rain' | 'sunny' | 'weather';
+type Intent = 'recommend' | 'help' | 'cctv' | 'ferry' | 'hike' | 'indoor' | 'night' | 'coast' | 'wind' | 'rain' | 'sunny' | 'weather';
 
 /**
  * 라틴·키릴 핵심어는 낱말 앞부분이 맞아야 하고(“region” 속 “gio” 같은 오탐 방지),
  * 한글·한자·가나 핵심어는 띄어쓰기 없이 포함되기만 하면 됩니다.
  */
 const KEYWORDS: Record<Intent, { words: string[]; cjk: string[] }> = {
+  recommend: {
+    words: ['recommend', 'suggest', 'nearest', 'closest', 'where should', 'where to go', 'goi y', 'de xuat', 'gan nhat', 'nen di dau', 'di dau', 'рекоменд', 'посовет', 'ближайш', 'куда'],
+    cjk: ['추천', '어디갈', '어디로', '가까운', '推荐', '最近的', '去哪', 'おすすめ', '近い', 'どこへ', 'どこに行'],
+  },
   help: {
     words: ['help', 'what can you', 'how to use', 'giup', 'huong dan', 'ban lam duoc gi', 'помощ', 'помоги', 'что ты умеешь', 'что умеешь'],
     cjk: ['도움', '도와', '사용법', '뭘물어', '무엇을물어', '뭐할수', '帮助', '怎么用', '你能做什么', 'ヘルプ', '使い方', '何ができ'],
@@ -123,7 +145,8 @@ function detectIntents(text: string, placeAlias: string | undefined): Set<Intent
   // 지명 부분을 지운 뒤 판별 (“비자림”의 “비”, “Iho Tewoo Beach”의 beach 등을 의도로 오해하지 않게)
   let compact = normalizePlaceText(text);
   if (placeAlias) compact = compact.replace(placeAlias, ' ');
-  const spaced = ` ${spacedForm(text)}`;
+  // 베트남어 giờ(시각·지금)는 gió(바람)와 성조만 달라, 결합 부호를 지우기 전에 뺍니다
+  const spaced = ` ${spacedForm(text.normalize('NFC').replace(/((bây|mấy)\s+)?giờ/gi, ' '))}`.replace(/ (bay|may|\d+) gio(?= |$)/g, ' ');
 
   const found = new Set<Intent>();
   for (const intent of Object.keys(NORMALIZED_KEYWORDS) as Intent[]) {
@@ -146,71 +169,22 @@ const verdictOf = ({ level, reason }: SpotAssessment, t: Messages) => {
   return t.chat.answers.regionAvoid;
 };
 
-/** 이 온도(°C) 이하이면 ‘나들이하기 좋다’고 말하지 않고 추위·결빙을 알립니다 */
-const COLD_C = 3;
-const isCold = (weather: DerivedWeather) => Math.min(weather.temp, weather.feelsLike) <= COLD_C;
-
 /** 야외 판정: 비·바람이 괜찮아도 추우면 추위 안내로 바꿉니다 */
 const outdoorVerdict = (assessment: SpotAssessment, weather: DerivedWeather, t: Messages) =>
   assessment.level === 'good' && isCold(weather) ? t.chat.answers.regionCold : verdictOf(assessment, t);
 
 const r1 = round1;
-const temp = (weather: DerivedWeather) => Math.round(weather.temp);
 
 const regionActions = (regionId: RegionId): AssistantAction[] => [
   { kind: 'spots', regionId },
   { kind: 'cctv', regionId },
 ];
 
-const SKY_RANK: Record<DerivedWeather['sky'], number> = { clear: 0, partlyCloudy: 1, overcast: 2 };
-
-function answerSunniest({ snapshot, currentId, plan }: AssistantContext): AssistantReply {
-  const current = snapshot.regions[currentId];
-
-  if (plan.kind === 'stay') {
-    return {
-      render: (t, place) =>
-        t.chat.answers.stayHere({ name: place.regionName(currentId), cond: conditionLabel(current, t), temp: temp(current) }),
-      actions: regionActions(currentId),
-    };
-  }
-  if (plan.kind === 'escape' && plan.primary) {
-    const { regionId, minutes, weather } = plan.primary;
-    return {
-      render: (t, place) =>
-        t.chat.answers.sunniest({
-          name: place.regionName(regionId),
-          cond: conditionLabel(weather, t),
-          temp: temp(weather),
-          wind: r1(weather.windSpeed),
-          minutes,
-          from: place.regionName(currentId),
-        }),
-      actions: regionActions(regionId),
-    };
-  }
-
-  const all = REGIONS.map((region) => ({ id: region.id, weather: snapshot.regions[region.id] }));
-  if (all.every(({ weather }) => weather.tone === 'rainy')) {
-    return { render: (t) => t.chat.answers.allRainy, actions: [] };
-  }
-  // 맑은 곳은 없을 때: 비 없는 곳 중 춥지 않고, 하늘이 더 맑고, 바람이 약하고, 따뜻한 곳 순
-  const best =
-    plan.primary != null
-      ? { id: plan.primary.regionId, weather: plan.primary.weather }
-      : all
-          .filter(({ weather }) => weather.tone !== 'rainy')
-          .sort(
-            (a, b) =>
-              Number(isCold(a.weather)) - Number(isCold(b.weather)) ||
-              SKY_RANK[a.weather.sky] - SKY_RANK[b.weather.sky] ||
-              a.weather.windSpeed - b.weather.windSpeed ||
-              b.weather.temp - a.weather.temp,
-          )[0];
+/** ☀️ 어디로 갈까: 홈 화면과 같은 추천 3가지(종합 · 날씨 · 거리)와 이유 */
+function answerRecommend({ plan, now = new Date() }: AssistantContext): AssistantReply {
   return {
-    render: (t, place) =>
-      t.chat.answers.noSunny({ name: place.regionName(best.id), cond: conditionLabel(best.weather, t), temp: temp(best.weather) }),
-    actions: regionActions(best.id),
+    render: (t, place) => recommendationText(plan, t, place, now),
+    actions: groupPicks(plan).map(({ pick }) => ({ kind: 'spots', regionId: pick.regionId })),
   };
 }
 
@@ -401,9 +375,7 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
   }
 
   if (intents.has('cctv')) {
-    const target = regionId ?? plan.primary?.regionId ?? currentId;
-    const action: AssistantAction = { kind: 'cctv', regionId: target };
-    return { render: (t, place) => t.chat.answers.cctvOpening(place.regionName(target)), actions: [action], autoAction: action };
+    return openCctvReply(regionId ?? plan.primary?.regionId ?? currentId);
   } else if (note === 'ferryNote') {
     reply = withNote(answerFerry(regionId ?? currentId, context), note);
   } else if (note === 'hikeNote') {
@@ -429,8 +401,8 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
     reply = answerRegion(regionId, context);
   } else if (intents.has('rain')) {
     reply = answerRain(context);
-  } else if (intents.has('sunny') || intents.has('weather')) {
-    reply = answerSunniest(context);
+  } else if (intents.has('sunny') || intents.has('weather') || intents.has('recommend')) {
+    reply = answerRecommend(context);
   } else {
     return help;
   }

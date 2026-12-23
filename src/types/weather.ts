@@ -32,6 +32,18 @@ export type WeatherTone = 'sunny' | 'cloudy' | 'rainy';
 /** 날씨 출처 — 기상청 실측만 씁니다 (예시·시뮬레이션 날씨는 없앴어요) */
 export type DataSource = 'kma';
 
+/** 단기예보의 한 시간치 */
+export interface HourForecast {
+  /** YYYYMMDD (KST) */
+  date: string;
+  hour: number;
+  temp: number | null;
+  sky: SkyState | null;
+  precipType: PrecipType;
+  pop: number;
+  windSpeed: number;
+}
+
 export interface KmaGrid {
   nx: number;
   ny: number;
@@ -57,6 +69,8 @@ export interface WeatherReading {
   skyEstimated: boolean;
   /** POP 강수확률(%) — 단기예보로 보강, 없으면 null */
   pop: number | null;
+  /** 앞으로 약 12시간의 시간별 단기예보 (받지 못했으면 없음) */
+  hourly?: HourForecast[];
   /** 관측 기준 시각(ISO 8601) */
   observedAt: string;
   source: DataSource;
@@ -111,8 +125,9 @@ export interface WeatherSnapshot {
   regions: Record<RegionId, DerivedWeather>;
   /** 관광지별 날씨는 권역을 고를 때 따로 불러옵니다 */
   spots: Record<string, DerivedWeather> | null;
-  /** 관측 기준(정시) */
+  /** 관측 기준(정시). 권역마다 다르면 가장 오래된 시각 */
   observedAt: string;
+  /** 앱이 날씨를 받아 온 시각 */
   fetchedAt: string;
 }
 

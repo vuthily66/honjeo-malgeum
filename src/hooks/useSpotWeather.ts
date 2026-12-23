@@ -11,11 +11,12 @@ interface SpotWeatherState {
  * 선택한 권역의 관광지별 날씨.
  * 권역을 고를 때 관광지마다 기상청 격자를 불러옵니다.
  */
-export function useSpotWeather(regionId: RegionId, snapshot: WeatherSnapshot): SpotWeatherState {
+export function useSpotWeather(regionId: RegionId, snapshot: WeatherSnapshot | null): SpotWeatherState {
   const [live, setLive] = useState<{ key: string; spots: Record<string, DerivedWeather> } | null>(null);
-  const key = `${snapshot.fetchedAt}|${regionId}`;
+  const key = `${snapshot?.fetchedAt}|${regionId}`;
 
   useEffect(() => {
+    if (!snapshot) return;
     let cancelled = false;
     fetchSpotsWeather(regionId, snapshot)
       .then((spots) => {
@@ -31,5 +32,5 @@ export function useSpotWeather(regionId: RegionId, snapshot: WeatherSnapshot): S
   }, [key, regionId, snapshot]);
 
   if (live?.key === key) return { spots: live.spots, loading: false };
-  return { spots: null, loading: true };
+  return { spots: null, loading: snapshot !== null };
 }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bot, Cctv, MapPinned, Mic, MicOff, SendHorizontal, Square, Volume2, VolumeX, X } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
-import type { EscapePlan } from '../lib/weatherLogic';
-import { answerQuestion, type AssistantAction, type AssistantReply } from '../lib/assistant';
+import type { Recommendation } from '../lib/recommend';
+import { answerQuestion, answerWithoutWeather, type AssistantAction, type AssistantReply } from '../lib/assistant';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { formatTextForSpeech } from '../i18n/speech';
@@ -59,10 +59,11 @@ interface ChatAssistantProps {
   /** 열림 상태는 바깥(모바일 하단 ‘AI 가이드’ 탭·데스크톱 버튼)이 함께 씁니다 */
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  snapshot: WeatherSnapshot;
+  /** 날씨를 받지 못했으면 null (CCTV·예보 질문만 답함) */
+  snapshot: WeatherSnapshot | null;
   currentId: RegionId;
-  plan: EscapePlan;
-  spotWeather: (spotId: string) => DerivedWeather;
+  plan: Recommendation | null;
+  spotWeather: (spotId: string) => DerivedWeather | null;
   onOpenCctv: (regionId: RegionId) => void;
   onShowSpots: (regionId: RegionId) => void;
   /** 🌙 밤 여행 모드면 ‘오늘 밤’ 질문을 맨 앞 추천 질문으로 */
@@ -185,7 +186,11 @@ export function ChatAssistant({
   const ask = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
-    const answer = answerQuestion(text, { snapshot, currentId, plan, spotWeather, now: new Date() });
+    const now = new Date();
+    const answer =
+      snapshot && plan
+        ? answerQuestion(text, { snapshot, currentId, plan, spotWeather: (id) => spotWeather(id)!, now })
+        : answerWithoutWeather(text, currentId, now);
     const userId = nextId.current++;
     const botId = nextId.current++;
     const waiting = answer instanceof Promise;
@@ -440,7 +445,7 @@ function BotBubble({ text, label, children }: { text: string; label: string; chi
     <li className="flex">
       <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-slate-100 px-3.5 py-2 text-sm leading-relaxed text-slate-800">
         <span className="sr-only">{label}: </span>
-        <p className="[overflow-wrap:anywhere]">{text}</p>
+        <p className="whitespace-pre-line [overflow-wrap:anywhere]">{text}</p>
         {children}
       </div>
     </li>

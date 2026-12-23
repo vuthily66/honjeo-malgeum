@@ -40,7 +40,7 @@ const KIND_STYLE: Record<ReportKind, { icon: LucideIcon; chip: string; on: strin
 const HOUR = 3_600_000;
 
 interface CommunityTabProps {
-  snapshot: WeatherSnapshot;
+  snapshot: WeatherSnapshot | null;
   currentId: RegionId;
   now: Date;
   night: boolean;
@@ -62,8 +62,8 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
   const minute = Math.floor(now.getTime() / 60_000);
   // 예시(가짜) 여행자 제보는 데모 모드에서만 — 실제 이용자가 진짜 제보로 오해하지 않도록
   const samples = useMemo(
-    () => (DEMO ? sampleReports(snapshot.regions, new Date(minute * 60_000)) : []),
-    [snapshot.regions, minute],
+    () => (DEMO && snapshot ? sampleReports(snapshot.regions, new Date(minute * 60_000)) : []),
+    [snapshot, minute],
   );
 
   const feed = useMemo(() => {
@@ -180,7 +180,7 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
         <p className="text-xs text-slate-500">{DEMO || SHARING ? t.community.liveHint : t.community.liveHintLocal}</p>
         <ul className="mt-3 grid grid-cols-2 gap-2">
           {REGIONS.map((region) => {
-            const weather = snapshot.regions[region.id];
+            const weather = snapshot?.regions[region.id];
             const info = live[region.id];
             const active = filter === region.id;
             const TopIcon = info.top ? KIND_STYLE[info.top].icon : null;
@@ -197,9 +197,9 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
                 >
                   <span className="flex items-center justify-between gap-1">
                     <span className="truncate text-sm font-extrabold text-slate-900">{place.regionName(region.id)}</span>
-                    <WeatherIcon weather={weather} night={night} className="size-5 shrink-0" />
+                    {weather && <WeatherIcon weather={weather} night={night} className="size-5 shrink-0" />}
                   </span>
-                  <span className="truncate text-2xs text-slate-500">{t.community.official(conditionLabel(weather, t))}</span>
+                  <span className="truncate text-2xs text-slate-500">{weather ? t.community.official(conditionLabel(weather, t)) : t.data.none}</span>
                   {info.top && TopIcon ? (
                     <span className="flex min-w-0 flex-col items-start gap-0.5">
                       <span

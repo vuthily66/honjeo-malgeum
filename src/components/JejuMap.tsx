@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Car, Flame, Navigation2, PartyPopper, Sun } from 'lucide-react';
+import { Car, CloudOff, Flame, Navigation2, PartyPopper, Sun } from 'lucide-react';
 import type { DerivedWeather, RegionId } from '../types/weather';
 import { REGIONS, type LatLng, type Region } from '../data/jeju';
 import type { UserLocation } from '../hooks/useUserLocation';
@@ -8,7 +8,7 @@ import type { Point } from '../data/jejuGeo';
 import { geoToImage } from '../data/jejuMapFit';
 import { STRONG_WIND_MS } from '../lib/weatherLogic';
 import { useI18n } from '../i18n/context';
-import { conditionLabel, precipSummary } from '../i18n/labels';
+import { conditionLabel, pinLabel } from '../i18n/labels';
 import { MAP_TONE_COLORS } from '../lib/styles';
 import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -25,7 +25,8 @@ export interface MapRoute {
 }
 
 export interface JejuMapProps {
-  regions: Record<RegionId, DerivedWeather>;
+  /** 날씨를 받지 못했으면 null (권역 이름만 표시) */
+  regions: Record<RegionId, DerivedWeather> | null;
   selectedId: RegionId;
   currentId: RegionId;
   recommendedId: RegionId | null;
@@ -251,7 +252,7 @@ export function JejuMap({
   const roughKm = userLocation && userLocation.accuracy > ROUGH_M ? userLocation.accuracy / 1000 : 0;
   const kmEdge = me && roughKm ? geoToImage([me[0] + roughKm / 111.2, me[1] + roughKm / (111.2 * Math.cos((me[0] * Math.PI) / 180))]) : null;
 
-  const halla = regions.hallasan;
+  const halla = regions?.hallasan;
   const isActive = (id: RegionId) => id === selectedId || id === hoveredId;
   const zoneHandlers = (id: RegionId) => ({
     onClick: () => onSelect(id),
@@ -344,12 +345,12 @@ export function JejuMap({
           {/* 실시간 날씨로 권역 색 바꾸기: 그림의 산·들 명암은 그대로 두고 색만 (color 혼합) */}
           <g mask={noHalla} pointerEvents="none">
             <g filter={ref('soft')} style={{ mixBlendMode: 'color' }} opacity={nightTrip ? 0.7 : 0.92}>
-              {OUTER_IDS.map((id) => (
+              {regions && OUTER_IDS.map((id) => (
                 <path key={id} d={ZONE_POLYGONS[id]} fill={MAP_TONE_COLORS[regions[id].tone][1]} />
               ))}
             </g>
           </g>
-          {halla.tone !== 'cloudy' && (
+          {halla && halla.tone !== 'cloudy' && (
             <ellipse
               cx={HALLA.cx}
               cy={HALLA.cy}
@@ -375,10 +376,10 @@ export function JejuMap({
           </g>
 
           {/* 비·눈·바람 효과 */}
-          {OUTER_IDS.map((id) => (
+          {regions && OUTER_IDS.map((id) => (
             <ZoneFx key={id} weather={regions[id]} clip={ref(`zone-${id}`)} anchor={REGION_SLOTS[id].dot} patternRef={ref} night={night} />
           ))}
-          <ZoneFx weather={halla} clip={ref('zone-hallasan')} anchor={REGION_SLOTS.hallasan.dot} patternRef={ref} night={night} />
+          {halla && <ZoneFx weather={halla} clip={ref('zone-hallasan')} anchor={REGION_SLOTS.hallasan.dot} patternRef={ref} night={night} />}
 
           {/* 고른 권역: 빛나는 테두리 */}
           <g fill="none" stroke={selectColor} strokeLinejoin="round" pointerEvents="none">
@@ -477,7 +478,7 @@ export function JejuMap({
           <RegionPin
             key={region.id}
             region={region}
-            weather={regions[region.id]}
+            weather={regions?.[region.id] ?? null}
             selected={region.id === selectedId}
             isCurrent={region.id === currentId && !mePoint}
             isRecommended={region.id === recommendedId}
@@ -774,7 +775,7 @@ function Cloudlet({ x, y, scale }: { x: number; y: number; scale: number }) {
 
 interface RegionPinProps {
   region: Region;
-  weather: DerivedWeather;
+  weather: DerivedWeather | null;
   selected: boolean;
   isCurrent: boolean;
   isRecommended: boolean;
@@ -796,13 +797,7 @@ function RegionPin({ region, weather, selected, isCurrent, isRecommended, night,
   const slot = REGION_SLOTS[region.id];
   const { t, place } = useI18n();
   const name = place.regionName(region.id);
-  const label = t.map.pinLabel({
-    name,
-    cond: conditionLabel(weather, t),
-    temp: round1(weather.temp),
-    wind: round1(weather.windSpeed),
-    precip: precipSummary(weather, t),
-  });
+  const label = pinLabel(name, weather, t);
 
   const tag = isCurrent ? (
     <AlertPill label={stripEmoji(t.map.pinCurrent)} />
@@ -834,7 +829,7 @@ function RegionPin({ region, weather, selected, isCurrent, isRecommended, night,
                 nightTrip ? GLASS_NIGHT : GLASS_DAY,
               )}
             >
-              {conditionLabel(weather, t)}
+              {weather ? conditionLabel(weather, t) : name}
             </span>
           )}
         </span>
@@ -868,8 +863,14 @@ function RegionPin({ region, weather, selected, isCurrent, isRecommended, night,
         )}
         style={boxStyle(slot.badge)}
       >
-        <WeatherIcon weather={weather} night={night} className="size-[max(16px,5cqw)] drop-shadow-[0_1px_1px_rgba(15,23,42,0.3)]" />
-        <span className="text-[max(13px,4.4cqw)] font-black leading-none tabular-nums tracking-tight">{Math.round(weather.temp)}°</span>
+        {weather ? (
+          <>
+            <WeatherIcon weather={weather} night={night} className="size-[max(16px,5cqw)] drop-shadow-[0_1px_1px_rgba(15,23,42,0.3)]" />
+            <span className="text-[max(13px,4.4cqw)] font-black leading-none tabular-nums tracking-tight">{Math.round(weather.temp)}°</span>
+          </>
+        ) : (
+          <CloudOff aria-hidden className="size-[max(16px,5cqw)] opacity-60" />
+        )}
       </button>
       {/* 이름표: 누르면 아래 권역 영역이 눌려 같은 권역이 골라짐 */}
       <span

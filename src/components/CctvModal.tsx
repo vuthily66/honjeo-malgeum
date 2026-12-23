@@ -29,7 +29,8 @@ export interface CctvTarget {
   category: SpotCategory;
   lat: number;
   lng: number;
-  weather: DerivedWeather;
+  /** 날씨를 받지 못했으면 null (영상만 보여 줌) */
+  weather: DerivedWeather | null;
   /** 처음 보여 줄 카메라 (CCTV 탭에서 고른 카메라, 예: 'jeju:tapdong') */
   preferCctvId?: string;
 }
@@ -133,14 +134,13 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
   const index = Math.max(0, liveCams.findIndex((cctv) => cctv.id === camId));
   const current = liveCams[index];
   const weather = target.weather;
-  const grid = weather.grid ?? latLngToKmaGrid(target.lat, target.lng);
-  const assessment = assessVisit({ id: target.spotId, category: target.category }, weather, now);
-  const suitability = SUITABILITY_STYLES[assessment.level];
+  const grid = weather?.grid ?? latLngToKmaGrid(target.lat, target.lng);
+  const assessment = weather && assessVisit({ id: target.spotId, category: target.category }, weather, now);
   const liveName = (cctv: CctvInfo) => place.cctvName(cctv.id.replace(/^jeju:/, ''), cctv.name);
   const camName = liveName(current);
   // CCTV 탭에서 카메라를 골라 열었으면 카메라 이름이 제목이고, 수치·판정의 기준 관광지는 아래 줄에 밝힙니다
   const title = target.preferCctvId ? camName : place.spotName(target.spotId);
-  const subtitle = target.preferCctvId
+  const subtitle = target.preferCctvId && weather
     ? t.cctv.weatherFor(place.spotName(target.spotId))
     : `${place.regionName(target.regionId)} · ${t.category[target.category]}`;
 
@@ -200,7 +200,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 font-mono text-2xs text-white sm:text-xs">
                   <span className="rounded bg-black/55 px-2 py-1">
                     CAM {String(index + 1).padStart(2, '0')}
-                    {` · ${round1(weather.temp)}°C · ${round1(weather.windSpeed)}m/s`}
+                    {weather && ` · ${round1(weather.temp)}°C · ${round1(weather.windSpeed)}m/s`}
                   </span>
                 </div>
               </div>
@@ -230,6 +230,11 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
             </div>
 
             {/* 수치 + 교차 검증 */}
+            {!weather || !assessment ? (
+              <p className="self-start rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 lg:col-span-2">
+                {t.data.none} · {t.status.unavailableTitle}
+              </p>
+            ) : (
             <div className="min-w-0 space-y-4 lg:col-span-2">
               <section className="rounded-2xl border border-slate-200 p-4">
                 <div className="flex items-center justify-between gap-2">
@@ -287,7 +292,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                     </span>
                   </li>
                 </ol>
-                <div className={cn('mt-3 rounded-xl px-3 py-2 ring-1', suitability.badge)}>
+                <div className={cn('mt-3 rounded-xl px-3 py-2 ring-1', SUITABILITY_STYLES[assessment.level].badge)}>
                   <p className="text-sm font-extrabold">
                     {t.cctv.verdict} {SUITABILITY_EMOJI[assessment.level]} {suitabilityText(assessment, t)}
                   </p>
@@ -300,6 +305,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                 </ul>
               </section>
             </div>
+            )}
           </div>
 
           <details className="mt-5 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">

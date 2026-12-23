@@ -18,7 +18,7 @@ const GROUPS = [
 ] as const;
 
 interface CctvTabProps {
-  snapshot: WeatherSnapshot;
+  snapshot: WeatherSnapshot | null;
   night: boolean;
   onOpen: (cam: JejuCctv) => void;
 }
@@ -45,7 +45,7 @@ export function CctvTab({ snapshot, night, onOpen }: CctvTabProps) {
           </h3>
           <ul className="grid gap-2 sm:grid-cols-2">
             {cams.map((cam) => {
-              const weather = snapshot.regions[cam.regionId];
+              const weather = snapshot?.regions[cam.regionId];
               const name = place.cctvName(cam.id, cam.name);
               return (
                 <li key={cam.id}>
@@ -61,13 +61,18 @@ export function CctvTab({ snapshot, night, onOpen }: CctvTabProps) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">{name}</span>
-                      <span className={cn('block text-xs font-semibold', TONE_STYLES[weather.tone].text)}>
-                        {place.regionName(cam.regionId)} · {conditionLabel(weather, t)} · {round1(weather.windSpeed)}m/s
+                      <span className={cn('block text-xs font-semibold', weather ? TONE_STYLES[weather.tone].text : 'text-slate-500')}>
+                        {place.regionName(cam.regionId)}
+                        {weather && ` · ${conditionLabel(weather, t)} · ${round1(weather.windSpeed)}m/s`}
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold tabular-nums text-slate-800">
-                      <WeatherIcon weather={weather} night={night} className="size-5" />
-                      {Math.round(weather.temp)}°
+                      {weather && (
+                        <>
+                          <WeatherIcon weather={weather} night={night} className="size-5" />
+                          {Math.round(weather.temp)}°
+                        </>
+                      )}
                       <ChevronRight aria-hidden className="size-4 text-slate-300" />
                     </span>
                   </button>

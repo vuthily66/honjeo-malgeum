@@ -22,8 +22,8 @@ export const zh: Messages = {
     refresh: '刷新',
     current: '当前',
     minutes: (n: number) => `${n}分钟`,
-    aboutMinutes: (n: number) => `约${n}分钟`,
-    byCar: (n: number) => `开车约${n}分钟`,
+    aboutMinutes: (n: number) => `估算${n}分钟`,
+    byCar: (n: number) => `开车约${n}分钟（估算）`,
     arriveAt: (time: string) => `${time}到达`,
     places: (n: number) => `${n}处`,
     observedAt: (time: string) => `${time}观测`,
@@ -120,14 +120,11 @@ export const zh: Messages = {
     shelter: '推荐避难所',
     islandNow: '全岛实况',
     overviewTitle: '各区域实时天气',
-    altStay: '附近其他晴天去处',
-    altDry: '其他备选',
-    altEscape: '其他晴天去处',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 您在${p.here} → 最近的晴天地点：${p.dest}（开车约${p.minutes}分钟）`,
+      `📍 您在${p.here} → 综合推荐：${p.dest}（开车约${p.minutes}分钟，估算）`,
     toastLocatedSunny: (here: string) => `📍 您在${here} · 这里已经是晴天 ☀️`,
     locating: '正在定位…',
     regionsTitle: '各区域实时天气',
@@ -186,7 +183,7 @@ export const zh: Messages = {
     legendMe: '我的位置',
     legendMyRoute: '前往晴天的路线',
     nearestTitle: '离你最近的晴天地点',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} 公里 · 驾车约 ${p.minutes} 分钟`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} 公里 · 驾车约 ${p.minutes} 分钟 (估算)`,
     noSunny: '目前全岛没有晴天的景点',
     idle: '开启定位后，地图上会显示红点和前往最近晴天地点的路线',
     retry: '重新检查',
@@ -307,6 +304,49 @@ export const zh: Messages = {
     imageAlt: (name: string) => `${name} CCTV 画面`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: '三种推荐',
+    overall: '综合推荐',
+    best: '目前天气最好的地方',
+    nearest: '最近的可游览地区',
+    here: '您所在的地方',
+    basis: '综合推荐还会考虑到达时的预报和车程。车程为估算值。',
+    noneClear: '目前没有晴天的区域。',
+    noneVisitable: '现在出发，到达时各区域都预报有雨或大风 🌧️ 建议以室内景点为主。',
+    now: (p: { cond: string; temp: number }) => `现在${p.cond} ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `${p.time}到达（估算）· 预报${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 降水概率${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}考虑到达时的天气，开车约{minutes}的{dest}更合适。现在{cond}（{temp}）{emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — 考虑车程和到达时的天气，目前留在这里最合适。',
+    reasons: {
+      clearNow: '现在天空晴朗',
+      clearestNow: '虽然不是晴天，但目前天气最好',
+      clearAtArrival: '预报到达时为晴天',
+      dryAtArrival: '预报到达时无雨、无大风',
+      dryLater: '随后3小时没有降雨预报',
+      closest: '无雨、无大风的地区中最近',
+      hereOk: '现在无雨、无大风',
+      cold: '天气寒冷，请注意保暖',
+      noForecast: '未能获取预报，仅根据当前天气选择',
+      badAtArrival: '预报到达时有雨或大风',
+      calm: (wind: number) => `风较小（${wind}m/s）`,
+      breezy: (wind: number) => `有点风（${wind}m/s）`,
+      rainLater: (p: { hour: number; kind: string }) => `预报${p.hour}点左右有${p.kind}`,
+      popLater: (pop: number) => `之后降水概率升至${pop}%`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `观测 ${p.observed} · 更新 ${p.fetched}`,
+    stale: '天气数据已过时',
+    staleHint: '这不是最新天气，请刷新。',
+    none: '暂无天气数据',
+    spotsOnly: '未能加载天气，因此只显示景点，不显示适合度。',
+    chatUnavailable: '目前无法加载天气，暂时不能回答。您仍可查看CCTV，例如：“打开中文CCTV”。',
+  },
   status: {
     fallbackTitle: '无法加载最新天气，正在显示最后一次收到的天气。',
     reason: (reason: string) => `原因：${reason}`,
@@ -688,15 +728,6 @@ export const zh: Messages = {
     greeting:
       '“혼저옵서예！”这是济州方言的“欢迎光临”😊 혼저맑음马上告诉你现在济州哪里是晴天 ☀️ 各地区天气、风力、CCTV和今晚去处，都可以用文字或语音问我。',
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `现在最晴朗的地方是${p.name} ☀️ ${p.cond}，${p.temp}°C，风 ${p.wind}m/s。${
-          p.minutes ? `从${p.from}开车约${p.minutes}分钟。` : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `您所在的${p.name}已经是${p.cond}（${p.temp}°C）了 ☀️ 先逛逛附近的景点吧！`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `现在没有晴天的地方。天气相对较好的是${p.name}（${p.cond}，${p.temp}°C）。`,
-      allRainy: '现在全岛都有雨或大风 🌧️ 推荐去室内景点。',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}：${p.cond}，${p.temp}°C（体感 ${p.feels}°C），风 ${p.wind}m/s，${p.precip}。`,
       regionGood: '很适合出游的天气 👍',

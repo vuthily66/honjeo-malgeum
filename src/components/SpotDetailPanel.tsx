@@ -4,14 +4,17 @@ import { ArrowDownWideNarrow, ArrowRight, CloudRain, Info, MapPin, Sun } from 'l
 import type { DerivedWeather, RegionId, SpotAssessment, SpotCategory, WeatherSnapshot, WeatherTone } from '../types/weather';
 import { REGIONS, driveMinutes, spotsOf, type Spot } from '../data/jeju';
 import { JEJU_REGION_GRID } from '../services/weatherApi';
-import { SUITABILITY_RANK, type EscapePlan } from '../lib/weatherLogic';
+import { SUITABILITY_RANK } from '../lib/weatherLogic';
+import type { Recommendation } from '../lib/recommend';
+import { reasonText } from '../lib/recommendText';
 import { assessVisit } from '../lib/nightLogic';
 import { CATEGORY_STYLES, SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
-import { arrivalClock, formatObservedAt, kstMonth, round1 } from '../lib/format';
+import { arrivalClock, kstMonth, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
 import { fill } from '../i18n/rich';
+import { DataTimes } from './DataTimes';
 import { SpotCard } from './SpotCard';
 import { WeatherIcon } from './WeatherIcon';
 
@@ -29,7 +32,7 @@ interface SpotDetailPanelProps {
   snapshot: WeatherSnapshot;
   regionId: RegionId;
   currentId: RegionId;
-  plan: EscapePlan;
+  plan: Recommendation;
   spots: Record<string, DerivedWeather> | null;
   loading: boolean;
   now: Date;
@@ -122,9 +125,7 @@ export function SpotDetailPanel({
               <MapPin aria-hidden className="size-3.5" />
               {t.detail.grid(grid.nx, grid.ny)}
             </span>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">
-              {t.common.observedAt(formatObservedAt(snapshot.observedAt))}
-            </span>
+            <DataTimes snapshot={snapshot} now={now} />
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">{t.detail.sourceKma}</span>
           </div>
         </div>
@@ -266,7 +267,7 @@ const BANNER_STYLES: Record<WeatherTone, string> = {
 interface ContextBannerProps {
   regionId: RegionId;
   currentId: RegionId;
-  plan: EscapePlan;
+  plan: Recommendation;
   snapshot: WeatherSnapshot;
   minutes: number;
   now: Date;
@@ -314,11 +315,15 @@ function ContextBanner({ regionId, currentId, plan, snapshot, minutes, now, onSe
         </button>
       );
     } else if (weather.tone === 'rainy') {
-      body = t.detail.bannerAllRainy;
+      body = plan.allRainy ? t.detail.bannerAllRainy : t.rec.noneVisitable;
     } else if (weather.tone === 'sunny') {
       body = fill(t.detail.bannerCurrentSunny, { shelter: <b>{t.hero.shelterWord}</b> });
     } else {
-      body = fill(t.detail.bannerCurrentCloudy(name), { name: <b>{name}</b>, cond });
+      // ‘비 소식은 없어요’는 앞으로의 예보로 확인했을 때만, 아니면 확인한 이유를 그대로
+      const reasons = plan.overall?.regionId === regionId ? plan.overall.reasons : [];
+      body = reasons.some((reason) => reason.code === 'dryLater')
+        ? fill(t.detail.bannerCurrentCloudy(name), { name: <b>{name}</b>, cond })
+        : `${name}: ${[cond, ...reasons.map((reason) => reasonText(reason, t))].join(' · ')}`;
     }
   } else if (weather.tone === 'rainy') {
     body = fill(t.detail.bannerOtherRainy(name), {

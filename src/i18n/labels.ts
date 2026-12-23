@@ -26,6 +26,18 @@ export function precipSummary(weather: DerivedWeather, t: Messages): string {
   return weather.rain1h > 0 ? t.weather.precipAmount(label, round1(weather.rain1h)) : label;
 }
 
+/** 지도 권역 표의 읽기용 이름 (날씨를 받지 못했으면 ‘날씨 정보 없음’) */
+export function pinLabel(name: string, weather: DerivedWeather | null | undefined, t: Messages): string {
+  if (!weather) return `${name}: ${t.data.none}`;
+  return t.map.pinLabel({
+    name,
+    cond: conditionLabel(weather, t),
+    temp: round1(weather.temp),
+    wind: round1(weather.windSpeed),
+    precip: precipSummary(weather, t),
+  });
+}
+
 /** 풍향(°, 불어오는 방향) → 북서풍 / NW wind */
 export function windDirLabel(degree: number, t: Messages): string {
   const index = Math.round((((degree % 360) + 360) % 360) / 22.5) % 16;

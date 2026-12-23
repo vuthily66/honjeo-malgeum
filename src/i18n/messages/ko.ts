@@ -46,8 +46,8 @@ export const ko = {
     refresh: '새로고침',
     current: '현재',
     minutes: (n: number) => `${n}분`,
-    aboutMinutes: (n: number) => `약 ${n}분`,
-    byCar: (n: number) => `차로 약 ${n}분`,
+    aboutMinutes: (n: number) => `추정 ${n}분`,
+    byCar: (n: number) => `차로 약 ${n}분(추정)`,
     arriveAt: (time: string) => `${time} 도착`,
     places: (n: number) => `${n}곳`,
     observedAt: (time: string) => `관측 ${time} 기준`,
@@ -157,14 +157,11 @@ export const ko = {
     shelter: '추천 대피소',
     islandNow: '섬 전체 지금',
     overviewTitle: '권역별 지금 날씨',
-    altStay: '가까운 다른 맑은 곳',
-    altDry: '다른 후보',
-    altEscape: '다른 맑은 곳',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 현재 위치: ${p.here} → 가장 가까운 맑은 곳은 ${p.dest} (차로 약 ${p.minutes}분)`,
+      `📍 현재 위치: ${p.here} → 종합 추천: ${p.dest} (차로 약 ${p.minutes}분, 추정)`,
     toastLocatedSunny: (here: string) => `📍 현재 위치: ${here} · 이미 맑은 곳이에요 ☀️`,
     locating: '위치 확인 중…',
     regionsTitle: '권역별 실시간 날씨',
@@ -223,7 +220,7 @@ export const ko = {
     legendMe: '내 위치',
     legendMyRoute: '맑은 곳까지 가는 길',
     nearestTitle: '내 위치에서 가장 가까운 맑은 곳',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 차로 약 ${p.minutes}분`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 차로 약 ${p.minutes}분 (추정)`,
     noSunny: '지금은 섬 전체에 맑은 관광지가 없어요',
     idle: '내 위치를 켜면 지도에 빨간 점과 가장 가까운 맑은 곳까지 가는 길을 보여 드려요',
     retry: '다시 확인',
@@ -355,6 +352,49 @@ export const ko = {
     imageAlt: (name: string) => `${name} CCTV 화면`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: '추천 3가지',
+    overall: '종합 추천',
+    best: '지금 날씨가 가장 좋은 곳',
+    nearest: '가장 가까운 방문 가능 지역',
+    here: '지금 계신 곳',
+    basis: '종합 추천은 도착할 때의 예보와 이동 시간까지 봐요. 이동 시간은 추정값이에요.',
+    noneClear: '지금 맑은 권역은 없어요.',
+    noneVisitable: '지금 출발해도 도착할 때 비나 강풍이 예보된 곳뿐이에요 🌧️ 실내 관광지 위주로 다녀 보세요.',
+    now: (p: { cond: string; temp: number }) => `지금 ${p.cond} ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `${p.time} 도착(추정) · 예보 ${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 강수확률 ${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}도착할 때 날씨까지 보면 차로 약 {minutes} 거리인 {dest} 쪽이 더 나아요. 지금 {cond}({temp}) {emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — 이동 시간과 도착할 때 날씨까지 보면 지금은 이곳이 가장 나아요.',
+    reasons: {
+      clearNow: '지금 하늘이 맑아요',
+      clearestNow: '맑지는 않지만 지금 날씨가 가장 나아요',
+      clearAtArrival: '도착할 때 맑음 예보예요',
+      dryAtArrival: '도착할 때 비·강풍 예보가 없어요',
+      dryLater: '이후 3시간은 비 예보가 없어요',
+      closest: '비·강풍이 없는 곳 중 가장 가까워요',
+      hereOk: '지금 비·강풍이 없어요',
+      cold: '추우니 따뜻하게 입으세요',
+      noForecast: '예보를 받지 못해 지금 날씨로만 골랐어요',
+      badAtArrival: '도착할 때는 비나 강풍 예보가 있어요',
+      calm: (wind: number) => `바람이 약해요(${wind}m/s)`,
+      breezy: (wind: number) => `바람이 조금 불어요(${wind}m/s)`,
+      rainLater: (p: { hour: number; kind: string }) => `${p.hour}시쯤 ${p.kind} 예보가 있어요`,
+      popLater: (pop: number) => `그 뒤 강수확률이 ${pop}%까지 올라요`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `관측 ${p.observed} · 업데이트 ${p.fetched}`,
+    stale: '오래된 날씨',
+    staleHint: '최신 날씨가 아니에요. 새로고침해 주세요.',
+    none: '날씨 정보 없음',
+    spotsOnly: '날씨를 받지 못해 방문 적합도 없이 관광지만 보여 드려요.',
+    chatUnavailable: '지금은 날씨를 불러오지 못해 답할 수 없어요. CCTV는 볼 수 있어요. 예: “중문 CCTV 보여 줘”',
+  },
   status: {
     fallbackTitle: '최신 날씨를 불러오지 못해 마지막으로 받은 날씨를 보여 주고 있어요.',
     reason: (reason: string) => `사유: ${reason}`,
@@ -741,15 +781,6 @@ export const ko = {
       '혼저옵서예! 지금 제주 어디가 맑은지 혼저맑음이 바로 알려드릴게요 ☀️ 지역별 날씨·바람, CCTV, 오늘 밤 갈 곳까지 글이나 음성으로 물어보세요.',
     /** 아래 답변 함수의 인자는 모두 이미 번역된 이름·날씨 표현입니다 */
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `지금 가장 맑은 곳은 ${p.name}${josa(p.name, '이에요/예요')} ☀️ ${p.cond}, ${p.temp}°C, 바람 ${p.wind}m/s.${
-          p.minutes ? ` ${p.from}에서 차로 약 ${p.minutes}분이에요.` : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `지금 계신 ${은는(p.name)} 이미 ${p.cond}(${p.temp}°C)이에요 ☀️ 가까운 관광지부터 둘러보세요!`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `지금 맑은 곳은 없어요. 그나마 날씨가 나은 곳은 ${p.name}(${p.cond}, ${p.temp}°C)이에요.`,
-      allRainy: '지금은 섬 전체에 비나 강풍이 있어요 🌧️ 실내 관광지를 추천해요.',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}: ${p.cond}, ${p.temp}°C (체감 ${p.feels}°C), 바람 ${p.wind}m/s, ${p.precip}.`,
       regionGood: '나들이하기 좋은 날씨예요 👍',

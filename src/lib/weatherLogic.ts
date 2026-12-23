@@ -2,7 +2,6 @@ import type {
   AssessReasonCode,
   DerivedWeather,
   PrecipType,
-  RegionId,
   SpotAssessment,
   SpotCategory,
   Suitability,
@@ -10,7 +9,6 @@ import type {
   WeatherReading,
   WeatherTone,
 } from '../types/weather';
-import { REGIONS, driveMinutes } from '../data/jeju';
 import { kstHourFloat, kstMonth, round1 } from './format';
 
 /** 이 풍속(m/s) 이상이면 ‘강풍’으로 표시 */
@@ -144,65 +142,10 @@ export function assessSpot(weather: DerivedWeather, category: SpotCategory): Spo
   if (weather.condition === 'clear') return result('good', 'clearCalm');
   return result('good', 'cloudyOk');
 }
-/* ───────── 맑음 대피소 매칭 ───────── */
-export interface EscapeOption {
-  regionId: RegionId;
-  minutes: number;
-  weather: DerivedWeather;
-}
 
-export type EscapePlanKind = 'stay' | 'escape' | 'dry' | 'none';
-
-export interface EscapePlan {
-  /** stay: 지금 맑음 · escape: 맑은 권역으로 · dry: 맑은 곳은 없지만 비 그친 곳으로 · none: 대피처 없음 */
-  kind: EscapePlanKind;
-  primary: EscapeOption | null;
-  alternatives: EscapeOption[];
-}
-
-/** 현재 권역 기준, 이동 시간이 가장 짧은 맑은 권역을 1순위로 고릅니다 */
-export function planEscape(currentId: RegionId, regions: Record<RegionId, DerivedWeather>): EscapePlan {
-  const current = regions[currentId];
-  const options: EscapeOption[] = REGIONS.filter((region) => region.id !== currentId).map((region) => ({
-    regionId: region.id,
-    minutes: driveMinutes(currentId, region.id),
-    weather: regions[region.id],
-  }));
-  const byTravel = (a: EscapeOption, b: EscapeOption) => a.minutes - b.minutes || b.weather.temp - a.weather.temp;
-  const sunny = options.filter((option) => option.weather.tone === 'sunny').sort(byTravel);
-
-  if (current.tone === 'sunny') return { kind: 'stay', primary: null, alternatives: sunny.slice(0, 2) };
-  if (sunny.length > 0) return { kind: 'escape', primary: sunny[0], alternatives: sunny.slice(1, 3) };
-  if (current.tone === 'rainy') {
-    const dry = options.filter((option) => option.weather.tone === 'cloudy').sort(byTravel);
-    if (dry.length > 0) return { kind: 'dry', primary: dry[0], alternatives: dry.slice(1, 3) };
-  }
-  return { kind: 'none', primary: null, alternatives: [] };
-}
-
-/**
- * 첫 화면의 ‘현재 위치’ 기본값: 비·강풍 권역 중 맑은 곳까지 가장 빨리 빠져나갈 수 있는 권역.
- * 여행자가 머무는 해안 권역을 우선하고, 산간은 다른 비 권역이 없을 때만 고릅니다.
- */
-export function pickDefaultCurrentRegion(regions: Record<RegionId, DerivedWeather>): RegionId {
-  const wet = REGIONS.filter((region) => regions[region.id].tone === 'rainy');
-  const coastal = wet.filter((region) => region.id !== 'hallasan');
-  const pool = coastal.length > 0 ? coastal : wet;
-  if (pool.length === 0) {
-    const cloudy = REGIONS.find((region) => regions[region.id].tone === 'cloudy');
-    return (cloudy ?? REGIONS[0]).id;
-  }
-  let best = pool[0].id;
-  let bestMinutes = Number.POSITIVE_INFINITY;
-  for (const region of pool) {
-    const minutes = planEscape(region.id, regions).primary?.minutes ?? Number.POSITIVE_INFINITY;
-    if (minutes < bestMinutes) {
-      best = region.id;
-      bestMinutes = minutes;
-    }
-  }
-  return best;
-}
+/** 이 온도(°C) 이하이면 ‘나들이하기 좋다’고 말하지 않고 추위·결빙을 알립니다 */
+export const COLD_C = 3;
+export const isCold = (weather: { temp: number; feelsLike: number }) => Math.min(weather.temp, weather.feelsLike) <= COLD_C;
 
 /** 월별 제주 일출·일몰(KST, 시 단위 근삿값) */
 const SUN_TIMES: ReadonlyArray<readonly [sunrise: number, sunset: number]> = [

@@ -3,12 +3,12 @@ import { CloudOff, LoaderCircle, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 
 /**
- * 기상청 날씨를 한 번도 받지 못했을 때 화면 대신 보여 주는 안내 (예시 날씨는 보여 주지 않습니다)
+ * 기상청 날씨를 한 번도 받지 못했을 때 날씨 자리에 보여 주는 안내 (예시 날씨는 보여 주지 않습니다)
  */
 export function WeatherUnavailablePanel({ reason, onRetry, retrying }: { reason: string; onRetry: () => void; retrying: boolean }) {
   const { t } = useI18n();
   return (
-    <div role="alert" className="grid place-items-center rounded-3xl border border-slate-200 bg-white px-6 py-20 text-center shadow-soft">
+    <div role="alert" className="grid place-items-center rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center shadow-soft">
       <span className="grid size-14 place-items-center rounded-2xl bg-slate-100 text-slate-500">
         <CloudOff aria-hidden className="size-7" />
       </span>
@@ -57,7 +57,7 @@ export function NoticeBanner({ reason, onRetry }: { reason: string; onRetry: () 
 export function LoadingPanel() {
   const { t } = useI18n();
   return (
-    <div className="grid place-items-center rounded-3xl border border-slate-200 bg-white px-6 py-24 text-center shadow-soft">
+    <div className="grid place-items-center rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center shadow-soft">
       <LoaderCircle aria-hidden className="size-9 animate-spin text-sky-500" />
       <p className="mt-4 text-base font-bold text-slate-800">{t.status.loadingTitle}</p>
       <p className="mt-1 text-sm text-slate-500">{t.status.loadingHint}</p>

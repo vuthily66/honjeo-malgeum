@@ -115,22 +115,23 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
         {snapshot && error && (
           <NoticeBanner reason={apiErrorText(error.code, error.reason, t)} onRetry={refresh} />
         )}
-        {snapshot ? (
-          <Dashboard
-            snapshot={snapshot}
-            tab={tab}
-            onTabChange={changeTab}
-            chatOpen={chatOpen}
-            onChatOpenChange={setChatOpen}
-            userLocation={userLocation}
-            tripMode={trip.mode}
-          />
-        ) : error ? (
-          // 예시(가짜) 날씨 대신: 날씨를 불러오지 못했다는 안내와 다시 시도
-          <WeatherUnavailablePanel reason={apiErrorText(error.code, error.reason, t)} onRetry={refresh} retrying={isLoading} />
-        ) : (
-          <LoadingPanel />
-        )}
+        <Dashboard
+          snapshot={snapshot}
+          tab={tab}
+          onTabChange={changeTab}
+          chatOpen={chatOpen}
+          onChatOpenChange={setChatOpen}
+          userLocation={userLocation}
+          tripMode={trip.mode}
+          // 날씨가 없을 때 홈의 날씨 자리에만 보여 줄 안내 (지도·CCTV·커뮤니티는 그대로 열림)
+          weatherFallback={
+            error ? (
+              <WeatherUnavailablePanel reason={apiErrorText(error.code, error.reason, t)} onRetry={refresh} retrying={isLoading} />
+            ) : (
+              <LoadingPanel />
+            )
+          }
+        />
       </main>
       <div className={cn(tab !== 'home' && 'hidden md:block')}>
         <Footer />
