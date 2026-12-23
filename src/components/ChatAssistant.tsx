@@ -10,6 +10,8 @@ import { answerQuestion, answerWithoutWeather, type AssistantAction, type Assist
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { formatTextForSpeech } from '../i18n/speech';
+import { askAi, type ChatTurn } from '../services/aiChat';
+import { conditionLabel } from '../i18n/labels';
 
 /* ───────── 브라우저 음성 인식 (Web Speech API) 최소 타입 ───────── */
 
@@ -191,7 +193,16 @@ export function ChatAssistant({
     if (window.matchMedia('(max-width: 767px)').matches) setOpen(false);
   };
 
-  const ask = (raw: string) => {
+  /** AI에게 함께 보내는 지금 날씨 */
+  const liveWeather = () =>
+    snapshot
+      ? Object.entries(snapshot.regions)
+          .map(([id, w]) => `${place.regionName(id as RegionId)}: ${Math.round(w.temp)}°C, ${conditionLabel(w, t)}, wind ${w.windSpeed}m/s, rain chance ${w.pop}%`)
+          .join('\n')
+      : '';
+
+  /** ai: 직접 쓰거나 말한 질문은 AI가 답함. 못 받으면 앱의 날씨 답변 */
+  const ask = (raw: string, ai = true) => {
     const text = raw.trim();
     if (!text) return;
     const now = new Date();
@@ -201,16 +212,32 @@ export function ChatAssistant({
         : answerWithoutWeather(text, currentId, now);
     const userId = nextId.current++;
     const botId = nextId.current++;
-    const waiting = answer instanceof Promise;
-    const reply: AssistantReply = waiting ? { render: (m) => m.chat.answers.forecast.loading, actions: [] } : answer;
+    // 화면을 바로 움직이는 말(“CCTV 보여 줘”)은 앱이 처리
+    const useAi = ai && !(!(answer instanceof Promise) && answer.autoAction);
+    const waiting = useAi || answer instanceof Promise;
+    const reply: AssistantReply = waiting
+      ? { render: (m) => (useAi ? m.chat.ai.thinking : m.chat.answers.forecast.loading), actions: [] }
+      : (answer as AssistantReply);
+    const history: ChatTurn[] = messages
+      .slice(-6)
+      .map((m) => ({ role: m.role, text: m.role === 'bot' ? m.reply.render(t, place) : typeof m.text === 'string' ? m.text : t.chat.topics.labels[m.text.topic] }));
     setMessages((list) => [...list, { id: userId, role: 'user', text }, { id: botId, role: 'bot', reply }]);
     setInput('');
     setNotice(null);
-    if (waiting) {
-      void answer.then((done) => {
-        setMessages((list) => list.map((message) => (message.id === botId ? { id: botId, role: 'bot', reply: done } : message)));
-        speak(done.render(t, place));
+    const show = (done: AssistantReply) => {
+      setMessages((list) => list.map((message) => (message.id === botId ? { id: botId, role: 'bot', reply: done } : message)));
+      speak(done.render(t, place));
+    };
+    if (useAi) {
+      void Promise.all([askAi(lang, liveWeather(), [...history, { role: 'user', text }]), answer]).then(([result, ruled]) => {
+        if ('text' in result) return show({ render: () => result.text, actions: ruled.suggest ? [] : ruled.actions });
+        const why = result.failure;
+        show({ ...ruled, render: (m, p) => `${m.chat.ai[why]}\n\n${ruled.render(m, p)}` });
       });
+      return;
+    }
+    if (answer instanceof Promise) {
+      void answer.then(show);
       return;
     }
     speak(reply.render(t, place));
@@ -382,7 +409,7 @@ export function ChatAssistant({
                 {topicGrid}
                 <div className="flex flex-wrap gap-1.5">
                   {quickPrompts.map((prompt) => (
-                    <button key={prompt} type="button" onClick={() => ask(prompt)} className={cn(chipClass, 'max-w-full text-left')}>
+                    <button key={prompt} type="button" onClick={() => ask(prompt, false)} className={cn(chipClass, 'max-w-full text-left')}>
                       {prompt}
                     </button>
                   ))}
@@ -457,7 +484,7 @@ export function ChatAssistant({
                   </button>
                 ))}
                 {quickPrompts.map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => ask(prompt)} className={cn(chipClass, 'shrink-0')}>
+                  <button key={prompt} type="button" onClick={() => ask(prompt, false)} className={cn(chipClass, 'shrink-0')}>
                     {prompt}
                   </button>
                 ))}
@@ -526,6 +553,7 @@ export function ChatAssistant({
                 </button>
               </form>
             )}
+            {typing && <p className="mt-2 text-center text-2xs leading-snug text-slate-500">{t.chat.ai.note}</p>}
           </div>
         </section>
       )}
