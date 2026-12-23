@@ -750,6 +750,8 @@ export const vi: Messages = {
     push: 'Nhận thông báo cả khi đã tắt app',
     pushHint: 'Lưu các nơi đã chọn và địa chỉ nhận thông báo trên máy chủ. Tắt là xóa ngay',
     pushFailed: 'Chưa bật được. Hãy kiểm tra mạng rồi thử lại',
+    dismissed: 'Để nhận thông báo, hãy bấm lại nút này rồi chọn “Cho phép”',
+    unsupportedAndroid: 'Trình duyệt này không hỗ trợ. Nếu bạn mở link trong app khác (Zalo, KakaoTalk…), hãy mở bằng Chrome hoặc Samsung Internet',
     notePush: 'Kiểm tra mỗi 15 phút từ 7 giờ đến 22 giờ (giờ Hàn Quốc). Số liệu cập nhật mỗi giờ nên thông báo có thể hơi trễ.',
     denied: 'Hãy cho phép thông báo của trang này trong cài đặt trình duyệt',
     unsupported: 'Trình duyệt này không hỗ trợ. Với iPhone, hãy thêm app vào màn hình chính.',
