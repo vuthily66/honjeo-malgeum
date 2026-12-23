@@ -68,6 +68,8 @@ export interface Recommendation {
   /** 이동해야 하는 종합 추천 (지금 계신 곳이 가장 나으면 null) */
   primary: Pick | null;
   current: RegionOption;
+  /** 6개 권역 모두 (지도 카드·대신 갈 곳이 같은 계산을 다시 쓰도록) */
+  options: RegionOption[];
   /** 지금 맑은 권역이 하나도 없음 */
   noneClear: boolean;
   allRainy: boolean;
@@ -92,7 +94,7 @@ export function forecastAt(hours: readonly HourForecast[] | undefined, at: numbe
   return best;
 }
 
-function arrivalOf(weather: DerivedWeather, minutes: number, at: number): ArrivalWeather | null {
+export function arrivalOf(weather: DerivedWeather, minutes: number, at: number): ArrivalWeather | null {
   const { temp, sky, precipType, pop, windSpeed, feelsLike } = weather;
   if (minutes === 0) return { temp, sky, precipType, pop, windSpeed, feelsLike, from: 'observed' };
   const hour = forecastAt(weather.hourly, at);
@@ -124,7 +126,7 @@ function outlookOf(weather: DerivedWeather, at: number): RegionOption['outlook']
 const SKY_SCORE: Record<SkyState, number> = { clear: 100, partlyCloudy: 75, overcast: 55 };
 const SKY_RANK: Record<SkyState, number> = { clear: 0, partlyCloudy: 1, overcast: 2 };
 
-const isBad = (w: { precipType: PrecipType; windSpeed: number }) => w.precipType !== 'none' || w.windSpeed >= STRONG_WIND_MS;
+export const isBad = (w: { precipType: PrecipType; windSpeed: number }) => w.precipType !== 'none' || w.windSpeed >= STRONG_WIND_MS;
 
 /** 종합 점수: 도착할 때 하늘(최대 100)에서 이동 시간·비·바람·추위만큼 뺍니다 */
 function scoreOf(at: ArrivalWeather | DerivedWeather, minutes: number, outlook: RegionOption['outlook']): number {
@@ -189,6 +191,7 @@ export function recommend(currentId: RegionId, regions: Record<RegionId, Derived
     ...picked,
     primary: primary ? picked.overall : null,
     current,
+    options,
     noneClear,
     allRainy: dryNow.length === 0,
   };

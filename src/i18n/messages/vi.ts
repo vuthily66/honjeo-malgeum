@@ -105,9 +105,9 @@ export const vi: Messages = {
   },
 
   header: {
-    trustLiveTitle: 'Đối chiếu thời tiết bằng số liệu quan trắc tức thời của KMA và CCTV ven biển·đường bộ',
-    trustShort: 'Số liệu KMA + CCTV ven biển·đường bộ',
-    trustLong: 'Kết nối API quan trắc tức thời KMA + xác minh bằng CCTV trực tiếp ven biển·đường bộ Jeju',
+    trustLiveTitle: 'Thời tiết là số liệu quan trắc của KMA. CCTV không được phân tích tự động, hãy tự xem để kiểm tra',
+    trustShort: 'Số liệu KMA · tự xem CCTV',
+    trustLong: 'Số liệu quan trắc tức thời của KMA · hãy tự xem CCTV ven biển và vùng núi',
     nowTime: 'Giờ hiện tại',
     autoRefresh: (time: string) => `Quan trắc lúc ${time} · Tự cập nhật mỗi 10 phút`,
     connecting: 'Đang kết nối dữ liệu trực tiếp…',
@@ -265,7 +265,11 @@ export const vi: Messages = {
   },
 
   cctv: {
-    eyebrow: 'Kiểm tra bầu trời qua CCTV',
+    eyebrow: 'Tự xem bầu trời qua CCTV',
+    /** 영상 상태 (live는 실제로 재생 중일 때만) */
+    state: { connecting: 'Đang kết nối', live: 'LIVE', paused: 'Tạm dừng', off: 'Mất kết nối' },
+    nowClock: 'Bây giờ',
+    timeNote: 'Video không có giờ quay nên không biết bị trễ bao lâu.',
     weatherFor: (name: string) => `Thời tiết tại: ${name}`,
     loadingIts: 'Đang tìm CCTV đường bộ gần đó…',
     camGroup: 'Chọn camera',
@@ -284,11 +288,11 @@ export const vi: Messages = {
     skyEstimated: 'Ước tính từ độ ẩm·mưa',
     observed: (p: { time: string; nx: number; ny: number }) => `Quan trắc lúc ${p.time} · lưới nx ${p.nx}, ny ${p.ny}`,
     approximate: ' · số liệu đại diện vùng',
-    crossTitle: 'Đối chiếu',
+    crossTitle: 'Tự so sánh video với số liệu',
     crossKma: 'Số liệu KMA:',
     crossCctv: 'Hình CCTV:',
     crossCctvLive: 'Tự kiểm tra bầu trời, mặt đường và sóng biển trên video CCTV thật',
-    verdict: 'Kết luận:',
+    verdict: 'Mức phù hợp theo số liệu KMA:',
     hints: [
       '☀️ Trời sáng, bóng đổ rõ → Nắng',
       '🌧️ Mặt đường loáng nước, thấy hạt mưa·cần gạt → Mưa',
@@ -322,6 +326,18 @@ export const vi: Messages = {
     videoFailed: 'Không tải được video CCTV',
     connecting: 'Đang kết nối camera. Có thể mất hơn 10 giây',
     imageAlt: (name: string) => `Hình CCTV ${name}`,
+  },
+
+  /** 관광지의 도착할 때 날씨와 대신 갈 곳 */
+  arrive: {
+    none: 'Không có dự báo lúc đến nơi',
+    next: '3 giờ tới',
+    nextNone: 'Không có dự báo',
+    hour: (hour: number) => `${hour} giờ`,
+    badNow: 'Hiện đang có mưa hoặc gió mạnh',
+    instead: 'Nơi có thể đi thay thế',
+    indoor: 'Ở trong nhà nên tránh được mưa',
+    noAlternative: 'Hiện chưa tìm được nơi thay thế phù hợp',
   },
 
   /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
@@ -709,9 +725,14 @@ export const vi: Messages = {
 
   cctvTab: {
     title: 'CCTV trực tiếp',
-    hint: 'Chạm vào camera ven biển hoặc vùng núi để xem bầu trời và biển ngay lúc này',
-    coast: 'Camera ven biển',
-    mountain: 'Camera vùng núi & đường',
+    hint: 'Ảnh xem trước là một khung hình tại giờ ghi trên ảnh. Chạm để mở video',
+    regions: 'Chọn khu vực',
+    all: 'Tất cả',
+    near: (from: string) => `Gần ${from} nhất trước · đường chim bay`,
+    me: 'vị trí của bạn',
+    capturedAt: (time: string) => `Lúc ${time}`,
+    coast: 'Ven biển',
+    mountain: 'Núi & đường',
     open: (name: string) => `Mở CCTV ${name}`,
   },
 

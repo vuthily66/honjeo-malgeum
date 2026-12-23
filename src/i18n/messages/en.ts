@@ -81,9 +81,9 @@ export const en: Messages = {
   },
 
   header: {
-    trustLiveTitle: 'Weather is cross-checked against KMA real-time observations and coastal/road CCTV footage',
-    trustShort: 'KMA observations + coastal/road CCTV check',
-    trustLong: 'Linked to the KMA real-time observation API + verified with live CCTV of Jeju’s main coasts and roads',
+    trustLiveTitle: 'Weather is observed by KMA. CCTV isn’t analysed automatically, so please look for yourself',
+    trustShort: 'KMA observations · see CCTV yourself',
+    trustLong: 'KMA real-time observations · look at the coastal and mountain CCTV yourself',
     nowTime: 'Current time',
     autoRefresh: (time: string) => `Observed at ${time} · auto-refreshes every 10 min`,
     connecting: 'Connecting to live data…',
@@ -233,7 +233,11 @@ export const en: Messages = {
   },
 
   cctv: {
-    eyebrow: 'Live CCTV sky check',
+    eyebrow: 'See the sky on CCTV',
+    /** 영상 상태 (live는 실제로 재생 중일 때만) */
+    state: { connecting: 'Connecting', live: 'LIVE', paused: 'Paused', off: 'Offline' },
+    nowClock: 'Now',
+    timeNote: 'The video carries no capture time, so its delay is unknown.',
     weatherFor: (name: string) => `Weather for: ${name}`,
     loadingIts: 'Looking for nearby road CCTV…',
     camGroup: 'Choose a camera',
@@ -252,11 +256,11 @@ export const en: Messages = {
     skyEstimated: 'Estimated from humidity/rain',
     observed: (p: { time: string; nx: number; ny: number }) => `Observed at ${p.time} · grid nx ${p.nx}, ny ${p.ny}`,
     approximate: ' · area representative reading',
-    crossTitle: 'Cross-check',
+    crossTitle: 'Compare the video and readings yourself',
     crossKma: 'KMA readings:',
     crossCctv: 'CCTV view:',
     crossCctvLive: 'Check the sky, roads and waves yourself on the real CCTV feed',
-    verdict: 'Verdict:',
+    verdict: 'Suitability from KMA readings:',
     hints: [
       '☀️ Bright sky and sharp shadows → Sunny',
       '🌧️ Shiny wet roads, rain streaks or wipers → Rain',
@@ -290,6 +294,18 @@ export const en: Messages = {
     videoFailed: 'Couldn’t load the CCTV video',
     connecting: 'Connecting to the camera. This can take over 10 seconds',
     imageAlt: (name: string) => `${name} CCTV view`,
+  },
+
+  /** 관광지의 도착할 때 날씨와 대신 갈 곳 */
+  arrive: {
+    none: 'No forecast for your arrival',
+    next: 'Next 3 hours',
+    nextNone: 'No forecast',
+    hour: (hour: number) => `${hour}:00`,
+    badNow: 'There’s rain or strong wind right now',
+    instead: 'Places to go instead',
+    indoor: 'Indoors, so you can stay out of the rain',
+    noAlternative: 'Couldn’t find a good alternative right now',
   },
 
   /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
@@ -677,9 +693,14 @@ export const en: Messages = {
 
   cctvTab: {
     title: 'Live CCTV',
-    hint: 'Tap a coastal or mountain camera to check the sky and sea right now',
-    coast: 'Coastal cameras',
-    mountain: 'Mountain & road cameras',
+    hint: 'Previews are single frames from the time shown. Tap to open the video',
+    regions: 'Choose an area',
+    all: 'All',
+    near: (from: string) => `Nearest first from ${from} · straight line`,
+    me: 'your location',
+    capturedAt: (time: string) => `At ${time}`,
+    coast: 'Coast',
+    mountain: 'Mountain & road',
     open: (name: string) => `Open ${name} CCTV`,
   },
 

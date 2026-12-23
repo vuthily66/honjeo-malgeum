@@ -23,8 +23,12 @@ function mediaKindOf(cctv: CctvInfo): MediaKind {
   return 'hls';
 }
 
+/** live는 영상이 실제로 재생되고 있을 때만. 영상에 촬영 시각이 없어 ‘지연’은 알 수 없습니다 */
+export type PlayerState = 'connecting' | 'live' | 'paused' | 'off';
+
 interface LiveCctvPlayerProps {
   cctv: CctvInfo;
+  onStateChange?: (state: PlayerState) => void;
   className?: string;
 }
 
@@ -32,15 +36,19 @@ interface LiveCctvPlayerProps {
  * ITS CCTV 스트림 재생기. HLS(m3u8)는 Safari 기본 재생 또는 hls.js(필요할 때만 불러옴)로,
  * mp4·jpg는 그대로 보여줍니다. 카메라를 바꿀 때는 부모에서 key로 다시 마운트합니다.
  */
-export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
+export function LiveCctvPlayer({ cctv, onStateChange, className }: LiveCctvPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { t, place } = useI18n();
   const [error, setError] = useState<PlayerError | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [stream, setStream] = useState<Exclude<PlayerState, 'off'>>('connecting');
   // ‘다시 시도’를 누르면 올라가 처음부터 다시 연결
   const [attempt, setAttempt] = useState(0);
   const kind = mediaKindOf(cctv);
   const blockedByMixedContent = window.location.protocol === 'https:' && cctv.url.startsWith('http://');
+
+  const state: PlayerState = error || blockedByMixedContent ? 'off' : stream;
+  useEffect(() => onStateChange?.(state), [state, onStateChange]);
 
   useEffect(() => {
     if (kind !== 'hls' || blockedByMixedContent) return;
@@ -126,6 +134,7 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
     const retryNow = () => {
       setError(null);
       setPlaying(false);
+      setStream('connecting');
       setAttempt((count) => count + 1);
     };
     return <PlayerFallback className={className} message={t.player[error]} url={fallbackUrl} onRetry={retryNow} />;
@@ -137,6 +146,8 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
         src={cctv.url}
         alt={t.player.imageAlt(place.cctvName(cctv.id.replace(/^jeju:/, ""), cctv.name))}
         className={cn('object-cover', className)}
+        // 정지 사진은 실시간 영상이 아니므로 LIVE로 표시하지 않음
+        onLoad={() => setStream('paused')}
         onError={() => setError('imageFailed')}
       />
     );
@@ -153,6 +164,9 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
         playsInline
         controls={playing}
         onLoadedMetadata={() => setPlaying(true)}
+        onPlaying={() => setStream('live')}
+        onWaiting={() => setStream('connecting')}
+        onPause={() => setStream('paused')}
         onError={kind === 'video' ? () => setError('videoFailed') : undefined}
       />
       {!playing && (

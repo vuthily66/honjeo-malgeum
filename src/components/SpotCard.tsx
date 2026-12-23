@@ -6,6 +6,7 @@ import { assessText, suitabilityText } from '../i18n/labels';
 import { CATEGORY_STYLES, SUITABILITY_EMOJI, SUITABILITY_STYLES } from '../lib/styles';
 import { cn } from '../lib/cn';
 import { SpotCardFrame, SpotWeather } from './SpotCardFrame';
+import { CardArrival } from './ArrivalInfo';
 import { DirectionsMenu } from './DirectionsMenu';
 import { CctvButton, PriceTag, SpotActions, SpotFacts } from './SpotActions';
 import { spotInfo } from '../data/spotInfo';
@@ -49,6 +50,7 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
       <SpotFacts target={target} info={info} />
       <PriceTag target={target} info={info} />
       <SpotWeather weather={weather} night={night} />
+      <CardArrival target={target} />
 
       <div className={cn('rounded-2xl px-3 py-2 ring-1', suitability.badge)}>
         <p className="text-sm font-extrabold">

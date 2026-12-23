@@ -86,9 +86,9 @@ export const zh: Messages = {
   },
 
   header: {
-    trustLiveTitle: '结合气象厅超短期实况数据与海岸·道路 CCTV 画面交叉核实天气',
-    trustShort: '气象厅实况 + 海岸·道路 CCTV 核实',
-    trustLong: '已接入气象厅超短期实况 API + 济州主要海岸·道路实时 CCTV 核实',
+    trustLiveTitle: '天气为气象厅实测数据。CCTV 画面不会自动分析，请亲自查看确认',
+    trustShort: '气象厅实况 · CCTV 请亲自查看',
+    trustLong: '气象厅超短期实况天气 · 海岸·山区 CCTV 请亲自查看',
     nowTime: '当前时间',
     autoRefresh: (time: string) => `${time}观测 · 每10分钟自动更新`,
     connecting: '正在连接实时数据…',
@@ -236,7 +236,11 @@ export const zh: Messages = {
   },
 
   cctv: {
-    eyebrow: '实时 CCTV 天空核实',
+    eyebrow: '用 CCTV 亲自看天空',
+    /** 영상 상태 (live는 실제로 재생 중일 때만) */
+    state: { connecting: '连接中', live: 'LIVE', paused: '画面已暂停', off: '未连接' },
+    nowClock: '现在',
+    timeNote: '影像没有拍摄时间，因此无法得知延迟多久。',
     weatherFor: (name: string) => `天气参考地点：${name}`,
     loadingIts: '正在查找附近的道路 CCTV…',
     camGroup: '选择摄像头',
@@ -255,11 +259,11 @@ export const zh: Messages = {
     skyEstimated: '根据湿度·降水推算',
     observed: (p: { time: string; nx: number; ny: number }) => `${p.time}观测 · 网格 nx ${p.nx}，ny ${p.ny}`,
     approximate: ' · 区域代表观测值',
-    crossTitle: '交叉核实',
+    crossTitle: '亲自对比画面和数据',
     crossKma: '气象厅数据：',
     crossCctv: 'CCTV 画面：',
     crossCctvLive: '请在真实 CCTV 画面中亲自查看天空、路面和海浪',
-    verdict: '判断：',
+    verdict: '根据气象厅数据的适合度：',
     hints: [
       '☀️ 天空明亮、影子清晰 → 晴',
       '🌧️ 路面反光、能看到雨丝或雨刷 → 雨',
@@ -291,6 +295,18 @@ export const zh: Messages = {
     videoFailed: '无法加载 CCTV 视频',
     connecting: '正在连接摄像头，可能需要 10 秒以上',
     imageAlt: (name: string) => `${name} CCTV 画面`,
+  },
+
+  /** 관광지의 도착할 때 날씨와 대신 갈 곳 */
+  arrive: {
+    none: '没有到达时的预报',
+    next: '未来3小时',
+    nextNone: '没有预报',
+    hour: (hour: number) => `${hour}时`,
+    badNow: '现在有雨或大风',
+    instead: '可以改去的地方',
+    indoor: '在室内，可以避雨',
+    noAlternative: '目前没有找到合适的替代地点',
   },
 
   /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
@@ -678,9 +694,14 @@ export const zh: Messages = {
 
   cctvTab: {
     title: '实时CCTV',
-    hint: '点击海岸或山区摄像头，立即查看此刻的天空和大海',
-    coast: '海岸摄像头',
-    mountain: '山区·道路摄像头',
+    hint: '预览是所示时间的一帧画面，点击可打开视频',
+    regions: '选择区域',
+    all: '全部',
+    near: (from: string) => `按离${from}的直线距离由近到远`,
+    me: '我的位置',
+    capturedAt: (time: string) => `${time}画面`,
+    coast: '海岸',
+    mountain: '山区·道路',
     open: (name: string) => `打开${name}的CCTV`,
   },
 

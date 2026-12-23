@@ -22,6 +22,7 @@ import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoRoute } from './KakaoRoute';
 import { REGIONS, SPOT_BY_ID, type Spot } from '../data/jeju';
 import { DataTimes } from './DataTimes';
+import type { RegionOption } from '../lib/recommend';
 import { RegionMapCard } from './RegionMapCard';
 import { NIGHT_CATEGORY_LIGHT } from '../lib/nightColors';
 import {
@@ -46,6 +47,8 @@ interface MapSectionProps {
   onSelect: (id: RegionId) => void;
   onShowDetail: () => void;
   onOpenCctv: (id: RegionId) => void;
+  /** 고른 권역에 도착할 때의 날씨 */
+  regionOutlook: RegionOption | null;
   spotWeather: (spot: Spot) => DerivedWeather | null;
   userLocation: UserLocation | null;
   locationProblem: LocationProblem | null;
@@ -68,6 +71,7 @@ export function MapSection({
   onSelect,
   onShowDetail,
   onOpenCctv,
+  regionOutlook,
   spotWeather,
   userLocation,
   locationProblem,
@@ -180,6 +184,7 @@ export function MapSection({
         nightTrip={nightTrip}
         open={cardOpen}
         onToggle={() => setCardOpen(!cardOpen)}
+        outlook={regionOutlook}
         spotWeather={spotWeather}
         onShowDetail={onShowDetail}
         onOpenCctv={onOpenCctv}

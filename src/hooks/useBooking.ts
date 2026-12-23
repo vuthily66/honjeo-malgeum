@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { DerivedWeather, RegionId } from '../types/weather';
 import type { BookTarget } from '../lib/booking';
+import type { SpotOutlook } from '../lib/spotForecast';
 import type { UserLocation } from './useUserLocation';
 
 export type BookingTab = 'info' | 'ticket';
@@ -12,6 +13,11 @@ export interface BookingApi {
   currentId: RegionId;
   currentWeather: DerivedWeather | null;
   userLocation: UserLocation | null;
+  now: Date;
+  /** 도착할 때 날씨와 대신 갈 곳 (날씨를 받지 못했으면 null) */
+  outlookOf: (target: BookTarget) => SpotOutlook | null;
+  /** 권역 관광지 목록으로 이동 (열린 시트는 닫음) */
+  showRegion: (id: RegionId) => void;
 }
 
 export const BookingContext = createContext<BookingApi | null>(null);

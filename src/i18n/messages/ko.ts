@@ -113,9 +113,9 @@ export const ko = {
   },
 
   header: {
-    trustLiveTitle: '기상청 초단기실황 수치와 해안·도로 CCTV 화면으로 날씨를 교차 확인합니다',
-    trustShort: '기상청 실황 + 해안·도로 CCTV 검증',
-    trustLong: '기상청 초단기실황 API 연동 + 제주 주요 해안·도로 실시간 CCTV 검증됨',
+    trustLiveTitle: '기상청 실측 날씨예요. CCTV 영상은 자동으로 분석하지 않으니 직접 보고 확인하세요',
+    trustShort: '기상청 실황 · CCTV는 직접 확인',
+    trustLong: '기상청 초단기실황 날씨 · 해안·산간 CCTV는 직접 보고 확인하세요',
     nowTime: '현재 시각',
     autoRefresh: (time: string) => `관측 ${time} 기준 · 10분마다 자동 갱신`,
     connecting: '실시간 데이터 연결 중…',
@@ -280,7 +280,11 @@ export const ko = {
   },
 
   cctv: {
-    eyebrow: '실시간 CCTV 하늘 검증',
+    eyebrow: 'CCTV로 하늘 직접 보기',
+    /** 영상 상태 (live는 실제로 재생 중일 때만) */
+    state: { connecting: '연결 중', live: 'LIVE', paused: '멈춘 화면', off: '연결 안 됨' },
+    nowClock: '지금',
+    timeNote: '영상에 촬영 시각이 없어 얼마나 늦게 오는지는 알 수 없어요.',
     weatherFor: (name: string) => `날씨 기준: ${name}`,
     loadingIts: '주변 도로 CCTV를 찾는 중…',
     camGroup: '카메라 선택',
@@ -299,11 +303,11 @@ export const ko = {
     skyEstimated: '습도·강수로 추정',
     observed: (p: { time: string; nx: number; ny: number }) => `관측 기준 ${p.time} · 격자 nx ${p.nx}, ny ${p.ny}`,
     approximate: ' · 권역 대표 관측값',
-    crossTitle: '교차 검증',
+    crossTitle: '영상과 수치를 직접 비교하기',
     crossKma: '기상청 수치:',
     crossCctv: 'CCTV 화면:',
     crossCctvLive: '실제 CCTV 영상에서 하늘·노면·파도를 직접 확인하세요',
-    verdict: '판정:',
+    verdict: '기상청 수치로 본 적합도:',
     hints: [
       '☀️ 하늘이 밝고 그림자가 또렷하면 → 맑음',
       '🌧️ 노면이 번들거리고 빗줄기·와이퍼가 보이면 → 비',
@@ -337,6 +341,18 @@ export const ko = {
     videoFailed: 'CCTV 영상을 불러오지 못했어요',
     connecting: '영상을 연결하고 있어요. 10초 넘게 걸릴 수 있어요',
     imageAlt: (name: string) => `${name} CCTV 화면`,
+  },
+
+  /** 관광지의 도착할 때 날씨와 대신 갈 곳 */
+  arrive: {
+    none: '도착할 때 예보 없음',
+    next: '앞으로 3시간',
+    nextNone: '예보 없음',
+    hour: (hour: number) => `${hour}시`,
+    badNow: '지금 비나 강풍이 있어요',
+    instead: '대신 갈 만한 곳',
+    indoor: '실내라 비를 피할 수 있어요',
+    noAlternative: '지금은 대신 권할 만한 곳을 찾지 못했어요',
   },
 
   /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
@@ -728,9 +744,14 @@ export const ko = {
 
   cctvTab: {
     title: '실시간 CCTV',
-    hint: '해안·산간 카메라를 눌러 지금 하늘과 바다를 바로 확인하세요',
-    coast: '해안 카메라',
-    mountain: '산간·도로 카메라',
+    hint: '미리보기는 받은 시각의 한 장면이에요. 누르면 영상이 열려요',
+    regions: '권역 선택',
+    all: '전체',
+    near: (from: string) => `${from}에서 가까운 순 · 직선거리`,
+    me: '내 위치',
+    capturedAt: (time: string) => `${time} 화면`,
+    coast: '해안',
+    mountain: '산간·도로',
     open: (name: string) => `${name} CCTV 열기`,
   },
 

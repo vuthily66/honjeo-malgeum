@@ -2,7 +2,9 @@ import type { DerivedWeather, RegionId, SpotAssessment, WeatherSnapshot } from '
 import { REGIONS, SPOTS, SPOT_BY_ID } from '../data/jeju';
 import { SUITABILITY_RANK, assessSpot, isCold } from './weatherLogic';
 import type { Recommendation } from './recommend';
-import { groupPicks, recommendationText } from './recommendText';
+import { groupPicks, recommendationText, alternativeName, alternativeReason, badText, outlookText } from './recommendText';
+import { dayTarget } from './booking';
+import { spotOutlook } from './spotForecast';
 import { round1 } from './format';
 import type { Messages } from '../i18n/messages';
 import type { PlaceNames } from '../i18n/context';
@@ -244,15 +246,29 @@ function answerRegion(regionId: RegionId, { snapshot }: AssistantContext): Assis
   };
 }
 
-function answerSpot(spotId: string, { spotWeather, now = new Date() }: AssistantContext): AssistantReply {
+function answerSpot(spotId: string, { spotWeather, plan, now = new Date() }: AssistantContext): AssistantReply {
   const spot = SPOT_BY_ID[spotId];
   const weather = spotWeather(spotId);
   const assessment = assessVisit(spot, weather, now);
+  // 관광지 카드와 같은 계산: 도착할 때 예보와, 그때 나쁘면 대신 갈 곳
+  const outlook = spotOutlook(dayTarget(spot, weather), { plan, now, spotWeather });
   return {
-    render: (t, place) =>
-      `${weatherFacts(place.spotName(spotId), weather, t)} ${
-        spot.category === '실내/전시' ? verdictOf(assessment, t) : outdoorVerdict(assessment, weather, t)
-      }`,
+    render: (t, place) => {
+      const lines = [
+        `${weatherFacts(place.spotName(spotId), weather, t)} ${
+          spot.category === '실내/전시' ? verdictOf(assessment, t) : outdoorVerdict(assessment, weather, t)
+        }`,
+      ];
+      const arrival = outlookText(outlook, t, now);
+      if (arrival) lines.push(`🕒 ${arrival}`);
+      if (outlook.bad) {
+        lines.push(`⚠️ ${badText(outlook, t)}`);
+        if (outlook.alternatives.length === 0) lines.push(t.arrive.noAlternative);
+        else lines.push(`${t.arrive.instead}:`);
+        for (const item of outlook.alternatives) lines.push(`▪ ${alternativeName(item, place)} — ${alternativeReason(item, t, now)}`);
+      }
+      return lines.join('\n');
+    },
     actions: regionActions(spot.regionId),
   };
 }

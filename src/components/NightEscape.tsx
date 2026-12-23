@@ -6,6 +6,7 @@ import { REGIONS } from '../data/jeju';
 import { PriceTag, SpotActions, SpotFacts } from './SpotActions';
 import { spotInfo } from '../data/spotInfo';
 import { nightTarget } from '../lib/booking';
+import { CardArrival } from './ArrivalInfo';
 import { DirectionsMenu } from './DirectionsMenu';
 import { rankNightSpots, type NightPick, type NightTag, type OpenStatus } from '../lib/nightLogic';
 import { hoursText, openStatusText } from '../lib/nightText';
@@ -214,6 +215,7 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
       <SpotFacts target={target} info={info} />
       <PriceTag target={target} info={info} />
       <SpotWeather weather={weather} night nightTrip />
+      <CardArrival target={target} />
 
       {tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
