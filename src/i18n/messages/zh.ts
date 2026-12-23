@@ -218,6 +218,17 @@ export const zh: Messages = {
   },
 
   directions: {
+    origin: {
+      label: '出发地',
+      airport: '济州国际机场',
+      me: '我的位置',
+      custom: '自行设置',
+      change: '更改',
+      search: '按景点名称搜索',
+      none: '没有找到地点',
+      locating: '正在确认位置…',
+      noGps: '无法确认当前位置，将从济州国际机场出发',
+    },
     /** 네이버·Google 지도 메뉴 버튼 */
     button: '其他地图',
     kakao: 'KakaoMap 导航',

@@ -221,6 +221,17 @@ export const ja: Messages = {
   },
 
   directions: {
+    origin: {
+      label: '出発地',
+      airport: '済州国際空港',
+      me: '現在地',
+      custom: '自分で設定',
+      change: '変更',
+      search: '観光地名で検索',
+      none: '該当する場所がありません',
+      locating: '現在地を確認中…',
+      noGps: '現在地を確認できないため、済州国際空港から出発します',
+    },
     /** 네이버·Google 지도 메뉴 버튼 */
     button: 'ほかの地図',
     kakao: 'カカオマップ経路',

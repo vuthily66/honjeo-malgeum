@@ -3,6 +3,8 @@ import { ChevronDown, ExternalLink, Globe, MapPin } from 'lucide-react';
 import type { LatLng } from '../data/jeju';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
+import { useOrigin } from '../hooks/useOrigin';
+import { googleRouteUrl } from '../lib/directions';
 
 interface DirectionsMenuProps {
   /** 국내 지도 검색에 쓰는 한국어 이름 (카카오·네이버는 한국어 검색이 정확합니다) */
@@ -19,7 +21,7 @@ export function DirectionsMenu({ name, position, className, compact = false }: D
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
-  const [lat, lng] = position;
+  const { origin } = useOrigin();
 
   useEffect(() => {
     if (!open) return;
@@ -46,7 +48,7 @@ export function DirectionsMenu({ name, position, className, compact = false }: D
     },
     {
       label: t.directions.google,
-      href: `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}&hl=${lang}`,
+      href: googleRouteUrl(origin.position, position, lang),
       icon: Globe,
     },
   ];

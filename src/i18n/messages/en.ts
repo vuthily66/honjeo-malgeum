@@ -213,6 +213,17 @@ export const en: Messages = {
   },
 
   directions: {
+    origin: {
+      label: 'From',
+      airport: 'Jeju International Airport',
+      me: 'My location',
+      custom: 'Choose a place',
+      change: 'Change',
+      search: 'Search by place name',
+      none: 'No matching place',
+      locating: 'Finding your location…',
+      noGps: 'Couldn’t get your location, so the route starts at Jeju Airport',
+    },
     /** 네이버·Google 지도 메뉴 버튼 */
     button: 'Other maps',
     kakao: 'KakaoMap Route',
