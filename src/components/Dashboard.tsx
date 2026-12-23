@@ -16,6 +16,7 @@ import type { TripMode } from '../hooks/useTripMode';
 import { NightEscape } from './NightEscape';
 import { HomeGreeting } from './HomeIntro';
 import { PlaceSearch, favoriteName } from './PlaceSearch';
+import { AlertAsk } from './AlertAsk';
 import { AlertToast, CHANGE_EMOJI, ChangesModal, FavoritesSheet } from './FavoritesSheet';
 import { useWeatherAlerts, type PlaceChange } from '../hooks/useWeatherAlerts';
 import { usePushSync } from '../hooks/usePushSync';
@@ -511,6 +512,8 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
         }}
         onDone={clearAlertToast}
       />
+      {/* 다른 창이나 알림이 떠 있는 동안에는 나타나지 않음 */}
+      <AlertAsk regionId={currentId} blocked={Boolean(booking || cctvTarget || favoritesOpen || alertModal || alertToast || chatOpen || toast)} />
       <Toast message={toast} onDone={clearToast} />
     </BookingContext>
   );

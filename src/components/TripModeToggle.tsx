@@ -49,14 +49,17 @@ export function NightSuggestion({ onAccept, onDismiss }: { onAccept: () => void;
       style={{ background: 'linear-gradient(90deg, #1e1b4b, #0f172a 60%, #312e81)' }}
     >
       <Moon aria-hidden className="size-5 shrink-0 fill-[#fde68a] text-[#fde68a]" />
-      <p className="min-w-0 flex-1 font-semibold">{t.night.suggest}</p>
-      <button
-        type="button"
-        onClick={onAccept}
-        className="shrink-0 rounded-full bg-[#fcd34d] px-3 py-1.5 text-xs font-extrabold text-[#1e1b4b] transition hover:bg-[#fde68a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fde68a]"
-      >
-        {t.night.suggestOn}
-      </button>
+      {/* 버튼 글자가 긴 언어는 휴대폰에서 버튼이 다음 줄로 내려감 */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
+        <p className="flex-1 basis-28 font-semibold">{t.night.suggest}</p>
+        <button
+          type="button"
+          onClick={onAccept}
+          className="shrink-0 rounded-full bg-[#fcd34d] px-3 py-1.5 text-xs font-extrabold text-[#1e1b4b] transition hover:bg-[#fde68a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fde68a]"
+        >
+          {t.night.suggestOn}
+        </button>
+      </div>
       <button
         type="button"
         onClick={onDismiss}
