@@ -1,68 +1,35 @@
 # 앱을 닫아도 오는 날씨 알림 켜기
 
 순서대로 한 번만 하면 됩니다. **마지막 6단계를 하기 전까지는 앱 화면이 바뀌지 않습니다.**
-비밀 키(Private Key, CRON_SECRET)는 채팅, GitHub, Vercel에 넣지 마세요. Supabase에만 넣습니다.
+비밀 키(VAPID_PRIVATE_KEY, CRON_SECRET)는 채팅, GitHub, Vercel에 넣지 마세요. 아래 스크립트가 Supabase에만 넣습니다.
 
 ## 1. 표 만들기
 
 Supabase 대시보드 → **SQL Editor** → `supabase/push.sql` 전체를 붙여 넣고 **Run**.
 새 표 `push_subscriptions` 하나와 함수 두 개가 생깁니다. 기존 표는 바뀌지 않습니다.
 
-## 2. 키 만들기
+## 2~5. 키 만들기, 함수 올리기, 예약 켜기 (한 번에)
 
-PowerShell에서 알림용 키 한 쌍을 만듭니다.
-
-```powershell
-npx web-push generate-vapid-keys
-```
-
-예약 실행용 비밀 값도 하나 만듭니다.
+먼저 Supabase에 로그인합니다. 브라우저가 열리면 안내대로 확인합니다.
 
 ```powershell
-[guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+npx -y supabase login
 ```
-
-나온 값 세 개(Public Key, Private Key, 긴 비밀 값)를 메모장에 잠깐 적어 두세요.
-
-## 3. 함수에 비밀 값 넣기
-
-Supabase → **Edge Functions** → **Secrets** 에 추가합니다.
-
-| 이름 | 값 |
-|---|---|
-| `VAPID_PUBLIC_KEY` | Public Key |
-| `VAPID_PRIVATE_KEY` | Private Key |
-| `CRON_SECRET` | 긴 비밀 값 |
-
-앱 주소가 바뀌었다면 `APP_URL` 도 넣습니다(기본값 `https://honjeo-malgeum.vercel.app`).
-
-## 4. 함수 올리기
 
 이 프로젝트 폴더에서 실행합니다. `프로젝트ID` 는 Supabase 주소 `https://프로젝트ID.supabase.co` 의 앞부분입니다.
 
 ```powershell
-npx supabase login
+node scripts/setup-push.mjs 프로젝트ID
 ```
 
-```powershell
-npx supabase functions deploy weather-push --use-api --project-ref 프로젝트ID
-```
-
-그다음 SQL Editor에서 두 값을 Vault에 넣습니다. 대괄호 부분만 바꾸세요. (이미 넣었다면 이름이 겹친다는 오류가 납니다.)
-
-```sql
-select vault.create_secret('https://[프로젝트ID].supabase.co/functions/v1/weather-push', 'weather_push_url');
-select vault.create_secret('[CRON_SECRET에 넣은 값]', 'weather_push_secret');
-```
-
-## 5. 예약 켜기
-
-SQL Editor에서 `supabase/push-schedule.sql` 을 실행합니다. 오전 7시부터 밤 10시 전까지 15분마다 확인합니다.
+비밀 값을 새로 만들어 화면에 보이지 않게 Supabase에 넣고, 함수를 올리고, 오전 7시부터 밤 10시 전까지 15분마다 확인하는 예약을 켭니다.
+끝나면 **공개 키**를 `src/lib/pushKey.ts` 에 써 넣습니다. 다시 실행하면 키가 바뀌므로 6단계도 다시 해야 합니다.
+앱 주소가 바뀌었다면 Edge Functions → Secrets 에 `APP_URL` 도 넣습니다(기본값 `https://honjeo-malgeum.vercel.app`).
 
 ## 6. 앱에서 보이게 하기
 
-Vercel → 프로젝트 → **Settings → Environment Variables** 에 `VITE_VAPID_PUBLIC_KEY` = **Public Key** 를 넣고 다시 배포합니다.
-`VITE_SUPABASE_URL` 과 `VITE_SUPABASE_KEY` 는 이미 있어야 합니다.
+바뀐 `src/lib/pushKey.ts` 를 커밋하고 앱을 다시 배포합니다.
+Vercel에는 `VITE_SUPABASE_URL` 과 `VITE_SUPABASE_KEY` 가 이미 있어야 합니다.
 
 ## 7. 확인하기
 
@@ -96,7 +63,7 @@ Vercel → 프로젝트 → **Settings → Environment Variables** 에 `VITE_VAP
 
 ## 끄기
 
-예약을 멈추고, Vercel에서 `VITE_VAPID_PUBLIC_KEY` 를 지운 뒤 다시 배포합니다.
+예약을 멈추고, `src/lib/pushKey.ts` 의 키를 빈 문자열로 바꾼 뒤 다시 배포합니다.
 
 ```sql
 select cron.unschedule('weather-push');
