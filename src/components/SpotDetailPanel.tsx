@@ -1,7 +1,7 @@
 import { OriginBar } from './OriginBar';
 import { RegionLabel } from './PlaceName';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownWideNarrow, ArrowRight, Car, ChevronDown, Umbrella } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowRight, Car, ChevronDown, Umbrella, Cctv } from 'lucide-react';
 import type { DerivedWeather, RegionId, SpotAssessment, SpotCategory, WeatherSnapshot } from '../types/weather';
 import { REGIONS, driveMinutes, spotsOf, type Spot } from '../data/jeju';
 import { SUITABILITY_RANK } from '../lib/weatherLogic';
@@ -13,6 +13,7 @@ import { arrivalClock, kstMonth, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
+import { ArrivalLine } from './ArrivalInfo';
 import { SpotCard } from './SpotCard';
 import { Swipe } from './Swipe';
 import { WeatherIcon } from './WeatherIcon';
@@ -40,6 +41,7 @@ interface SpotDetailPanelProps {
   night: boolean;
   onSelectRegion: (id: RegionId) => void;
   onOpenCctv: (spot: Spot, weather: DerivedWeather) => void;
+  onOpenRegionCctv: (id: RegionId) => void;
 }
 
 export function SpotDetailPanel({
@@ -53,12 +55,16 @@ export function SpotDetailPanel({
   night,
   onSelectRegion,
   onOpenCctv,
+  onOpenRegionCctv,
 }: SpotDetailPanelProps) {
   const { t, place } = useI18n();
   const [filter, setFilter] = useState<Filter>('all');
   const [sortBySuitability, setSortBySuitability] = useState(true);
   /** ‘더 보기’를 누른 권역 (권역을 바꾸면 다시 접힘) */
   const [expandedId, setExpandedId] = useState<RegionId | null>(null);
+
+  // 지역을 새로 고르면 늘 ‘가기 좋은 순’부터
+  useEffect(() => setSortBySuitability(true), [regionId]);
 
   // 다른 화면에서 고른 지역도 위쪽 지역 탭에서 바로 보이게 (숨은 탭에서는 너비가 0이라, 보이게 될 때도 맞춤)
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -134,6 +140,7 @@ export function SpotDetailPanel({
           now={now}
           night={night}
           onSelectRegion={onSelectRegion}
+          onOpenCctv={onOpenRegionCctv}
         />
       </div>
 
@@ -286,18 +293,20 @@ interface RegionStatusProps {
   now: Date;
   night: boolean;
   onSelectRegion: (id: RegionId) => void;
+  onOpenCctv: (id: RegionId) => void;
 }
 
 const BADGE = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1';
 
-/** 날씨 · 이동 시간 · 도착 시각 · 추천을 뱃지로. 비·강풍이면 실내를 권하고, 추천 지역으로 가는 버튼을 붙임 */
-function RegionStatus({ regionId, currentId, plan, snapshot, minutes, now, night, onSelectRegion }: RegionStatusProps) {
+/** 날씨 · 이동 시간 · 도착 시각 · 추천을 뱃지로, 도착할 때 예보와 지역 CCTV 버튼까지. 비·강풍이면 실내를 권하고, 추천 지역으로 가는 버튼을 붙임 */
+function RegionStatus({ regionId, currentId, plan, snapshot, minutes, now, night, onSelectRegion, onOpenCctv }: RegionStatusProps) {
   const { t, place } = useI18n();
   const weather = snapshot.regions[regionId];
   const tone = TONE_STYLES[weather.tone];
   const here = regionId === currentId;
   const primaryId = plan.primary?.regionId;
   const rainy = weather.tone === 'rainy';
+  const outlook = plan.options.find((option) => option.regionId === regionId);
   return (
     <>
       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -307,10 +316,15 @@ function RegionStatus({ regionId, currentId, plan, snapshot, minutes, now, night
         </span>
         <span className={cn(BADGE, 'bg-white text-slate-700 ring-slate-200')}>
           <Car aria-hidden className="size-3.5 shrink-0 text-slate-400" />
-          {here ? t.rec.here : `${t.common.byCar(minutes)} · ${t.common.arriveAt(arrivalClock(minutes, now))}`}
+          {here ? t.rec.here : outlook ? t.common.byCar(minutes) : `${t.common.byCar(minutes)} · ${t.common.arriveAt(arrivalClock(minutes, now))}`}
         </span>
         {regionId === primaryId && <span className={cn(BADGE, 'bg-amber-50 text-amber-800 ring-amber-200')}>{t.regionCard.recommendedBadge}</span>}
       </div>
+      {outlook && (
+        <div className="mt-2">
+          <ArrivalLine outlook={outlook} now={now} />
+        </div>
+      )}
       {rainy && (
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 ring-1 ring-blue-200">
           <span className="flex items-start gap-1.5">
@@ -329,6 +343,14 @@ function RegionStatus({ regionId, currentId, plan, snapshot, minutes, now, night
           )}
         </div>
       )}
+      <button
+        type="button"
+        onClick={() => onOpenCctv(regionId)}
+        className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-sky-500 bg-white px-4 text-sm font-bold text-sky-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+      >
+        <Cctv aria-hidden className="size-4 shrink-0 text-rose-500" />
+        {t.hero.checkCctv}
+      </button>
     </>
   );
 }

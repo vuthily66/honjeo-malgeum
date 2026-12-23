@@ -391,11 +391,8 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             recommendedId={recommendedId}
             route={plan?.primary ? { from: currentId, to: plan.primary.regionId, minutes: plan.primary.minutes } : null}
             night={night}
-            onSelect={(id) => {
-              setPickedSelected(id);
-              // 휴대폰 홈에는 권역 카드가 없으므로, 누른 권역은 지도 탭에서 보여 줌
-              if (tab === 'home' && window.matchMedia('(max-width: 767px)').matches) onTabChange('map');
-            }}
+            onSelect={setPickedSelected}
+            onRegionPicked={showRegion}
             onShowDetail={() => showRegion(selectedId)}
             mapOnly={tab === 'home'}
             onFestivalHidden={() => onTabChange('map')}
@@ -450,6 +447,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             night={night}
             onSelectRegion={setPickedSelected}
             onOpenCctv={openSpotCctv}
+            onOpenRegionCctv={openRegionCctv}
           />
         )}
         <CourseSection regionId={selectedId} weather={snapshot?.regions[selectedId] ?? null} now={now} spotWeather={spotWeather} />
