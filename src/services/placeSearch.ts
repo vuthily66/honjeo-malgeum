@@ -148,7 +148,7 @@ export function toAdmission(item: Raw): Admission {
 /** 관광지 입장료는 소개 정보가 아니라 반복 안내(‘입 장 료’, ‘관람료’ 등)에 들어 있음 */
 export function feeFromInfo(items: readonly Raw[]): string {
   return items
-    .filter((item) => /(입장료|관람료|이용료|요금|체험료)/.test(text(item.infoname).replace(/\s/g, '')))
+    .filter((item) => /^(?!.*주차).*(입장료|관람료|이용료|요금|체험료)/.test(text(item.infoname).replace(/\s/g, '')))
     .map((item) => text(item.infotext))
     .filter(Boolean)
     .join('\n');

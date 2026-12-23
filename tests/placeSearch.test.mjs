@@ -30,6 +30,7 @@ test('입장료는 반복 안내의 요금 항목에서 읽는다', () => {
   const fee = feeFromInfo([
     { infoname: '입 장 료', infotext: '어른 5,000원<br>어린이 2,500원' },
     { infoname: '화장실', infotext: '있음' },
+    { infoname: '주차요금', infotext: '무료' },
   ]);
   assert.equal(fee, '어른 5,000원\n어린이 2,500원');
   assert.equal(feeFromInfo([]), '');
