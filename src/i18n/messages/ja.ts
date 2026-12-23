@@ -220,6 +220,28 @@ export const ja: Messages = {
     cctv: '📹 リアルタイムCCTVを確認',
   },
 
+  find: {
+    button: '済州全体で探す',
+    title: '済州検索',
+    loading: '検索しています…',
+    none: '場所が見つかりません。別の言葉で試してください。',
+    failed: '今は検索できません。しばらくしてからお試しください。',
+    partial: '一部の情報を取得できず、結果が少ない場合があります。',
+    back: '一覧に戻る',
+    address: '住所',
+    hours: '利用時間',
+    closed: '休み',
+    fee: '料金',
+    parking: '駐車場',
+    phone: '電話',
+    noFee: '料金情報がありません。訪問前にご確認ください。',
+    page: 'カカオマップで見る',
+    sourceTour: '出典：韓国観光公社 TourAPI · 内容は変わることがあります',
+    sourceKakao: '出典：カカオ場所検索',
+    koreanOnly: '場所の名前と情報は韓国語で表示されます。',
+    weather: (area: string) => `${area}の天気`,
+  },
+
   directions: {
     origin: {
       label: '出発地',

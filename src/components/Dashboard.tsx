@@ -350,7 +350,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
       {/* 휴대폰 홈에서는 아래 grid를 풀어(contents) 날씨 지도를 맨 위로 올림. 지도는 다시 만들지 않고 순서만 바꿈 */}
       <div className="flex flex-col gap-6">
       <div className={cn(tab === 'home' || tab === 'map' ? '' : 'hidden md:block')}>
-        <PlaceSearch night={night} weatherOf={hitWeather} onOpen={openHit} onAsk={askAssistant} onOpenFavorites={() => setFavoritesOpen(true)} />
+        <PlaceSearch night={night} weatherOf={hitWeather} onOpen={openHit} onAsk={askAssistant} onOpenFavorites={() => setFavoritesOpen(true)} regionWeather={(id) => snapshot?.regions[id] ?? null} onOpenCctv={openRegionCctv} />
       </div>
 
       {/* 홈 순서: ① 지금 날씨 ② 추천 3가지 ③ 6개 권역 ④ 관광지 3곳 ⑤ 날씨 제보 */}

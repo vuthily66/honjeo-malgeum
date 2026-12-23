@@ -217,6 +217,28 @@ export const zh: Messages = {
     cctv: '📹 查看实时 CCTV',
   },
 
+  find: {
+    button: '在全济州搜索',
+    title: '济州搜索',
+    loading: '正在搜索…',
+    none: '没有找到地点，请换个词试试。',
+    failed: '暂时无法搜索，请稍后再试。',
+    partial: '部分数据未能获取，结果可能较少。',
+    back: '返回列表',
+    address: '地址',
+    hours: '开放时间',
+    closed: '休息日',
+    fee: '费用',
+    parking: '停车',
+    phone: '电话',
+    noFee: '暂无费用信息，请出行前确认。',
+    page: '在 Kakao 地图中查看',
+    sourceTour: '来源：韩国观光公社 TourAPI · 信息可能变动',
+    sourceKakao: '来源：Kakao 地点搜索',
+    koreanOnly: '地点名称和信息以韩语显示。',
+    weather: (area: string) => `${area}天气`,
+  },
+
   directions: {
     origin: {
       label: '出发地',

@@ -1,7 +1,7 @@
 import { PlaceName } from './PlaceName';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Bot, Heart, MapPin, MoonStar, Search, X } from 'lucide-react';
-import type { DerivedWeather } from '../types/weather';
+import type { DerivedWeather, RegionId } from '../types/weather';
 import { POPULAR_TAGS, daySpot, hitKey, kakaoSearchUrl, searchPlaces, type SearchHit } from '../lib/search';
 import { parseFavorite, useAlertSettings, useFavorites, type FavoriteKey } from '../lib/favorites';
 import { TONE_ORDER, CATEGORY_STYLES } from '../lib/styles';
@@ -10,6 +10,7 @@ import { useI18n, type PlaceNames } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
 import { FavoriteButton } from './FavoriteButton';
 import { WeatherIcon } from './WeatherIcon';
+import { PlaceResultsSheet } from './PlaceResultsSheet';
 
 export const hitName = (hit: SearchHit, place: PlaceNames): string =>
   hit.kind === 'region' ? place.regionName(hit.id) : hit.kind === 'day' ? place.spotName(hit.id) : place.nightName(hit.id);
@@ -34,16 +35,20 @@ interface PlaceSearchProps {
   /** 찾는 말을 AI 도우미에게 */
   onAsk: (text: string) => void;
   onOpenFavorites: () => void;
+  regionWeather: (id: RegionId) => DerivedWeather | null;
+  onOpenCctv: (id: RegionId) => void;
 }
 
 /** 맨 위 통합 검색창(이름 · #해시태그)과 찜 버튼 */
-export function PlaceSearch({ night, weatherOf, onOpen, onAsk, onOpenFavorites }: PlaceSearchProps) {
+export function PlaceSearch({ night, weatherOf, onOpen, onAsk, onOpenFavorites, regionWeather, onOpenCctv }: PlaceSearchProps) {
   const { t } = useI18n();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  /** 제주 전체에서 찾는 중인 말 */
+  const [finding, setFinding] = useState<string | null>(null);
   const favorites = useFavorites();
   const { on } = useAlertSettings();
 
@@ -75,11 +80,16 @@ export function PlaceSearch({ night, weatherOf, onOpen, onAsk, onOpenFavorites }
     setQuery('');
     onAsk(text);
   };
+  const findAll = () => {
+    setOpen(false);
+    inputRef.current?.blur();
+    setFinding(text.replace(/#/g, ''));
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!text) return setOpen(true);
     if (shown[0]) choose(shown[0]);
-    else if (!noData) ask();
+    else findAll();
   };
 
   return (
@@ -204,6 +214,14 @@ export function PlaceSearch({ night, weatherOf, onOpen, onAsk, onOpenFavorites }
               )}
               <button
                 type="button"
+                onClick={findAll}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+              >
+                <Search aria-hidden className="size-4 shrink-0" />
+                {t.find.button}
+              </button>
+              <button
+                type="button"
                 onClick={ask}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold text-sky-700 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500"
               >
@@ -214,6 +232,10 @@ export function PlaceSearch({ night, weatherOf, onOpen, onAsk, onOpenFavorites }
           </>
         )}
       </div>
+
+      {finding !== null && (
+        <PlaceResultsSheet keyword={finding} night={night} regionWeather={regionWeather} onOpenCctv={onOpenCctv} onClose={() => setFinding(null)} />
+      )}
     </div>
   );
 }

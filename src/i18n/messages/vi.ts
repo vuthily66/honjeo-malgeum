@@ -236,6 +236,28 @@ export const vi: Messages = {
     cctv: '📹 Xem CCTV trực tiếp',
   },
 
+  find: {
+    button: 'Tìm khắp Jeju',
+    title: 'Tìm ở Jeju',
+    loading: 'Đang tìm…',
+    none: 'Không có địa điểm nào. Hãy thử từ khác.',
+    failed: 'Hiện không tìm được. Vui lòng thử lại sau.',
+    partial: 'Thiếu một phần dữ liệu nên kết quả có thể ít hơn.',
+    back: 'Về danh sách',
+    address: 'Địa chỉ',
+    hours: 'Giờ mở cửa',
+    closed: 'Ngày nghỉ',
+    fee: 'Giá vé',
+    parking: 'Đỗ xe',
+    phone: 'Điện thoại',
+    noFee: 'Chưa có thông tin giá. Vui lòng kiểm tra trước khi đi.',
+    page: 'Xem trên Kakao Map',
+    sourceTour: 'Nguồn: TourAPI của Tổng cục Du lịch Hàn Quốc · có thể thay đổi',
+    sourceKakao: 'Nguồn: tìm kiếm địa điểm Kakao',
+    koreanOnly: 'Tên và thông tin địa điểm hiện bằng tiếng Hàn.',
+    weather: (area: string) => `Thời tiết ${area}`,
+  },
+
   directions: {
     origin: {
       label: 'Điểm đi',

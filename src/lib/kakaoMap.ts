@@ -44,6 +44,13 @@ export interface KakaoMaps {
   Polyline: new (options: Record<string, unknown>) => KakaoShape;
   Circle: new (options: Record<string, unknown>) => KakaoShape;
   MapTypeId: { ROADMAP: number; HYBRID: number };
+  /** 장소 검색 (libraries=services) */
+  services?: {
+    Places: new () => {
+      keywordSearch(keyword: string, callback: (data: Record<string, unknown>[], status: string) => void, options?: { rect?: string; size?: number }): void;
+    };
+    Status: { OK: string; ZERO_RESULT: string };
+  };
   event: {
     addListener(target: KakaoMap, type: string, handler: (event: { latLng: KakaoLatLng }) => void): void;
     removeListener(target: KakaoMap, type: string, handler: (event: { latLng: KakaoLatLng }) => void): void;
@@ -71,7 +78,7 @@ function load() {
   if (started || !KEY) return;
   started = true;
   const script = document.createElement('script');
-  script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KEY)}&autoload=false`;
+  script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KEY)}&autoload=false&libraries=services`;
   script.async = true;
   script.onload = () => {
     if (window.kakao?.maps) window.kakao.maps.load(() => finish('ready'));
@@ -89,6 +96,21 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 };
+
+/** 지도를 안 띄운 화면(검색)에서도 SDK를 쓰도록 */
+export function loadKakaoMaps(): Promise<KakaoMaps> {
+  load();
+  return new Promise((resolve, reject) => {
+    const check = () => {
+      if (status === 'loading') return false;
+      if (status === 'ready' && window.kakao) resolve(window.kakao.maps);
+      else reject(new Error('KAKAO'));
+      return true;
+    };
+    if (check()) return;
+    const stop = subscribe(() => check() && stop());
+  });
+}
 
 export function useKakaoMaps(): Status {
   useEffect(load, []);

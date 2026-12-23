@@ -30,11 +30,11 @@ const SERVICES = {
     keyParam: 'apiKey',
     envNames: ['ITS_CCTV_API_KEY', 'VITE_ITS_CCTV_API_KEY'],
   },
-  // 한국관광공사 TourAPI(국문 관광정보 서비스) 행사·축제 목록.
+  // 한국관광공사 TourAPI(국문 관광정보 서비스): 행사·축제 목록, 장소 검색, 이용 정보.
   // 공공데이터포털 인증키는 계정마다 하나라서, 같은 계정으로 TourAPI 활용신청을 했다면 기상청 키를 그대로 씁니다.
   tour: {
     upstream: 'https://apis.data.go.kr',
-    allow: /^\/B551011\/KorService2\/searchFestival2$/,
+    allow: /^\/B551011\/KorService2\/(searchFestival2|searchKeyword2|detailIntro2)$/,
     keyParam: 'serviceKey',
     envNames: ['TOUR_API_KEY', 'KMA_API_KEY', 'VITE_KMA_API_KEY'],
     // 행사 목록은 하루에 몇 번 바뀌지 않으므로 오래 캐시

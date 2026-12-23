@@ -5,7 +5,7 @@ import { spotInfo } from '../data/spotInfo';
 import { MESSAGES } from '../i18n/messages';
 import { matchPlace, normalizePlaceText } from '../i18n/placeAliases';
 
-/** 통합 검색: 관광지·지역 이름과 #해시태그를 6개 언어로 찾습니다 (앱 안의 자료만 씀, 서버로 보내지 않음) */
+/** 통합 검색: 관광지·지역 이름과 #해시태그를 6개 언어로 찾습니다 (앱 안의 자료만 씀. ‘제주 전체에서 찾기’를 누를 때만 services/placeSearch가 밖으로 보냄) */
 
 export const TAG_IDS = [
   'oreum', 'beach', 'forest', 'indoor', 'camellia', 'tangerine', 'waterfall', 'sunset', 'surfing', 'cafe', 'market', 'nightView', 'stars', 'free', 'haenyeoFood', 'coastRoad', 'hiddenOreum',
