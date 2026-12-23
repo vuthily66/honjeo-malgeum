@@ -118,10 +118,6 @@ export const vi: Messages = {
   hero: {
     whereAreYou: 'Bạn đang ở đâu?',
     locate: '📍 Tự động đặt vị trí của tôi',
-    regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
-      `${p.name} (${p.direction}) · ${p.cond} ${p.temp}°C`,
-    /** Chỗ giữ chỗ: {name} {cond} {temp} {wind} {emoji} */
-    currentPart: (_name: string) => 'Hiện tại ở {name}: {cond} ({temp}, {wind}) {emoji}',
     /** Chỗ giữ chỗ: {current} {shelter} */
     stay: '{current} — Nơi bạn đang ở chính là {shelter}!',
     shelterWord: 'điểm trốn mưa',
@@ -134,17 +130,9 @@ export const vi: Messages = {
       '{current}{arrow}Chưa có nơi nắng, nhưng {dest} (khoảng {minutes} lái xe) không mưa, trời {cond} ({temp}) {emoji}. Hãy di chuyển để tránh mưa!',
     allRainy: 'Toàn đảo đang mưa·gió mạnh 🌧️ Hãy ưu tiên các điểm tham quan trong nhà.',
     noneHere: '{current} — Hiện không vùng nào nắng, nhưng ở đây không mưa. Hãy tham quan các điểm gần bạn.',
-    /** Chỗ giữ chỗ: {name} {desc} {time} */
-    subline: '{name} · {desc} · Đi ngay sẽ đến lúc {time}',
-    goodNow: 'Nên đi ngay: {names}',
     night: 'Trời đã tối · Ban đêm nên hạn chế ra biển·leo oreum, hãy dùng thông tin này để lên lịch cho ngày mai',
     showSpots: 'Xem điểm tham quan gợi ý',
     checkCctv: 'Xem bầu trời qua CCTV',
-    routeTitle: 'Lộ trình trốn mưa',
-    here: 'Bạn ở đây',
-    shelter: 'Điểm trốn mưa',
-    islandNow: 'Toàn đảo lúc này',
-    overviewTitle: 'Thời tiết từng vùng',
   },
 
   dashboard: {
@@ -153,8 +141,7 @@ export const vi: Messages = {
     toastLocatedSunny: (here: string) => `📍 Bạn đang ở ${here} · ở đây đang nắng ☀️`,
     locating: 'Đang xác định vị trí…',
     regionsTitle: 'Thời tiết trực tiếp theo vùng',
-    regionsHint: 'Chạm vào thẻ để xem thời tiết các điểm tham quan bên dưới',
-    travelFrom: (name: string) => `Thời gian di chuyển tính từ ${name}`,
+    regionsHint: 'Chạm vào khu vực để xem các điểm tham quan',
     toastLocated: (name: string) => `Đã đặt vị trí hiện tại là ${name}`,
     gpsProblem: {
       outside: 'Bạn đang ở ngoài đảo Jeju nên vị trí không hiển thị trên bản đồ',
@@ -171,7 +158,6 @@ export const vi: Messages = {
     cctvTitle: 'Xem bầu trời qua CCTV',
     windSr: 'Tốc độ gió',
     precipSr: 'Lượng mưa',
-    currentBadge: 'Khu vực xuất phát',
     recommendedBadge: '☀️ Nên đến',
   },
 
@@ -635,7 +621,6 @@ export const vi: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
-    greeting: 'Xin chào, bạn du lịch 👋',
     headline1: 'Đi tìm nắng',
     headline2: 'ở Jeju nào !',
     headlineNight1: 'Jeju tối nay,',
@@ -643,11 +628,11 @@ export const vi: Messages = {
     searchPlaceholder: 'Hỏi về địa điểm hoặc thời tiết',
     searchLabel: 'Hỏi trợ lý',
     askButton: 'Hỏi',
-    whereTitle: 'Bạn muốn đi đâu?',
     spotsTitle: 'Điểm đẹp để đi ngay',
     spotsHint: 'Ưu tiên trời quang, gió nhẹ',
     spotsHintNight: 'Trời đã tối · Ưu tiên nơi đi được buổi tối',
-    seeAll: 'Xem tất cả',
+    showMore: 'Xem thêm',
+    showLess: 'Thu gọn',
     categoryTitle: 'Chọn loại hình',
     allCategories: 'Tất cả',
     destTitle: 'Gợi ý Honjeo Malgeum hôm nay',

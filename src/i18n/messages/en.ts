@@ -94,9 +94,6 @@ export const en: Messages = {
   hero: {
     whereAreYou: 'Where are you now?',
     locate: '📍 Auto-set my location',
-    regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
-      `${p.name} (${p.direction}) · ${p.cond} ${p.temp}°C`,
-    currentPart: (_name: string) => 'Right now {name} is {cond} ({temp}, {wind}) {emoji}',
     stay: '{current} — you’re already at a {shelter}!',
     shelterWord: 'sunny shelter',
     escape: (p: { destName: string; destCond: string; urgent: boolean }) =>
@@ -107,16 +104,9 @@ export const en: Messages = {
       '{current}{arrow}Nowhere is sunny, but {dest}, about {minutes} away by car, is dry and {cond} ({temp}) {emoji}. Head there to escape the rain!',
     allRainy: 'Rain and strong wind across the whole island right now 🌧️ Plan your day around indoor attractions.',
     noneHere: '{current} — nowhere is sunny right now, but there’s no rain here. Start with the spots nearby.',
-    subline: '{name} · {desc} · Leave now and arrive around {time}',
-    goodNow: 'Good to go now: {names}',
     night: 'The sun has set · avoid coasts and oreums after dark and use this to plan tomorrow',
     showSpots: 'See spots in the recommended area',
     checkCctv: 'Check the sky on live CCTV',
-    routeTitle: 'Sunny escape route',
-    here: 'You are here',
-    shelter: 'Recommended shelter',
-    islandNow: 'Island right now',
-    overviewTitle: 'Weather by area now',
   },
 
   dashboard: {
@@ -125,8 +115,7 @@ export const en: Messages = {
     toastLocatedSunny: (here: string) => `📍 You’re in ${here} · it’s already sunny here ☀️`,
     locating: 'Finding your location…',
     regionsTitle: 'Live weather by area',
-    regionsHint: 'Tap a card to see the spot weather below',
-    travelFrom: (name: string) => `Travel times from ${name}`,
+    regionsHint: 'Tap an area to see its spots',
     toastLocated: (name: string) => `Location set to ${name}`,
     gpsProblem: {
       outside: 'You’re outside Jeju right now, so your location isn’t shown on the map',
@@ -143,7 +132,6 @@ export const en: Messages = {
     cctvTitle: 'Check the sky on live CCTV',
     windSr: 'Wind speed',
     precipSr: 'Precipitation',
-    currentBadge: 'Starting area',
     recommendedBadge: '☀️ Recommended',
   },
 
@@ -601,7 +589,6 @@ export const en: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
-    greeting: 'Hi, traveler 👋',
     headline1: 'Find sunny',
     headline2: 'Jeju today !',
     headlineNight1: 'Jeju tonight,',
@@ -609,11 +596,11 @@ export const en: Messages = {
     searchPlaceholder: 'Ask about places or weather',
     searchLabel: 'Ask the assistant',
     askButton: 'Ask',
-    whereTitle: 'Where would you like to go?',
     spotsTitle: 'Great places right now',
     spotsHint: 'Clear skies and light wind first',
     spotsHintNight: 'The sun is down · places you can visit at night first',
-    seeAll: 'See all',
+    showMore: 'Show more',
+    showLess: 'Show less',
     categoryTitle: 'Choose a category',
     allCategories: 'All',
     destTitle: 'Today’s Honjeo Malgeum pick',

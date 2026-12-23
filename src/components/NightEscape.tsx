@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { Crosshair, Info, Lightbulb, MoonStar, Store, Telescope, Thermometer, Wind, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Crosshair, Info, Lightbulb, MoonStar, Store, Telescope, Thermometer, Wind, type LucideIcon } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
 import type { NightCategory } from '../data/nightSpots';
 import { REGIONS } from '../data/jeju';
@@ -44,6 +44,8 @@ const TAG_STYLES: Record<NightTag, string> = {
 
 const CATEGORIES: readonly NightCategory[] = ['market', 'nightView', 'lightPark', 'stars'];
 
+const HOME_TOP = 3;
+
 interface NightEscapeProps {
   snapshot: WeatherSnapshot;
   currentId: RegionId;
@@ -64,7 +66,11 @@ export function NightEscape({ snapshot, currentId, now, regionId, onSelectRegion
     () => rankNightSpots(snapshot.regions, now, { currentId, regionId }),
     [snapshot.regions, now, currentId, regionId],
   );
-  const shown = filter === 'all' ? picks : picks.filter((pick) => pick.spot.category === filter);
+  const matched = filter === 'all' ? picks : picks.filter((pick) => pick.spot.category === filter);
+  // 섬 전체(홈)에서는 3곳만 먼저 보여 주고 ‘더 보기’로 펼침
+  const [expanded, setExpanded] = useState(false);
+  const foldable = !regionId && matched.length > HOME_TOP;
+  const shown = foldable && !expanded ? matched.slice(0, HOME_TOP) : matched;
   const regionWeather = regionId ? snapshot.regions[regionId] : null;
 
   return (
@@ -143,13 +149,25 @@ export function NightEscape({ snapshot, currentId, now, regionId, onSelectRegion
           {picks.length === 0 ? t.night.regionEmpty : t.night.empty}
         </p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className={cn('grid gap-3 sm:grid-cols-2', regionId ? 'xl:grid-cols-3' : 'lg:grid-cols-1')}>
           {shown.map((pick) => (
             <li key={pick.spot.id}>
               <NightSpotCard pick={pick} />
             </li>
           ))}
         </ul>
+      )}
+
+      {foldable && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="flex w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] border-sky-300 bg-white px-4 py-2.5 text-sm font-bold text-sky-700 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:mx-auto sm:w-auto sm:px-8"
+        >
+          {expanded ? t.home.showLess : t.home.showMore}
+          <ChevronDown aria-hidden className={cn('size-4 transition', expanded && 'rotate-180')} />
+        </button>
       )}
 
       <p className="flex gap-2 text-xs leading-relaxed text-slate-500">

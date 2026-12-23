@@ -126,10 +126,6 @@ export const ko = {
   hero: {
     whereAreYou: '지금 어디 계세요?',
     locate: '📍 내 위치로 자동 설정',
-    regionOption: (p: { name: string; direction: string; cond: string; temp: number }) =>
-      `${p.name} (${p.direction}) · ${p.cond} ${p.temp}°C`,
-    /** 자리표시자: {name} {cond} {temp} {wind} {emoji} */
-    currentPart: (name: string) => `현재 {name}${josa(name, '은/는')} {cond}({temp}, {wind}) {emoji}`,
     /** 자리표시자: {current} {shelter} */
     stay: '{current} — 지금 계신 곳이 바로 {shelter}예요!',
     shelterWord: '맑음 대피소',
@@ -146,17 +142,9 @@ export const ko = {
       )}. 비를 피해 이동해 보세요!`,
     allRainy: '지금은 섬 전체에 비·강풍이 이어지고 있어요 🌧️ 실내 관광지 위주로 일정을 잡아보세요.',
     noneHere: '{current} — 지금 맑은 권역은 없지만 이곳은 비 소식이 없어요. 가까운 관광지부터 둘러보세요.',
-    /** 자리표시자: {name} {desc} {time} */
-    subline: '{name} · {desc} · 지금 출발하면 {time} 도착 예정',
-    goodNow: '지금 가기 좋은 곳: {names}',
     night: '해가 진 시간이에요 · 야간에는 해안·오름 이동을 줄이고 내일 일정 계획에 참고하세요',
     showSpots: '추천 권역 관광지 보기',
     checkCctv: '실시간 CCTV로 하늘 확인하기',
-    routeTitle: '맑음 대피 경로',
-    here: '지금 여기',
-    shelter: '추천 대피소',
-    islandNow: '섬 전체 지금',
-    overviewTitle: '권역별 지금 날씨',
   },
 
   dashboard: {
@@ -165,8 +153,7 @@ export const ko = {
     toastLocatedSunny: (here: string) => `📍 현재 위치: ${here} · 이미 맑은 곳이에요 ☀️`,
     locating: '위치 확인 중…',
     regionsTitle: '권역별 실시간 날씨',
-    regionsHint: '카드를 누르면 아래 관광지 날씨가 바뀌어요',
-    travelFrom: (name: string) => `이동 시간은 ${name} 출발 기준`,
+    regionsHint: '권역을 누르면 관광지를 볼 수 있어요',
     toastLocated: (name: string) => `현재 위치를 ${으로(name)} 설정했어요`,
     gpsProblem: {
       outside: '지금 제주도 밖에 계셔서 지도에 내 위치를 표시하지 않아요',
@@ -183,7 +170,6 @@ export const ko = {
     cctvTitle: '실시간 CCTV로 하늘 확인',
     windSr: '풍속',
     precipSr: '강수',
-    currentBadge: '출발 권역',
     recommendedBadge: '☀️ 추천 대피소',
   },
 
@@ -654,7 +640,6 @@ export const ko = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
-    greeting: '혼저옵서예, 여행자님 👋',
     headline1: '맑은 제주를',
     headline2: '찾아 떠나요 !',
     headlineNight1: '오늘 밤 제주,',
@@ -662,11 +647,11 @@ export const ko = {
     searchPlaceholder: '관광지·날씨를 물어보세요',
     searchLabel: '도우미에게 물어보기',
     askButton: '묻기',
-    whereTitle: '어디로 가 볼까요?',
     spotsTitle: '지금 가기 좋은 관광지',
     spotsHint: '맑고 바람이 약한 곳부터',
     spotsHintNight: '해가 졌어요 · 밤에도 갈 수 있는 곳부터',
-    seeAll: '모두 보기',
+    showMore: '더 보기',
+    showLess: '접기',
     categoryTitle: '분류 고르기',
     allCategories: '전체',
     destTitle: '오늘의 혼저맑음 추천',

@@ -1,7 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Download, EllipsisVertical, Share, X } from 'lucide-react';
-import { cn } from '../lib/cn';
-import { withBase } from '../lib/basePath';
+import { ChevronDown, Download, EllipsisVertical, Share, X } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 import { fill } from '../i18n/rich';
 import {
@@ -25,12 +23,12 @@ function dismissedRecently(): boolean {
 }
 
 /**
- * ‘홈 화면에 추가’ 안내 카드. 이미 앱(홈 화면 아이콘)으로 열었으면 보이지 않습니다.
+ * ‘홈 화면에 추가’ 안내 (홈 아래쪽 한 줄). 이미 앱(홈 화면 아이콘)으로 열었으면 보이지 않습니다.
  * - Chrome·Edge·삼성 인터넷: 브라우저 설치 창을 바로 띄우는 [설치] 버튼
  * - iPhone·iPad Safari: 공유 버튼 → 홈 화면에 추가 안내 (iOS는 설치 창을 띄울 수 없음)
  * - 그 밖의 안드로이드 브라우저: 메뉴 → 홈 화면에 추가 안내
  */
-export function InstallCard({ hiddenOnMobile }: { hiddenOnMobile?: boolean }) {
+export function InstallCard() {
   const { t } = useI18n();
   const prompt = useSyncExternalStore(subscribeInstallPrompt, getInstallPrompt, () => null);
   const [hidden, setHidden] = useState(() => isStandalone() || dismissedRecently());
@@ -60,40 +58,41 @@ export function InstallCard({ hiddenOnMobile }: { hiddenOnMobile?: boolean }) {
     <Icon aria-hidden className="mx-0.5 inline size-4 -translate-y-px rounded bg-white p-0.5 text-sky-700 ring-1 ring-sky-200" />
   );
 
+  const steps = prompt
+    ? null
+    : platform === 'ios'
+      ? fill(t.install.iosSteps, { share: icon(Share) })
+      : fill(t.install.androidSteps, { menu: icon(EllipsisVertical) });
+
   return (
-    <aside
-      aria-label={t.install.title}
-      className={cn(
-        'items-start gap-3 rounded-2xl bg-sky-50 p-3 pr-1 ring-1 ring-sky-200 motion-safe:animate-fade-in',
-        hiddenOnMobile ? 'hidden md:flex' : 'flex',
-      )}
-    >
-      <img src={withBase('icons/icon-192.png')} alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl shadow-sm" />
-      <div className="min-w-0 flex-1 text-sm">
-        <p className="font-extrabold text-slate-900">{t.install.title}</p>
-        <p className="mt-0.5 text-slate-600">{t.install.body}</p>
-        {prompt ? (
-          <button
-            type="button"
-            onClick={() => void promptInstall()}
-            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-          >
-            <Download aria-hidden className="size-4" />
-            {t.install.installButton}
-          </button>
-        ) : (
-          <p className="mt-1.5 font-semibold text-sky-800">
-            {platform === 'ios'
-              ? fill(t.install.iosSteps, { share: icon(Share) })
-              : fill(t.install.androidSteps, { menu: icon(EllipsisVertical) })}
+    <aside aria-label={t.install.title} className="flex items-start gap-2 rounded-2xl bg-sky-50 py-1 pl-3 pr-1 text-sm ring-1 ring-sky-200">
+      {prompt ? (
+        <button
+          type="button"
+          onClick={() => void promptInstall()}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left font-bold text-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+        >
+          <Download aria-hidden className="size-4 shrink-0" />
+          {t.install.title}
+        </button>
+      ) : (
+        // 누르면 설치 방법을 펼칩니다
+        <details className="group min-w-0 flex-1">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold text-sky-800 [&::-webkit-details-marker]:hidden">
+            <Download aria-hidden className="size-4 shrink-0" />
+            {t.install.title}
+            <ChevronDown aria-hidden className="size-4 shrink-0 transition group-open:rotate-180" />
+          </summary>
+          <p className="pb-2 text-slate-700">
+            {t.install.body} {steps}
           </p>
-        )}
-      </div>
+        </details>
+      )}
       <button
         type="button"
         onClick={dismiss}
         aria-label={t.common.close}
-        className="grid size-9 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-sky-100 hover:text-slate-700"
+        className="grid size-11 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-sky-100 hover:text-slate-700"
       >
         <X aria-hidden className="size-4" />
       </button>
