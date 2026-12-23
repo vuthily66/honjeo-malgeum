@@ -729,6 +729,8 @@ export const zh: Messages = {
     push: '关闭应用后也接收提醒',
     pushHint: '收藏地点和通知地址会保存到服务器，关闭后立即删除',
     pushFailed: '未能开启。请检查网络后重试',
+    dismissed: '要接收提醒，请再次点击开关并选择“允许”',
+    unsupportedAndroid: '此浏览器不支持。如果是在微信等应用内打开的，请改用 Chrome 或三星浏览器打开',
     notePush: '每天7点到22点（韩国时间）每15分钟检查一次。气象观测每小时更新，提醒可能稍有延迟。',
     denied: '请在浏览器设置中允许本网站发送通知',
     unsupported: '此浏览器不支持。iPhone 请先将应用添加到主屏幕。',

@@ -13,7 +13,8 @@ import { daySpot, nightSpot } from './search';
 const VAPID_KEY: string = VAPID_PUBLIC_KEY;
 const URL_ = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, '') ?? '';
 const KEY = import.meta.env.VITE_SUPABASE_KEY?.trim() ?? '';
-const PUSH_ENABLED = VAPID_KEY !== '' && URL_ !== '' && KEY !== '' && !DEMO;
+/** 서버 알림 설정이 되어 있음. 브라우저가 지원하지 않아도 스위치는 보여 주고 이유를 알려 줌 */
+export const PUSH_ENABLED = VAPID_KEY !== '' && URL_ !== '' && KEY !== '' && !DEMO;
 
 /** 이 브라우저에서 쓸 수 있음 (아이폰은 홈 화면에 추가한 앱에서만) */
 export const pushAvailable = (): boolean =>

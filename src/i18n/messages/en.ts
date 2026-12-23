@@ -726,6 +726,8 @@ export const en: Messages = {
     push: 'Alerts even when the app is closed',
     pushHint: 'Saves your places and a notification address on our server. Deleted when you turn this off',
     pushFailed: 'Could not turn it on. Check your connection and try again',
+    dismissed: 'To get alerts, tap the switch again and choose “Allow”',
+    unsupportedAndroid: 'Not available in this browser. If you opened the link inside another app, open it in Chrome or Samsung Internet',
     notePush: 'Checked every 15 minutes from 7 am to 10 pm (Korea time). Observations update hourly, so alerts can be a little late.',
     denied: 'Allow notifications for this site in your browser settings',
     unsupported: 'Not available in this browser. On iPhone, add the app to your Home Screen first.',

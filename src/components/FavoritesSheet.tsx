@@ -5,7 +5,8 @@ import type { SearchHit } from '../lib/search';
 import { parseFavorite, saveAlertSettings, useAlertRecords, useAlertSettings, useFavorites } from '../lib/favorites';
 import type { ChangeKind } from '../lib/weatherAlerts';
 import type { PlaceChange } from '../hooks/useWeatherAlerts';
-import { pushAvailable, pushPlaces, syncPush } from '../lib/push';
+import { installPlatform } from '../lib/pwa';
+import { PUSH_ENABLED, pushAvailable, pushPlaces, syncPush } from '../lib/push';
 import { askNotifyPermission, notifyPermission } from '../lib/notify';
 import { formatObservedAt } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -80,13 +81,15 @@ export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }:
     saveAlertSettings({ system: result === 'granted' });
   };
 
-  const [push, setPush] = useState<'idle' | 'saving' | 'failed'>('idle');
+  const [push, setPush] = useState<'idle' | 'saving' | 'dismissed' | 'failed'>('idle');
+  /** 문의할 때 원인을 알 수 있게 오류 이름만 짧게 붙임 */
+  const [pushError, setPushError] = useState('');
   const togglePush = async (next: boolean) => {
     setPush('idle');
     if (!next) return saveAlertSettings({ push: false }); // 서버에서 지우는 일은 usePushSync가
     const result = await askNotifyPermission();
     setPermission(result);
-    if (result !== 'granted') return;
+    if (result !== 'granted') return setPush('dismissed');
     setPush('saving');
     try {
       await syncPush({ settings: { ...settings, push: true }, lang, places: pushPlaces(favorites, (key) => favoriteName(key, place)) });
@@ -94,10 +97,22 @@ export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }:
       setPush('idle');
     } catch (error) {
       console.warn('서버 알림을 켜지 못했어요', error);
+      setPushError(error instanceof Error ? (error.name === 'Error' ? error.message : error.name) : '');
       setPush('failed');
     }
   };
   const pushOn = settings.push && permission === 'granted' && pushAvailable();
+  // 카카오톡 등 앱 안의 브라우저는 알림을 지원하지 않음
+  const unsupported = installPlatform() === 'android' ? t.alert.unsupportedAndroid : t.alert.unsupported;
+  const pushHint = !pushAvailable()
+    ? unsupported
+    : permission === 'denied'
+      ? t.alert.denied
+      : push === 'dismissed'
+        ? t.alert.dismissed
+        : push === 'failed'
+          ? `${t.alert.pushFailed}${pushError && ` (${pushError})`}`
+          : t.alert.pushHint;
 
   return (
     <Sheet title={t.fav.title} onClose={onClose}>
@@ -132,17 +147,17 @@ export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }:
             <Switch label={t.alert.worse} hint={t.alert.worseHint} checked={settings.worse} onChange={(worse) => saveAlertSettings({ worse })} />
             <Switch
               label={t.alert.system}
-              hint={permission === 'unsupported' ? t.alert.unsupported : permission === 'denied' ? t.alert.denied : t.alert.systemHint}
+              hint={permission === 'unsupported' ? unsupported : permission === 'denied' ? t.alert.denied : t.alert.systemHint}
               checked={settings.system && permission === 'granted'}
               disabled={permission === 'unsupported'}
               onChange={(next) => void toggleSystem(next)}
             />
-            {pushAvailable() && (
+            {PUSH_ENABLED && (
               <Switch
                 label={t.alert.push}
-                hint={permission === 'denied' ? t.alert.denied : push === 'failed' ? t.alert.pushFailed : t.alert.pushHint}
+                hint={pushHint}
                 checked={pushOn}
-                disabled={push === 'saving'}
+                disabled={push === 'saving' || !pushAvailable()}
                 onChange={(next) => void togglePush(next)}
               />
             )}
