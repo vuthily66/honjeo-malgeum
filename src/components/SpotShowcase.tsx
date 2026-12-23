@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { DerivedWeather, RegionId, SpotCategory } from '../types/weather';
 import { SPOTS, driveMinutes, type Spot } from '../data/jeju';
 import { spotPhoto } from '../data/photos';
@@ -10,9 +10,9 @@ import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { conditionLabel, suitabilityText } from '../i18n/labels';
 import { dayTarget } from '../lib/booking';
-import { badText } from '../lib/recommendText';
 import { useBooking } from '../hooks/useBooking';
 import { PhotoImg } from './PhotoImg';
+import { Swipe } from './Swipe';
 import { WeatherIcon } from './WeatherIcon';
 
 const CATEGORIES: ReadonlyArray<{ id: SpotCategory; emoji: string }> = [
@@ -53,7 +53,7 @@ export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion 
       <h2 id="showcase-title" className="text-lg font-extrabold text-slate-900">
         {t.home.spotsTitle}
       </h2>
-      <p className="text-sm text-slate-500">{night ? t.home.spotsHintNight : t.home.spotsHint}</p>
+      <p className="text-xs text-slate-500">{night ? t.home.spotsHintNight : t.home.spotsHint}</p>
 
       {open && (
         <div role="group" aria-label={t.home.categoryTitle} className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
@@ -79,41 +79,43 @@ export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion 
         </div>
       )}
 
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-        {shown.map(({ spot, weather, assessment, minutes }) => {
-          // 지금은 좋아도 도착할 때 나쁘면 미리 알림 (자세한 내용은 관광지 카드에서)
-          const outlook = booking?.outlookOf(dayTarget(spot, weather));
-          return (
-          <li key={spot.id}>
-            <button
-              type="button"
-              onClick={() => onShowRegion(spot.regionId)}
-              className="flex h-full w-full items-center gap-3 rounded-2xl bg-white p-2 text-left shadow-soft ring-1 ring-slate-100 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-            >
-              <PhotoImg photo={spotPhoto(spot.id, spot.regionId)} className="size-20 shrink-0 rounded-xl" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-extrabold leading-snug text-slate-900">{place.spotName(spot.id)}</span>
-                <span className="block text-xs text-slate-600">
-                  {place.regionName(spot.regionId)} · {spot.regionId === currentId ? t.rec.here : t.common.byCar(minutes)}
-                </span>
-                <span className="mt-1 flex flex-wrap items-center gap-x-1 text-xs font-bold text-slate-800">
-                  <span aria-hidden>{SUITABILITY_EMOJI[assessment.level]}</span>
-                  {suitabilityText(assessment, t)}
-                  <span className="inline-flex items-center gap-1 font-semibold text-slate-600">
-                    · <WeatherIcon weather={weather} night={night} className="size-4" />
-                    {conditionLabel(weather, t)} {Math.round(weather.temp)}°
+      <div className="mt-2">
+        <Swipe key={`${open}-${category}`} label={t.home.spotsTitle} itemClass="w-44" bleed="-mx-4 px-4 scroll-px-4" gridClass="sm:grid-cols-3">
+          {shown.map(({ spot, weather, assessment, minutes }) => {
+            // 지금은 좋아도 도착할 때 나쁘면 미리 알림 (자세한 내용은 관광지 카드에서)
+            const outlook = booking?.outlookOf(dayTarget(spot, weather));
+            return (
+              <button
+                key={spot.id}
+                type="button"
+                onClick={() => onShowRegion(spot.regionId)}
+                className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white text-left shadow-soft ring-1 ring-slate-100 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500"
+              >
+                <span className="relative block h-24 w-full shrink-0">
+                  <PhotoImg photo={spotPhoto(spot.id, spot.regionId)} className="absolute inset-0 size-full" />
+                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-xs font-extrabold text-slate-900">
+                    <WeatherIcon weather={weather} night={night} className="size-4" />
+                    <span className="sr-only">{conditionLabel(weather, t)} </span>
+                    {Math.round(weather.temp)}°
                   </span>
                 </span>
-                {outlook?.bad && outlook.minutes > 0 && (
-                  <span className="mt-0.5 block text-xs font-bold leading-snug text-orange-800">⚠️ {badText(outlook, t)}</span>
-                )}
-              </span>
-              <ChevronRight aria-hidden className="size-4 shrink-0 text-slate-400" />
-            </button>
-          </li>
-          );
-        })}
-      </ul>
+                <span className="block p-3">
+                  <span className="block text-sm font-extrabold leading-snug text-slate-900">{place.spotName(spot.id)}</span>
+                  <span className="mt-0.5 block text-xs text-slate-600">
+                    {spot.regionId === currentId ? t.rec.here : t.common.byCar(minutes)}
+                  </span>
+                  <span className="mt-1 block text-xs font-bold leading-snug text-slate-800">
+                    <span aria-hidden>{SUITABILITY_EMOJI[assessment.level]}</span> {suitabilityText(assessment, t)}
+                  </span>
+                  {outlook?.bad && outlook.minutes > 0 && (
+                    <span className="mt-0.5 block text-xs font-bold leading-snug text-orange-800">⚠️ {t.rec.tags.badAtArrival}</span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </Swipe>
+      </div>
 
       <button
         type="button"

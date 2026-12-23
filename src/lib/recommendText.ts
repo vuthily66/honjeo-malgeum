@@ -10,7 +10,7 @@ import { STRONG_WIND_MS } from './weatherLogic';
 /** 추천(코드) → 화면 언어 문장. 홈 카드와 AI 가이드가 같은 문장을 씁니다 */
 
 export type PickRole = 'overall' | 'best' | 'nearest';
-const ROLES: readonly PickRole[] = ['overall', 'best', 'nearest'];
+export const PICK_ROLES: readonly PickRole[] = ['overall', 'best', 'nearest'];
 
 export interface PickGroup {
   roles: PickRole[];
@@ -20,7 +20,7 @@ export interface PickGroup {
 /** 같은 권역이 여러 추천에 뽑혔으면 한 줄로 묶습니다 (이유는 겹치지 않게 합침) */
 export function groupPicks(rec: Recommendation): PickGroup[] {
   const groups: PickGroup[] = [];
-  for (const role of ROLES) {
+  for (const role of PICK_ROLES) {
     const pick = rec[role];
     if (!pick) continue;
     const same = groups.find((group) => group.pick.regionId === pick.regionId);
@@ -51,6 +51,14 @@ export function reasonText(reason: RecommendReason, t: Messages): string {
     default:
       return r[reason.code];
   }
+}
+
+/** 홈 카드의 짧은 뱃지 (문장은 reasonText) */
+export function tagText(reason: RecommendReason, t: Messages): string {
+  const tags = t.rec.tags;
+  if (reason.code === 'rainLater') return tags.rainLater({ hour: reason.hour, kind: t.weather.precip[reason.precipType] });
+  if (reason.code === 'popLater') return tags.popLater(reason.pop);
+  return tags[reason.code];
 }
 
 function arrivalCondition(at: ArrivalWeather, t: Messages): string {

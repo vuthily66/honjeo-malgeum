@@ -6,7 +6,6 @@ import {
   describeApiError,
   fetchNearbyCCTV,
   findNearbyJejuCctvs,
-  latLngToKmaGrid,
   type CctvInfo,
 } from '../services/weatherApi';
 import { useApiStatus } from '../services/apiStatus';
@@ -141,7 +140,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
   const index = Math.max(0, liveCams.findIndex((cctv) => cctv.id === camId));
   const current = liveCams[index];
   const weather = target.weather;
-  const grid = weather?.grid ?? latLngToKmaGrid(target.lat, target.lng);
+
   const assessment = weather && assessVisit({ id: target.spotId, category: target.category }, weather, now);
   const liveName = (cctv: CctvInfo) => place.cctvName(cctv.id.replace(/^jeju:/, ''), cctv.name);
   const camName = liveName(current);
@@ -261,7 +260,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                   <Reading
                     label={t.cctv.labels.wind}
                     value={`${round1(weather.windSpeed)}m/s`}
-                    sub={`${windDirLabel(weather.windDir, t)} · VEC ${Math.round(weather.windDir)}°`}
+                    sub={`${windDirLabel(weather.windDir, t)}`}
                   />
                   <Reading label={t.cctv.labels.rain} value={`${round1(weather.rain1h)}mm`} />
                   <Reading label={t.cctv.labels.pty} value={precipLabel(weather.precipType, t)} />
@@ -274,7 +273,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                   <Reading label={t.cctv.labels.pop} value={weather.pop != null ? `${weather.pop}%` : '—'} />
                 </dl>
                 <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                  {t.cctv.observed({ time: formatObservedFull(weather.observedAt), nx: grid.nx, ny: grid.ny })}
+                  {t.cctv.observed({ time: formatObservedFull(weather.observedAt) })}
                   {weather.approximate && t.cctv.approximate}
                 </p>
               </section>

@@ -17,11 +17,13 @@ export const en: Messages = {
     refresh: 'Refresh',
     current: 'Now',
     minutes: (n: number) => `${n} min`,
-    aboutMinutes: (n: number) => `est. ${n} min`,
-    byCar: (n: number) => `about ${n} min by car (est.)`,
+    aboutMinutes: (n: number) => `about ${n} min`,
+    byCar: (n: number) => `about ${n} min by car`,
     arriveAt: (time: string) => `Arrive ${time}`,
     places: (n: number) => `${n} ${n === 1 ? 'place' : 'places'}`,
     observedAt: (time: string) => `Observed at ${time}`,
+    prev: 'Previous',
+    next: 'Next',
   },
 
   weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
@@ -93,20 +95,19 @@ export const en: Messages = {
 
   hero: {
     whereAreYou: 'Where are you now?',
-    locate: '📍 Auto-set my location',
-    stay: '{current} — you’re already at a {shelter}!',
-    shelterWord: 'sunny shelter',
-    escape: (p: { destName: string; destCond: string; urgent: boolean }) =>
-      `{current}{arrow}{dest}, about {minutes} away by car, is {cond} ({temp}) {emoji} ${
-        p.urgent ? 'Head there right now!' : 'Go chase the sunshine!'
-      }`,
-    dry: (_p: { destName: string; destCond: string }) =>
-      '{current}{arrow}Nowhere is sunny, but {dest}, about {minutes} away by car, is dry and {cond} ({temp}) {emoji}. Head there to escape the rain!',
+    locate: '📍 My location',
     allRainy: 'Rain and strong wind across the whole island right now 🌧️ Plan your day around indoor attractions.',
-    noneHere: '{current} — nowhere is sunny right now, but there’s no rain here. Start with the spots nearby.',
-    night: 'The sun has set · avoid coasts and oreums after dark and use this to plan tomorrow',
-    showSpots: 'See spots in the recommended area',
-    checkCctv: 'Check the sky on live CCTV',
+    night: 'After sunset · save coasts and oreums for tomorrow',
+    showSpots: 'See spots',
+    checkCctv: 'Live CCTV',
+    /** 추천 카드 제목. 자리표시자: {dest} */
+    title: {
+      stay: (_name: string) => '{dest} is sunny now',
+      escape: (_name: string) => 'Head to sunny {dest}',
+      dry: (_name: string) => 'Stay dry in {dest}',
+      better: (_name: string) => '{dest} looks better',
+      here: (_name: string) => '{dest} is your best bet now',
+    },
   },
 
   dashboard: {
@@ -114,8 +115,8 @@ export const en: Messages = {
       `📍 You’re in ${p.here} → best overall: ${p.dest} (about ${p.minutes} min by car, est.)`,
     toastLocatedSunny: (here: string) => `📍 You’re in ${here} · it’s already sunny here ☀️`,
     locating: 'Finding your location…',
-    regionsTitle: 'Live weather by area',
-    regionsHint: 'Tap an area to see its spots',
+    regionsTitle: 'Weather by area',
+    regionsHint: 'Tap for details',
     toastLocated: (name: string) => `Location set to ${name}`,
     gpsProblem: {
       outside: 'You’re outside Jeju right now, so your location isn’t shown on the map',
@@ -132,7 +133,7 @@ export const en: Messages = {
     cctvTitle: 'Check the sky on live CCTV',
     windSr: 'Wind speed',
     precipSr: 'Precipitation',
-    recommendedBadge: '☀️ Recommended',
+    recommendedBadge: '☀️ Pick',
   },
 
   festival: {
@@ -150,7 +151,7 @@ export const en: Messages = {
   },
   map: {
     title: 'Jeju weather at a glance',
-    hint: 'Tap an area to see its weather and suggested spots below',
+    hint: 'Tap an area for its weather',
     spotsHere: 'Suggested spots',
     normalView: 'Map',
     satelliteView: 'Satellite',
@@ -171,7 +172,7 @@ export const en: Messages = {
     nearestTitle: 'Nearest sunny spot from you',
     nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} km · about ${p.minutes} min by car (est.)`,
     noSunny: 'No sunny spots anywhere on the island right now',
-    idle: 'Turn on your location to see a red dot and the way to the nearest sunny spot',
+    idle: 'Turn on location to find the nearest sunny spot',
     retry: 'Check again',
     /** 위치 권한 켜는 방법 (기기별) */
     permissionSteps: {
@@ -188,28 +189,16 @@ export const en: Messages = {
 
   detail: {
     regionGroup: 'Choose an area',
-    eyebrow: 'Weather by spot',
-    grid: (nx: number, ny: number) => `KMA grid nx ${nx} · ny ${ny}`,
-    sourceKma: 'KMA live',
     categoryGroup: 'Category filter',
-    sortSuitability: 'Best to visit first',
+    sortSuitability: 'Best first',
     loading: 'Loading weather for each spot',
     empty: 'No spots in this category for this area',
     showAll: 'Show all',
     footnote:
       'Suitability depends on the terrain · beaches and oreums: caution from 6m/s wind, take shelter from 9–10m/s · forest trails: caution from 8m/s as trees block the wind · indoor spots are fine even in the rain',
-    bannerEscapeLabel: '☀️ Honjeo Malgeum pick',
-    bannerDryLabel: '🌤️ Rain-free refuge',
-    bannerRecommended: '{label} — about {minutes} by car from {from}. Leave now and you’ll arrive around {time}.',
-    bannerCurrentRainy: (_p: { name: string; dest: string }) =>
-      'It’s {cond} in {name}, where you are, so outdoor spots are best avoided. Pick an indoor spot or drive about {minutes} to {dest}.',
     viewSpots: (name: string) => `See spots in ${name}`,
-    bannerAllRainy: 'Rain and strong wind across the whole island. 🟡 Indoor spots come first.',
-    bannerCurrentSunny: 'You’re already at a {shelter} ☀️ Start with the spots nearby!',
-    bannerCurrentCloudy: (_name: string) => 'It’s {cond} in {name}, where you are · no rain expected.',
-    bannerOtherRainy: (_name: string) =>
-      '{name} is {cond} right now (about {minutes} by car from {from}). Indoor spots and forest trails are recommended.',
-    bannerOther: 'About {minutes} by car from {from} · leave now and arrive around {time}.',
+    criteria: 'How we rate spots',
+    indoorHint: 'Rain or strong wind: go indoors',
   },
 
   spotCard: {
@@ -244,17 +233,17 @@ export const en: Messages = {
     readingsTitle: 'KMA readings',
     readingsLive: 'Real-time obs.',
     labels: {
-      temp: 'Temp T1H',
+      temp: 'Temp',
       feels: 'Feels like',
-      wind: 'Wind WSD',
-      rain: '1h rain RN1',
-      pty: 'Precip. type PTY',
-      reh: 'Humidity REH',
-      sky: 'Sky SKY',
-      pop: 'Rain chance POP',
+      wind: 'Wind',
+      rain: '1h rain',
+      pty: 'Precip. type',
+      reh: 'Humidity',
+      sky: 'Sky',
+      pop: 'Rain chance',
     },
     skyEstimated: 'Estimated from humidity/rain',
-    observed: (p: { time: string; nx: number; ny: number }) => `Observed at ${p.time} · grid nx ${p.nx}, ny ${p.ny}`,
+    observed: (p: { time: string }) => `Observed at ${p.time}`,
     approximate: ' · area representative reading',
     crossTitle: 'Compare the video and readings yourself',
     crossKma: 'KMA readings:',
@@ -315,16 +304,12 @@ export const en: Messages = {
     best: 'Best weather right now',
     nearest: 'Nearest place you can visit',
     here: 'Where you are',
-    basis: '“Best overall” also weighs the forecast when you arrive and the drive. Drive times are estimates.',
+    basis: 'Based on the arrival forecast and estimated drive time',
     noneClear: 'No area has clear skies right now.',
     noneVisitable: 'Everywhere has rain or strong wind forecast by the time you’d arrive 🌧️ Indoor attractions are your best bet.',
     now: (p: { cond: string; temp: number }) => `Now ${p.cond}, ${p.temp}°C`,
     arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
-      `Arrive ${p.time} (est.) · forecast ${p.cond}, ${p.temp}°C${p.pop === null ? '' : ` · rain chance ${p.pop}%`}`,
-    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    better: '{current}{arrow}{dest}, about {minutes} by car, looks better once you count the weather on arrival. Now {cond} ({temp}) {emoji}',
-    /** 자리표시자: {current} */
-    hereBest: '{current} — counting the drive and the weather on arrival, staying here is your best option.',
+      `Arrive around ${p.time} · forecast ${p.cond}, ${p.temp}°C${p.pop === null ? '' : ` · rain chance ${p.pop}%`}`,
     reasons: {
       clearNow: 'Clear sky right now',
       clearestNow: 'Not clear, but the best weather right now',
@@ -340,6 +325,25 @@ export const en: Messages = {
       breezy: (wind: number) => `A bit windy (${wind}m/s)`,
       rainLater: (p: { hour: number; kind: string }) => `${p.kind} forecast around ${p.hour}:00`,
       popLater: (pop: number) => `Rain chance rises to ${pop}% after that`,
+    },
+    /** 추천 카드의 탭 */
+    tabs: { overall: 'Best overall', best: 'Best weather', nearest: 'Nearest' },
+    /** 추천 이유 뱃지 (AI 가이드는 아래 reasons 문장을 씀) */
+    tags: {
+      clearNow: 'Clear now',
+      clearestNow: 'Best sky right now',
+      clearAtArrival: 'Clear on arrival',
+      dryAtArrival: 'Dry and calm on arrival',
+      dryLater: 'No rain forecast for 3 h',
+      closest: 'Closest',
+      hereOk: 'No rain or strong wind',
+      cold: 'Cold',
+      noForecast: 'No forecast',
+      badAtArrival: 'Rain or wind on arrival',
+      calm: 'Light wind',
+      breezy: 'A bit windy',
+      rainLater: (p: { hour: number; kind: string }) => `${p.kind} around ${p.hour}:00`,
+      popLater: (pop: number) => `Rain chance up to ${pop}%`,
     },
   },
   /** 날씨 데이터의 시각과 상태 */
@@ -391,7 +395,7 @@ export const en: Messages = {
 
   spotInfo: {
     hours: 'Hours',
-    duration: 'Time needed',
+    duration: 'Visit time',
     minutes: (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`),
     parkingLabel: 'Parking',
     parking: { free: 'Free parking', paid: 'Paid parking', none: 'Hard to park' },
@@ -663,7 +667,6 @@ export const en: Messages = {
     showLess: 'Show less',
     categoryTitle: 'Choose a category',
     allCategories: 'All',
-    destTitle: 'Today’s Honjeo Malgeum pick',
     openMap: 'Show on map',
     photoCredits: 'Photo credits',
     creditsIntro: 'Photos are freely licensed images from Wikimedia Commons, resized for the app. Tap a photo to see the original and its license.',
@@ -713,7 +716,6 @@ export const en: Messages = {
     regionTitle: (region: string) => `🌙 Night spots in ${region}`,
     regionHint: 'Tap a region on the map to see its night spots',
     regionEmpty: 'No night spots in this region',
-    coords: 'GPS',
     empty: 'Nothing to show in this category right now',
     mapLegend: 'Night spot lights',
   },

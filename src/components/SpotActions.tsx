@@ -54,14 +54,14 @@ export function SpotFacts({ target, info, className }: { target: BookTarget; inf
     { icon: ParkingSquare, label: t.spotInfo.parkingLabel, value: t.spotInfo.parking[info.parking] },
   ];
   return (
-    <dl className={cn('grid grid-cols-3 gap-1.5', className)}>
+    <dl className={cn('space-y-1 rounded-2xl bg-slate-50 px-3 py-2', className)}>
       {items.map(({ icon: Icon, label, value }) => (
-        <div key={label} className="min-w-0 rounded-xl bg-slate-50 px-2 py-1.5 max-[340px]:px-1">
-          <dt className="flex items-start gap-1 text-2xs font-semibold leading-tight text-slate-500">
-            <Icon aria-hidden className="size-3 shrink-0 max-[340px]:hidden" />
+        <div key={label} className="flex items-baseline justify-between gap-3 text-xs leading-snug">
+          <dt className="flex shrink-0 items-center gap-1.5 font-semibold text-slate-600">
+            <Icon aria-hidden className="size-3.5 shrink-0 text-slate-400" />
             {label}
           </dt>
-          <dd className="mt-0.5 text-2xs font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">{value}</dd>
+          <dd className="min-w-0 text-right font-bold text-slate-900">{value}</dd>
         </div>
       ))}
     </dl>

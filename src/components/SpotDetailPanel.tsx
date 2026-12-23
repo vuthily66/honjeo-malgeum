@@ -1,21 +1,17 @@
-import type { ReactNode } from 'react';
-import { useState } from 'react';
-import { ArrowDownWideNarrow, ArrowRight, CloudRain, Info, MapPin, Sun } from 'lucide-react';
-import type { DerivedWeather, RegionId, SpotAssessment, SpotCategory, WeatherSnapshot, WeatherTone } from '../types/weather';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDownWideNarrow, ArrowRight, Car, ChevronDown, Umbrella } from 'lucide-react';
+import type { DerivedWeather, RegionId, SpotAssessment, SpotCategory, WeatherSnapshot } from '../types/weather';
 import { REGIONS, driveMinutes, spotsOf, type Spot } from '../data/jeju';
-import { JEJU_REGION_GRID } from '../services/weatherApi';
 import { SUITABILITY_RANK } from '../lib/weatherLogic';
 import type { Recommendation } from '../lib/recommend';
-import { reasonText } from '../lib/recommendText';
 import { assessVisit } from '../lib/nightLogic';
 import { CATEGORY_STYLES, SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
 import { arrivalClock, kstMonth, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
-import { fill } from '../i18n/rich';
-import { DataTimes } from './DataTimes';
 import { SpotCard } from './SpotCard';
+import { Swipe } from './Swipe';
 import { WeatherIcon } from './WeatherIcon';
 
 type Filter = 'all' | SpotCategory;
@@ -57,9 +53,22 @@ export function SpotDetailPanel({
   const [filter, setFilter] = useState<Filter>('all');
   const [sortBySuitability, setSortBySuitability] = useState(true);
 
+  // 다른 화면에서 고른 지역도 위쪽 지역 탭에서 바로 보이게 (숨은 탭에서는 너비가 0이라, 보이게 될 때도 맞춤)
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = tabsRef.current;
+    if (!list) return;
+    const reveal = () => {
+      const active = list.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (active) list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [regionId]);
+
   const region = place.region(regionId);
-  const regionWeather = snapshot.regions[regionId];
-  const grid = JEJU_REGION_GRID[regionId];
   const month = kstMonth(now);
   const regionSpots = spotsOf(regionId);
   const minutes = driveMinutes(currentId, regionId);
@@ -80,7 +89,7 @@ export function SpotDetailPanel({
   return (
     <section aria-labelledby="detail-title" className="rounded-3xl border border-slate-200 bg-white shadow-soft">
       <div className="border-b border-slate-100 p-4 sm:p-6">
-        <div role="group" aria-label={t.detail.regionGroup} className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        <div ref={tabsRef} role="group" aria-label={t.detail.regionGroup} className="scrollbar-none relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {REGIONS.map((item) => {
             const active = item.id === regionId;
             return (
@@ -101,42 +110,17 @@ export function SpotDetailPanel({
           })}
         </div>
 
-        <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wide text-sky-600">{t.detail.eyebrow}</p>
-            <h2 id="detail-title" className="mt-1 text-2xl font-extrabold text-slate-900">
-              {region.name} <span className="text-base font-semibold text-slate-500">{region.direction}</span>
-            </h2>
-            <p className="mt-0.5 text-sm text-slate-500">{region.description}</p>
-          </div>
-          <div className="flex flex-wrap gap-1.5 text-xs">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-bold',
-                TONE_STYLES[regionWeather.tone].surface,
-                TONE_STYLES[regionWeather.tone].text,
-              )}
-            >
-              <WeatherIcon weather={regionWeather} night={night} className="size-4" />
-              {conditionLabel(regionWeather, t)} {round1(regionWeather.temp)}°C ·{' '}
-              {t.weather.wind(round1(regionWeather.windSpeed))}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">
-              <MapPin aria-hidden className="size-3.5" />
-              {t.detail.grid(grid.nx, grid.ny)}
-            </span>
-            <DataTimes snapshot={snapshot} now={now} />
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">{t.detail.sourceKma}</span>
-          </div>
-        </div>
-
-        <ContextBanner
+        <h2 id="detail-title" className="mt-4 text-xl font-extrabold text-slate-900">
+          {region.name} <span className="text-sm font-semibold text-slate-500">{region.direction}</span>
+        </h2>
+        <RegionStatus
           regionId={regionId}
           currentId={currentId}
           plan={plan}
           snapshot={snapshot}
           minutes={minutes}
           now={now}
+          night={night}
           onSelectRegion={onSelectRegion}
         />
       </div>
@@ -169,7 +153,7 @@ export function SpotDetailPanel({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             {!showSkeleton && <SuitabilityCounts entries={entries} />}
             <button
               type="button"
@@ -192,8 +176,8 @@ export function SpotDetailPanel({
           {showSkeleton ? (
             <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <p className="sr-only">{t.detail.loading}</p>
-              {regionSpots.map((spot) => (
-                <div key={spot.id} className="h-[27rem] animate-pulse rounded-2xl bg-slate-100" />
+              {regionSpots.map((spot, i) => (
+                <div key={spot.id} className={cn('h-[27rem] animate-pulse rounded-2xl bg-slate-100', i > 0 && 'hidden sm:block')} />
               ))}
             </div>
           ) : visible.length === 0 ? (
@@ -208,7 +192,13 @@ export function SpotDetailPanel({
               </button>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <Swipe
+              key={`${regionId}-${filter}-${sortBySuitability}`}
+              label={region.name}
+              itemClass="w-[88%]"
+              bleed="-mx-4 px-4 scroll-px-4"
+              gridClass="sm:grid-cols-2 sm:gap-4 xl:grid-cols-3"
+            >
               {visible.map(({ spot, weather, assessment }) => (
                 <SpotCard
                   key={spot.id}
@@ -221,34 +211,37 @@ export function SpotDetailPanel({
                   onOpenCctv={() => onOpenCctv(spot, weather)}
                 />
               ))}
-            </div>
+            </Swipe>
           )}
         </div>
 
-        <p className="mt-5 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
-          <Info aria-hidden className="mt-px size-3.5 shrink-0" />
-          {t.detail.footnote}
-        </p>
+        <details className="group mt-3 text-xs text-slate-600">
+          <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-1 rounded font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 [&::-webkit-details-marker]:hidden">
+            {t.detail.criteria}
+            <ChevronDown aria-hidden className="size-4 transition group-open:rotate-180" />
+          </summary>
+          <p className="leading-relaxed">{t.detail.footnote}</p>
+        </details>
       </div>
     </section>
   );
 }
 
+/** 넓은 화면에서만: 휴대폰은 카드마다 붙은 뱃지로 충분 */
 function SuitabilityCounts({ entries }: { entries: SpotEntry[] }) {
   const { t } = useI18n();
   const levels = ['good', 'caution', 'dark', 'avoid'] as const;
   return (
-    <div className="flex items-center gap-1.5 text-xs font-bold">
+    <div className="hidden flex-wrap items-center gap-1.5 text-xs font-bold sm:flex">
       {levels.map((level) => {
         const count = entries.filter((entry) => entry.assessment.level === level).length;
-        if (level === 'dark' && count === 0) return null;
+        if (count === 0) return null;
         return (
           <span
             key={level}
-            title={t.suitability[level]}
-            className={cn('rounded-full px-2 py-1 ring-1', SUITABILITY_STYLES[level].badge, count === 0 && 'opacity-50')}
+            className={cn('rounded-full px-2.5 py-1 ring-1', SUITABILITY_STYLES[level].badge)}
           >
-            {SUITABILITY_EMOJI[level]} {count}
+            {SUITABILITY_EMOJI[level]} {t.suitability[level]} {t.common.places(count)}
           </span>
         );
       })}
@@ -256,98 +249,60 @@ function SuitabilityCounts({ entries }: { entries: SpotEntry[] }) {
   );
 }
 
-/* ───────── 상황 안내 배너 ───────── */
+/* ───────── 고른 지역의 상태 뱃지 ───────── */
 
-const BANNER_STYLES: Record<WeatherTone, string> = {
-  sunny: 'bg-amber-50 text-amber-900 ring-amber-200',
-  cloudy: 'bg-slate-50 text-slate-700 ring-slate-200',
-  rainy: 'bg-blue-50 text-blue-900 ring-blue-200',
-};
-
-interface ContextBannerProps {
+interface RegionStatusProps {
   regionId: RegionId;
   currentId: RegionId;
   plan: Recommendation;
   snapshot: WeatherSnapshot;
   minutes: number;
   now: Date;
+  night: boolean;
   onSelectRegion: (id: RegionId) => void;
 }
 
-function ContextBanner({ regionId, currentId, plan, snapshot, minutes, now, onSelectRegion }: ContextBannerProps) {
+const BADGE = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1';
+
+/** 날씨 · 이동 시간 · 도착 시각 · 추천을 뱃지로. 비·강풍이면 실내를 권하고, 추천 지역으로 가는 버튼을 붙임 */
+function RegionStatus({ regionId, currentId, plan, snapshot, minutes, now, night, onSelectRegion }: RegionStatusProps) {
   const { t, place } = useI18n();
   const weather = snapshot.regions[regionId];
-  const name = place.regionName(regionId);
-  const from = place.regionName(currentId);
-  const cond = conditionLabel(weather, t);
-  const time = <b>{arrivalClock(minutes, now)}</b>;
-
-  let tone: WeatherTone = weather.tone;
-  let body: ReactNode;
-  let action: ReactNode = null;
-
-  if (plan.primary && regionId === plan.primary.regionId) {
-    tone = plan.kind === 'escape' ? 'sunny' : 'cloudy';
-    body = fill(t.detail.bannerRecommended, {
-      label: <b>{plan.kind === 'escape' ? t.detail.bannerEscapeLabel : t.detail.bannerDryLabel}</b>,
-      from,
-      minutes: t.common.minutes(minutes),
-      time,
-    });
-  } else if (regionId === currentId) {
-    if (weather.tone === 'rainy' && plan.primary) {
-      const destId = plan.primary.regionId;
-      const dest = place.regionName(destId);
-      body = fill(t.detail.bannerCurrentRainy({ name, dest }), {
-        name: <b>{name}</b>,
-        cond,
-        minutes: t.common.minutes(plan.primary.minutes),
-        dest: <b>{dest}</b>,
-      });
-      action = (
-        <button
-          type="button"
-          onClick={() => onSelectRegion(destId)}
-          className="inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-800 ring-1 ring-slate-200 transition hover:bg-slate-50 sm:self-auto"
-        >
-          {t.detail.viewSpots(dest)}
-          <ArrowRight aria-hidden className="size-3.5 shrink-0" />
-        </button>
-      );
-    } else if (weather.tone === 'rainy') {
-      body = plan.allRainy ? t.detail.bannerAllRainy : t.rec.noneVisitable;
-    } else if (weather.tone === 'sunny') {
-      body = fill(t.detail.bannerCurrentSunny, { shelter: <b>{t.hero.shelterWord}</b> });
-    } else {
-      // ‘비 소식은 없어요’는 앞으로의 예보로 확인했을 때만, 아니면 확인한 이유를 그대로
-      const reasons = plan.overall?.regionId === regionId ? plan.overall.reasons : [];
-      body = reasons.some((reason) => reason.code === 'dryLater')
-        ? fill(t.detail.bannerCurrentCloudy(name), { name: <b>{name}</b>, cond })
-        : `${name}: ${[cond, ...reasons.map((reason) => reasonText(reason, t))].join(' · ')}`;
-    }
-  } else if (weather.tone === 'rainy') {
-    body = fill(t.detail.bannerOtherRainy(name), {
-      name: <b>{name}</b>,
-      cond,
-      from,
-      minutes: t.common.minutes(minutes),
-    });
-  } else {
-    body = fill(t.detail.bannerOther, { from, minutes: t.common.minutes(minutes), time });
-  }
-
-  const Icon = tone === 'rainy' ? CloudRain : tone === 'sunny' ? Sun : Info;
-
+  const tone = TONE_STYLES[weather.tone];
+  const here = regionId === currentId;
+  const primaryId = plan.primary?.regionId;
+  const rainy = weather.tone === 'rainy';
   return (
-    <div
-      className={cn(
-        'mt-4 flex flex-col gap-3 rounded-2xl px-4 py-3 text-sm ring-1 sm:flex-row sm:items-center',
-        BANNER_STYLES[tone],
+    <>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold', tone.surface, tone.text)}>
+          <WeatherIcon weather={weather} night={night} className="size-4" />
+          {conditionLabel(weather, t)} {round1(weather.temp)}° · {t.weather.wind(round1(weather.windSpeed))}
+        </span>
+        <span className={cn(BADGE, 'bg-white text-slate-700 ring-slate-200')}>
+          <Car aria-hidden className="size-3.5 shrink-0 text-slate-400" />
+          {here ? t.rec.here : `${t.common.byCar(minutes)} · ${t.common.arriveAt(arrivalClock(minutes, now))}`}
+        </span>
+        {regionId === primaryId && <span className={cn(BADGE, 'bg-amber-50 text-amber-800 ring-amber-200')}>{t.regionCard.recommendedBadge}</span>}
+      </div>
+      {rainy && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 ring-1 ring-blue-200">
+          <span className="flex items-start gap-1.5">
+            <Umbrella aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {t.detail.indoorHint}
+          </span>
+          {here && primaryId && (
+            <button
+              type="button"
+              onClick={() => onSelectRegion(primaryId)}
+              className="inline-flex min-h-9 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-800 ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+            >
+              {t.detail.viewSpots(place.regionName(primaryId))}
+              <ArrowRight aria-hidden className="size-3.5 shrink-0" />
+            </button>
+          )}
+        </div>
       )}
-    >
-      <Icon aria-hidden className="size-5 shrink-0 opacity-80" />
-      <p className="min-w-0 flex-1 leading-relaxed">{body}</p>
-      {action}
-    </div>
+    </>
   );
 }

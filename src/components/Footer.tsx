@@ -1,4 +1,5 @@
 import { useApiStatus } from '../services/apiStatus';
+import { ChevronDown } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 import { PhotoCredits } from './PhotoCredits';
 import { withBase } from '../lib/basePath';
@@ -10,8 +11,13 @@ export function Footer() {
   const docHash = lang === 'ko' ? '' : '#en';
   const keyState = (connected: boolean) => (connected ? t.footer.connected : t.footer.notSet);
   return (
-    <footer className="mt-12 bg-slate-50">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm text-slate-500 sm:px-6 md:grid-cols-3 lg:px-8">
+    <footer className="mt-8 bg-slate-50 pt-4">
+      <details className="group mx-auto max-w-7xl px-4 pb-3 text-sm text-slate-500 sm:px-6 lg:px-8">
+      <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1 rounded font-bold text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 [&::-webkit-details-marker]:hidden">
+        {t.footer.sourcesTitle} · {t.footer.usageTitle}
+        <ChevronDown aria-hidden className="size-4 transition group-open:rotate-180" />
+      </summary>
+      <div className="grid gap-6 py-4 md:grid-cols-3">
         <div>
           <p className="font-extrabold text-slate-800">{t.common.appName}</p>
           <p className="mt-2 leading-relaxed">{t.footer.about}</p>
@@ -37,6 +43,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
+      </details>
       <nav aria-label={` · `} className="mx-auto flex max-w-7xl flex-wrap gap-x-4 gap-y-1 px-4 pb-4 text-sm font-semibold sm:px-6 lg:px-8">
         <a href={withBase('privacy.html') + docHash} target="_blank" rel="noopener" className="text-slate-600 underline-offset-2 hover:text-sky-700 hover:underline focus-visible:outline-2 focus-visible:outline-sky-500">
           {t.footer.privacy}
