@@ -10,7 +10,7 @@ export interface Region {
   description: string;
   /** 지도 핀 위치 */
   anchor: LatLng;
-  /** 대표 지점 해발고도(m) — 시뮬레이션에서 관광지 기온을 고도로 보정할 때 기준 */
+  /** 대표 지점 해발고도(m) */
   refElevation: number;
   /** ‘CCTV로 하늘 확인하기’의 기본 관광지 */
   cctvSpotId: string;

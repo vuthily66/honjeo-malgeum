@@ -9,15 +9,13 @@ interface SpotWeatherState {
 
 /**
  * 선택한 권역의 관광지별 날씨.
- * 시뮬레이션은 스냅샷에 이미 들어 있고, 실시간은 권역을 고를 때 관광지 격자를 불러옵니다.
+ * 권역을 고를 때 관광지마다 기상청 격자를 불러옵니다.
  */
 export function useSpotWeather(regionId: RegionId, snapshot: WeatherSnapshot): SpotWeatherState {
   const [live, setLive] = useState<{ key: string; spots: Record<string, DerivedWeather> } | null>(null);
-  const isLive = snapshot.source === 'kma';
   const key = `${snapshot.fetchedAt}|${regionId}`;
 
   useEffect(() => {
-    if (!isLive) return;
     let cancelled = false;
     fetchSpotsWeather(regionId, snapshot)
       .then((spots) => {
@@ -30,9 +28,8 @@ export function useSpotWeather(regionId: RegionId, snapshot: WeatherSnapshot): S
     return () => {
       cancelled = true;
     };
-  }, [isLive, key, regionId, snapshot]);
+  }, [key, regionId, snapshot]);
 
-  if (!isLive) return { spots: snapshot.spots, loading: false };
   if (live?.key === key) return { spots: live.spots, loading: false };
   return { spots: null, loading: true };
 }

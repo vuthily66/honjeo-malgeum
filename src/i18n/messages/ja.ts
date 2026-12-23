@@ -88,34 +88,15 @@ export const ja: Messages = {
     afterDark: () => '日が暮れたため、閉まっているか暗い可能性があります',
   },
 
-  scenario: {
-    A: {
-      tagline: '済州市は雨・西帰浦は晴れ',
-      description: '北西の季節風が漢拏山の北側に雨雲をため、山の向こうの南側はすっきり晴れる「山北は雨・山南は晴れ」のパターン',
-    },
-    B: {
-      tagline: '東部は雨・西部は晴れ',
-      description: '南を通る低気圧の東風が東部の海岸に雨を降らせ、漢拏山の西側は雨陰となって晴れるパターン',
-    },
-  },
-
   header: {
-    modeGroup: 'データモード・シナリオテスト',
-    live: 'リアルタイム',
-    liveCaption: '気象庁 API',
-    scenario: (id: string) => `シナリオ ${id}`,
-    liveDisabled: '.env ファイルに KMA_API_KEY を設定すると、リアルタイムモードを使えます',
     trustLiveTitle: '気象庁の超短期実況の数値と、海岸・道路のCCTV映像で天気をクロスチェックしています',
-    trustSimTitle: 'リアルタイムモードでは、気象庁の超短期実況の数値と海岸・道路のCCTV映像で天気をクロスチェックします',
     trustShort: '気象庁の実況 + 海岸・道路CCTVで検証',
     trustLong: '気象庁の超短期実況APIと連携 + 済州の主要な海岸・道路のリアルタイムCCTVで検証済み',
     nowTime: '現在時刻',
     autoRefresh: (time: string) => `${time}観測 · 10分ごとに自動更新`,
     connecting: 'リアルタイムデータに接続中…',
     liveOn: 'リアルタイム連携中',
-    apiFallback: 'API未接続 → シミュレーション',
-    simTitle: 'APIキーがなくてもすぐ試せる仮想データです。実際の観測値ではありません。',
-    simPill: (id: string) => `シミュレーションデータ · シナリオ ${id}`,
+    apiFallback: '天気未接続',
   },
 
   hero: {
@@ -236,7 +217,6 @@ export const ja: Messages = {
     eyebrow: '観光地ごとの詳しい天気',
     grid: (nx: number, ny: number) => `気象庁格子 nx ${nx} · ny ${ny}`,
     sourceKma: '気象庁リアルタイム',
-    sourceSim: 'シミュレーション',
     categoryGroup: 'カテゴリーで絞り込み',
     sortSuitability: 'おすすめ度順',
     loading: '観光地ごとの天気を読み込んでいます',
@@ -286,12 +266,11 @@ export const ja: Messages = {
 
   cctv: {
     eyebrow: 'リアルタイムCCTVで空を検証',
+    weatherFor: (name: string) => `天気の基準地点：${name}`,
     loadingIts: '周辺の道路CCTVを探しています…',
     camGroup: 'カメラを選択',
-    simBadge: 'シミュレーション画面・実際の映像ではありません',
     readingsTitle: '気象庁の数値',
     readingsLive: '超短期実況',
-    readingsSim: 'シミュレーション',
     labels: {
       temp: '気温 T1H',
       feels: '体感温度',
@@ -309,7 +288,6 @@ export const ja: Messages = {
     crossKma: '気象庁の数値：',
     crossCctv: 'CCTV映像：',
     crossCctvLive: '実際のCCTV映像で空・路面・波をご自身で確認してください',
-    crossCctvSim: '数値をもとに描いたシミュレーション画面です',
     verdict: '判定：',
     hints: [
       '☀️ 空が明るく影がくっきり → 晴れ',
@@ -319,7 +297,6 @@ export const ja: Messages = {
     liveTag: '実際の映像',
     liveDistance: (km: string) => `観光地から約${km}km`,
     liveNote: '監視用カメラのため、観光地の目の前の様子ではないことがあります。周辺の空や海・路面の状態を確認する目的でご覧ください。',
-    simNote: '気象庁の数値から描いたシミュレーション画面です。前にある赤い点のタブを押すと、実際のCCTV映像を見られます。',
     itsError: (message: string) => `ITSの道路CCTVを読み込めませんでした（${message}）`,
     providerJeju: (kind: string) => `済州災難安全対策本部 · ${kind}`,
     providerIts: '国家交通情報センター 道路CCTV',
@@ -333,16 +310,6 @@ export const ja: Messages = {
     linkBangjae: '済州災難安全対策本部 CCTV',
     linkIts: '国家交通情報センター',
     linkJejuIts: '済州交通情報センター',
-    sim: {
-      toward: (title: string) => `${title}方面`,
-      entryRoad: (region: string) => `${region}への進入道路`,
-      coast: (region: string) => `${region}の海岸`,
-      town: (region: string) => `${region}の市街地`,
-      ridge: '山間部の稜線',
-      forest: '森の道の入口',
-      road: (region: string) => `${region}の道路`,
-      sceneAria: 'シミュレーションCCTV画面',
-    },
   },
 
   player: {
@@ -352,14 +319,17 @@ export const ja: Messages = {
     mixedContent: 'このCCTVはhttpのアドレスのため、セキュアな（https）ページ内では直接再生できません',
     imageFailed: 'CCTV画像を読み込めませんでした',
     videoFailed: 'CCTV映像を読み込めませんでした',
+    connecting: 'カメラに接続しています。10秒以上かかることがあります',
     imageAlt: (name: string) => `${name}のCCTV画面`,
   },
 
   status: {
-    fallbackTitle: 'リアルタイムデータを読み込めなかったため、シミュレーション（シナリオA）に切り替えました。',
+    fallbackTitle: '最新の天気を読み込めなかったため、最後に受け取った天気を表示しています。',
     reason: (reason: string) => `理由：${reason}`,
     loadingTitle: '気象庁のリアルタイムデータを読み込んでいます…',
-    loadingHint: '応答がない場合は、シミュレーションデータに自動で切り替わります',
+    loadingHint: '少々お待ちください',
+    unavailableTitle: '現在、天気を読み込めませんでした',
+    unavailableHint: '気象庁の実際の天気のみ表示します。しばらくしてからもう一度お試しください。',
   },
 
   apiErrors: {
@@ -386,7 +356,6 @@ export const ja: Messages = {
     terms: '利用規約（英語）',
     usageTitle: 'ご利用にあたって',
     usage: [
-      'シミュレーションモードの数値は実際の観測値ではありません。',
       '移動時間は、各地域の代表地点間の平均的な車での所要時間です。',
       '山間部や海岸の天気は急変することがあるので、出発前にCCTVでもう一度確認してください。',
     ],
@@ -589,10 +558,6 @@ export const ja: Messages = {
 
   /** 天気の正確さ：例の天気の警告 · いまの空をすぐ投稿 */
   accuracy: {
-    simTitle: 'いまは実際の天気ではなく例の天気です',
-    simNoKey: '気象庁のリアルタイム天気がまだ接続されていないため、あらかじめ用意した例（シミュレーション）の天気を表示しています。おすすめが実際の空と違うことがあるので、出発前に必ず確認してください。',
-    simChosen: '自分で選んだシナリオ（例）の天気です。実際の天気と違うことがあります。',
-    goLive: 'リアルタイムの天気を見る',
     ask: (region: string) => `いまの${region}の空はアプリと違いますか？`,
     askHint: 'タップして教えてください。1時間おすすめにすぐ反映します',
     appShows: (condition: string) => `アプリ：${condition}`,
@@ -738,7 +703,6 @@ export const ja: Messages = {
     },
     greeting:
       '「ホンジョオプソイェ！」は済州の方言で「ようこそ」！ホンジョマルグムが、今済州のどこが晴れているかすぐにお知らせします ☀️ 地域の天気・風、CCTV、今夜の行き先も文字や音声で聞いてください。',
-    simNote: '（シミュレーションデータに基づいています）',
     answers: {
       sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
         `今いちばん晴れているのは${p.name}です ☀️ ${p.cond}、${p.temp}°C、風 ${p.wind}m/s。${
@@ -755,6 +719,10 @@ export const ja: Messages = {
       regionCaution: '風があるので、ウインドブレーカーをお持ちください。',
       regionCautionWet: '雨が降っているか降りそうなので、傘をお持ちください。',
       regionAvoid: '屋外の観光は避けて、屋内を中心に回りましょう。',
+      regionCold: '寒いので暖かい服装でお出かけください。山間部の道路や登山道は凍結していることがあります 🧊',
+      hikeNote: 'このアプリでは登山道の規制状況は分かりません。出発前に漢拏山国立公園などの公式案内を必ずご確認ください。',
+      ferryNote: 'このアプリでは船の運航状況は分かりません。出発前に乗り場や運航会社にご確認ください。',
+      indoorPicks: (list: string) => `屋内スペースのある観光地です：${list}。屋外エリアがある所もあるので、服装にご注意ください。`,
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `ビーチでいちばん風が強いのは${p.spot}で、${p.wind}m/sです（${p.verdict}）。`,
       coastCalm: (p: { spot: string; wind: number }) => `いちばん穏やかなビーチは${p.spot}（${p.wind}m/s）です。`,

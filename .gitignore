@@ -25,3 +25,5 @@ Thumbs.db
 signing-key-info.txt
 *.aab
 *.apk
+
+.vercel

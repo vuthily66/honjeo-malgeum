@@ -3,7 +3,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Dashboard } from './components/Dashboard';
 import { BottomNav, type AppTab, type NavItem } from './components/BottomNav';
-import { LoadingPanel, NoticeBanner } from './components/StatusPanels';
+import { LoadingPanel, NoticeBanner, WeatherUnavailablePanel } from './components/StatusPanels';
 import { useJejuWeather } from './hooks/useJejuWeather';
 import { useUserLocation } from './hooks/useUserLocation';
 import { useTripMode } from './hooks/useTripMode';
@@ -12,8 +12,6 @@ import { useI18n } from './i18n/context';
 import { apiErrorText } from './i18n/labels';
 import { cn } from './lib/cn';
 import { onConsoleCommand, postToConsole, type ConsoleCommand } from './lib/consoleBridge';
-import { useApiStatus } from './services/apiStatus';
-import { SimulationBanner } from './components/WeatherAccuracy';
 import { DEMO } from './lib/demo';
 
 /** 홈 화면 바로가기(manifest shortcuts)·공유 주소의 ?tab=map|cctv|tickets|community|ai 로 시작 화면을 고릅니다 */
@@ -26,18 +24,14 @@ function initialNav(): { tab: AppTab; chat: boolean } {
 /** onPhoneView: PC 넓은 화면에서 폰 목업 화면으로 돌아가는 버튼 (Root가 넘겨 줌) */
 export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
   const { t, lang, setLang } = useI18n();
-  const { mode, setMode, snapshot, isLoading, refresh } = useJejuWeather();
-  const { kma } = useApiStatus();
+  const { snapshot, error, isLoading, refresh } = useJejuWeather();
   const [tab, setTab] = useState<AppTab>(() => initialNav().tab);
   const [chatOpen, setChatOpen] = useState(() => initialNav().chat);
-  // 시나리오를 바꿔 Dashboard가 새로 그려져도 GPS 추적·테스트 위치는 그대로 유지
+  // Dashboard가 새로 그려져도 GPS 추적·테스트 위치는 그대로 유지
   const userLocation = useUserLocation();
   // ☀️ 낮 여행 / 🌙 밤 여행 (저녁 18~05시에는 밤 여행을 제안)
   const trip = useTripMode();
   useEffect(() => postToConsole({ type: 'theme', night: trip.mode === 'night' }), [trip.mode]);
-  // 다른 모드의 데이터를 불러오는 동안에는 이전 모드 화면 대신 로딩 패널을 보여줍니다
-  const switching = isLoading && snapshot !== null && snapshot.mode !== mode;
-  const visible = switching ? null : snapshot;
 
   // 지금 탭을 주소에 남겨 새로고침 후에도 같은 화면이 열리게
   useEffect(() => {
@@ -99,12 +93,10 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
         {t.common.skipToContent}
       </a>
       <Header
-        mode={mode}
-        onModeChange={setMode}
-        snapshot={visible}
+        snapshot={snapshot}
+        error={error}
         isLoading={isLoading}
         onRefresh={refresh}
-        compactOnMobile={tab !== 'home'}
         onPhoneView={onPhoneView}
         tripMode={trip.mode}
         onTripModeChange={trip.setMode}
@@ -119,17 +111,13 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
             onDismiss={trip.dismissSuggestion}
           />
         )}
-        {visible?.fallbackReason && (
-          <NoticeBanner reason={apiErrorText(visible.fallbackCode, visible.fallbackReason, t)} onRetry={refresh} />
+        {/* 받아 둔 날씨는 있는데 최신 날씨를 다시 불러오지 못한 경우: 마지막 관측값을 보여 주며 알림 */}
+        {snapshot && error && (
+          <NoticeBanner reason={apiErrorText(error.code, error.reason, t)} onRetry={refresh} />
         )}
-        {/* 실제 날씨가 아닌 예시(시뮬레이션) 날씨일 때 크게 경고 */}
-        {visible?.source === 'simulation' && !visible.fallbackReason && (
-          <SimulationBanner canGoLive={kma} onGoLive={() => setMode('live')} />
-        )}
-        {visible ? (
+        {snapshot ? (
           <Dashboard
-            key={visible.mode}
-            snapshot={visible}
+            snapshot={snapshot}
             tab={tab}
             onTabChange={changeTab}
             chatOpen={chatOpen}
@@ -137,6 +125,9 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
             userLocation={userLocation}
             tripMode={trip.mode}
           />
+        ) : error ? (
+          // 예시(가짜) 날씨 대신: 날씨를 불러오지 못했다는 안내와 다시 시도
+          <WeatherUnavailablePanel reason={apiErrorText(error.code, error.reason, t)} onRetry={refresh} retrying={isLoading} />
         ) : (
           <LoadingPanel />
         )}

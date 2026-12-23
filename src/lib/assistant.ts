@@ -1,6 +1,6 @@
 import type { DerivedWeather, RegionId, SpotAssessment, WeatherSnapshot } from '../types/weather';
 import { REGIONS, SPOTS, SPOT_BY_ID } from '../data/jeju';
-import { assessSpot, type EscapePlan } from './weatherLogic';
+import { SUITABILITY_RANK, assessSpot, type EscapePlan } from './weatherLogic';
 import { round1 } from './format';
 import type { Messages } from '../i18n/messages';
 import type { PlaceNames } from '../i18n/context';
@@ -12,7 +12,7 @@ import { hoursText, openStatusText } from './nightText';
 
 /**
  * 날씨 도우미의 답변 엔진.
- * 외부 LLM 없이 화면에 있는 실시간(또는 시뮬레이션) 데이터만으로 답합니다.
+ * 외부 LLM 없이 화면에 있는 실시간 데이터만으로 답합니다.
  * 6개 언어의 핵심어로 의도를 고르고, 지명은 다국어 별칭 매처로 찾습니다.
  */
 
@@ -37,7 +37,7 @@ export interface AssistantContext {
 
 /* ───────── 의도 판별 ───────── */
 
-type Intent = 'help' | 'cctv' | 'night' | 'coast' | 'wind' | 'rain' | 'sunny' | 'weather';
+type Intent = 'help' | 'cctv' | 'ferry' | 'hike' | 'indoor' | 'night' | 'coast' | 'wind' | 'rain' | 'sunny' | 'weather';
 
 /**
  * 라틴·키릴 핵심어는 낱말 앞부분이 맞아야 하고(“region” 속 “gio” 같은 오탐 방지),
@@ -51,6 +51,19 @@ const KEYWORDS: Record<Intent, { words: string[]; cjk: string[] }> = {
   cctv: {
     words: ['cctv', 'camera', 'webcam', 'live cam', 'livecam', 'video', 'may quay', 'hinh anh truc tiep', 'камер', 'видео', 'вебкам', 'трансляц'],
     cjk: ['cctv', '씨씨티비', '카메라', '영상', '라이브캠', '摄像', '监控', '監控', '直播', '画面', 'カメラ', 'ライブ', '映像', '監視'],
+  },
+  // 운항·입산 여부는 앱이 모르는 정보라, 날씨만 보고 ‘좋다’고 답하지 않게 따로 가려냅니다 ('배'는 KOREAN_FERRY에서)
+  ferry: {
+    words: ['ferry', 'ferries', 'boat', 'di pha', 'chuyen pha', 'pha di', 'pha ra', 'pha co', 'tau cao toc', 'tau ra dao', 'thuyen', 'паром', 'катер', 'корабл'],
+    cjk: ['여객선', '도항선', '유람선', '페리', '渡轮', '轮渡', '船', 'フェリー'],
+  },
+  hike: {
+    words: ['hike', 'hiking', 'climb', 'trek', 'leo nui', 'восхожд', 'подняться', 'треккинг', 'хайкинг', 'в поход'],
+    cjk: ['등산', '등반', '산행', '탐방로', '하이킹', '트레킹', '登山', '爬山', '徒步', '山登り', 'ハイキング'],
+  },
+  indoor: {
+    words: ['indoor', 'museum', 'trong nha', 'bao tang', 'музе', 'крыт', 'в помещени'],
+    cjk: ['실내', '박물관', '미술관', '전시', '室内', '屋内', '博物馆', '美术馆', '博物館', '美術館'],
   },
   night: {
     // 베트남어 'tôi'(나)와 헷갈리지 않게 'tối'는 'tối nay'·'buổi tối'처럼 두 낱말로만
@@ -103,6 +116,9 @@ function spacedForm(text: string): string {
 /** 한국어 '비'는 '비자림'·'비교' 등과 헷갈리지 않도록 뒤따르는 글자로 확인합니다 */
 const KOREAN_RAIN = /비(가|는|와|오|올|온|내|소식|도|$)|눈(이|오|와|올|온|내)/;
 
+/** 한국어 '배'는 '배고파'·'재배' 등과 헷갈리지 않도록 운항에 쓰는 말이 뒤따를 때만 */
+const KOREAN_FERRY = /배(가|는|편|를)?(뜨|뜰|뜬|떠|안뜨|안떠|못뜨|타|탈|운항|다니|시간|편|결항|끊)/;
+
 function detectIntents(text: string, placeAlias: string | undefined): Set<Intent> {
   // 지명 부분을 지운 뒤 판별 (“비자림”의 “비”, “Iho Tewoo Beach”의 beach 등을 의도로 오해하지 않게)
   let compact = normalizePlaceText(text);
@@ -117,6 +133,7 @@ function detectIntents(text: string, placeAlias: string | undefined): Set<Intent
     }
   }
   if (KOREAN_RAIN.test(compact)) found.add('rain');
+  if (KOREAN_FERRY.test(compact)) found.add('ferry');
   return found;
 }
 
@@ -129,18 +146,23 @@ const verdictOf = ({ level, reason }: SpotAssessment, t: Messages) => {
   return t.chat.answers.regionAvoid;
 };
 
+/** 이 온도(°C) 이하이면 ‘나들이하기 좋다’고 말하지 않고 추위·결빙을 알립니다 */
+const COLD_C = 3;
+const isCold = (weather: DerivedWeather) => Math.min(weather.temp, weather.feelsLike) <= COLD_C;
+
+/** 야외 판정: 비·바람이 괜찮아도 추우면 추위 안내로 바꿉니다 */
+const outdoorVerdict = (assessment: SpotAssessment, weather: DerivedWeather, t: Messages) =>
+  assessment.level === 'good' && isCold(weather) ? t.chat.answers.regionCold : verdictOf(assessment, t);
+
 const r1 = round1;
 const temp = (weather: DerivedWeather) => Math.round(weather.temp);
-
-function withSimNote(snapshot: WeatherSnapshot, render: AssistantReply['render']): AssistantReply['render'] {
-  if (snapshot.source === 'kma') return render;
-  return (t, place) => `${render(t, place)} ${t.chat.simNote}`;
-}
 
 const regionActions = (regionId: RegionId): AssistantAction[] => [
   { kind: 'spots', regionId },
   { kind: 'cctv', regionId },
 ];
+
+const SKY_RANK: Record<DerivedWeather['sky'], number> = { clear: 0, partlyCloudy: 1, overcast: 2 };
 
 function answerSunniest({ snapshot, currentId, plan }: AssistantContext): AssistantReply {
   const current = snapshot.regions[currentId];
@@ -172,13 +194,19 @@ function answerSunniest({ snapshot, currentId, plan }: AssistantContext): Assist
   if (all.every(({ weather }) => weather.tone === 'rainy')) {
     return { render: (t) => t.chat.answers.allRainy, actions: [] };
   }
-  // 맑은 곳은 없을 때: 비 없는 곳 중 바람이 약하고 따뜻한 곳
+  // 맑은 곳은 없을 때: 비 없는 곳 중 춥지 않고, 하늘이 더 맑고, 바람이 약하고, 따뜻한 곳 순
   const best =
     plan.primary != null
       ? { id: plan.primary.regionId, weather: plan.primary.weather }
       : all
           .filter(({ weather }) => weather.tone !== 'rainy')
-          .sort((a, b) => a.weather.windSpeed - b.weather.windSpeed || b.weather.temp - a.weather.temp)[0];
+          .sort(
+            (a, b) =>
+              Number(isCold(a.weather)) - Number(isCold(b.weather)) ||
+              SKY_RANK[a.weather.sky] - SKY_RANK[b.weather.sky] ||
+              a.weather.windSpeed - b.weather.windSpeed ||
+              b.weather.temp - a.weather.temp,
+          )[0];
   return {
     render: (t, place) =>
       t.chat.answers.noSunny({ name: place.regionName(best.id), cond: conditionLabel(best.weather, t), temp: temp(best.weather) }),
@@ -186,19 +214,58 @@ function answerSunniest({ snapshot, currentId, plan }: AssistantContext): Assist
   };
 }
 
-function answerRegion(regionId: RegionId, { snapshot }: AssistantContext): AssistantReply {
-  const weather = snapshot.regions[regionId];
-  const assessment = assessSpot(weather, '해변');
+const weatherFacts = (name: string, weather: DerivedWeather, t: Messages) =>
+  t.chat.answers.regionWeather({
+    name,
+    cond: conditionLabel(weather, t),
+    temp: r1(weather.temp),
+    feels: r1(weather.feelsLike),
+    wind: r1(weather.windSpeed),
+    precip: precipSummary(weather, t),
+  });
+
+/** 배 운항·입산 통제처럼 앱이 모르는 것을 물었을 때: 답 앞에 확인하라는 안내를 붙입니다 */
+function withNote(reply: AssistantReply, note: 'ferryNote' | 'hikeNote'): AssistantReply {
+  return { ...reply, render: (t, place) => `${t.chat.answers[note]} ${reply.render(t, place)}` };
+}
+
+/** ⛴️ 배: 운항 여부는 모르므로 좋고 나쁨 없이 날씨 수치만 */
+function answerFerry(regionId: RegionId, { snapshot }: AssistantContext): AssistantReply {
+  return {
+    render: (t, place) => weatherFacts(place.regionName(regionId), snapshot.regions[regionId], t),
+    actions: [{ kind: 'cctv', regionId }],
+  };
+}
+
+/** 🏛️ 실내: 분류가 실내/전시인 곳을 적합도 → 지금 권역 순으로 (물어본 권역에 없으면 섬 전체에서) */
+function answerIndoor(regionId: RegionId | undefined, { spotWeather, currentId, now = new Date() }: AssistantContext): AssistantReply {
+  const all = SPOTS.filter((spot) => spot.category === '실내/전시');
+  const inRegion = all.filter((spot) => spot.regionId === regionId);
+  const picks = (inRegion.length > 0 ? inRegion : all)
+    .map((spot) => ({ spot, assessment: assessVisit(spot, spotWeather(spot.id), now) }))
+    .sort(
+      (a, b) =>
+        SUITABILITY_RANK[a.assessment.level] - SUITABILITY_RANK[b.assessment.level] ||
+        Number(b.spot.regionId === currentId) - Number(a.spot.regionId === currentId),
+    )
+    .slice(0, 3);
   return {
     render: (t, place) =>
-      `${t.chat.answers.regionWeather({
-        name: place.regionName(regionId),
-        cond: conditionLabel(weather, t),
-        temp: r1(weather.temp),
-        feels: r1(weather.feelsLike),
-        wind: r1(weather.windSpeed),
-        precip: precipSummary(weather, t),
-      })} ${verdictOf(assessment, t)}`,
+      t.chat.answers.indoorPicks(
+        picks
+          .map(({ spot, assessment }) => `${place.spotName(spot.id)} (${place.regionName(spot.regionId)}, ${suitabilityText(assessment, t)})`)
+          .join(', '),
+      ),
+    actions: [{ kind: 'spots', regionId: picks[0].spot.regionId }],
+  };
+}
+
+function answerRegion(regionId: RegionId, { snapshot }: AssistantContext): AssistantReply {
+  const weather = snapshot.regions[regionId];
+  // 산간은 바다가 아니라 오름(능선) 기준으로 봅니다
+  const assessment = assessSpot(weather, regionId === 'hallasan' ? '오름' : '해변');
+  return {
+    render: (t, place) => `${weatherFacts(place.regionName(regionId), weather, t)} ${outdoorVerdict(assessment, weather, t)}`,
     actions: regionActions(regionId),
   };
 }
@@ -209,14 +276,9 @@ function answerSpot(spotId: string, { spotWeather, now = new Date() }: Assistant
   const assessment = assessVisit(spot, weather, now);
   return {
     render: (t, place) =>
-      `${t.chat.answers.regionWeather({
-        name: place.spotName(spotId),
-        cond: conditionLabel(weather, t),
-        temp: r1(weather.temp),
-        feels: r1(weather.feelsLike),
-        wind: r1(weather.windSpeed),
-        precip: precipSummary(weather, t),
-      })} ${verdictOf(assessment, t)}`,
+      `${weatherFacts(place.spotName(spotId), weather, t)} ${
+        spot.category === '실내/전시' ? verdictOf(assessment, t) : outdoorVerdict(assessment, weather, t)
+      }`,
     actions: regionActions(spot.regionId),
   };
 }
@@ -329,14 +391,27 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
     return help;
   }
   const when = intents.has('cctv') ? null : detectForecastWhen(text);
-  if (when) return answerForecast(when, match, context.now ?? new Date());
+  const note = intents.has('cctv') ? null : intents.has('ferry') ? 'ferryNote' : intents.has('hike') ? 'hikeNote' : null;
+  if (when) {
+    // 지명 없이 등산을 물으면 한라산으로 봅니다
+    const target = match ?? (note === 'hikeNote' ? matchPlace('한라산') : null);
+    const forecast = answerForecast(when, target, context.now ?? new Date());
+    if (!note) return forecast;
+    return forecast instanceof Promise ? forecast.then((answer) => withNote(answer, note)) : withNote(forecast, note);
+  }
 
   if (intents.has('cctv')) {
     const target = regionId ?? plan.primary?.regionId ?? currentId;
     const action: AssistantAction = { kind: 'cctv', regionId: target };
     return { render: (t, place) => t.chat.answers.cctvOpening(place.regionName(target)), actions: [action], autoAction: action };
+  } else if (note === 'ferryNote') {
+    reply = withNote(answerFerry(regionId ?? currentId, context), note);
+  } else if (note === 'hikeNote') {
+    reply = withNote(match?.spotId ? answerSpot(match.spotId, context) : answerRegion(regionId ?? 'hallasan', context), note);
   } else if (intents.has('night') && !match?.spotId) {
     reply = answerNight(regionId, intents.has('rain'), context);
+  } else if (intents.has('indoor') && !match?.spotId) {
+    reply = answerIndoor(regionId, context);
   } else if (intents.has('coast')) {
     reply = answerCoast(regionId, context);
   } else if (intents.has('wind')) {
@@ -360,6 +435,6 @@ export function answerQuestion(text: string, context: AssistantContext): Assista
     return help;
   }
 
-  return { ...reply, render: withSimNote(snapshot, reply.render) };
+  return reply;
 }
 

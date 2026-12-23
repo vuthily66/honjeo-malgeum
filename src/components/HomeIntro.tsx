@@ -56,11 +56,12 @@ export function HomeIntro({ snapshot, currentId, recommendedId, nightTrip, onAsk
             className="h-12 w-full rounded-full border-[1.5px] border-sky-400 bg-white pl-12 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-sky-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-100 sm:text-sm"
           />
         </label>
+        {/* 휴대폰은 키보드의 검색 키와 하단 ‘AI 가이드’ 탭이 있어 숨김 */}
         <button
           type="submit"
           aria-label={t.home.askButton}
           title={t.home.searchLabel}
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-sky-600 shadow-soft ring-1 ring-slate-100 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+          className="hidden size-12 shrink-0 place-items-center rounded-full bg-white text-sky-600 shadow-soft ring-1 ring-slate-100 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 md:grid"
         >
           <Bot aria-hidden className="size-5" />
         </button>
@@ -68,7 +69,7 @@ export function HomeIntro({ snapshot, currentId, recommendedId, nightTrip, onAsk
 
       <div>
         <h3 className="text-lg font-extrabold text-slate-900">{t.home.whereTitle}</h3>
-        <ul className="-mx-4 mt-3 flex gap-4 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
+        <ul className="-mx-4 mt-1.5 flex gap-4 overflow-x-auto px-4 pb-1 pt-1.5 scrollbar-none sm:mx-0 sm:px-0">
           {REGIONS.map((region) => {
             const weather = snapshot.regions[region.id];
             const name = place.regionName(region.id);

@@ -80,36 +80,15 @@ export const en: Messages = {
     afterDark: () => 'It’s dark out, so it may be closed or unlit',
   },
 
-  scenario: {
-    A: {
-      tagline: 'Rain in Jeju City · Sun in Seogwipo',
-      description:
-        'The northwest monsoon piles rain clouds on the north side of Hallasan while the south, beyond the mountain, clears up — the classic “rainy north, sunny south” pattern',
-    },
-    B: {
-      tagline: 'Rain in the east · Sun in the west',
-      description:
-        'Easterly winds from a low passing to the south bring rain to the east coast, while the west side of Hallasan sits in a rain shadow and stays clear',
-    },
-  },
-
   header: {
-    modeGroup: 'Data mode · Scenario test',
-    live: 'Live',
-    liveCaption: 'KMA API',
-    scenario: (id: string) => `Scenario ${id}`,
-    liveDisabled: 'Add KMA_API_KEY to your .env file to enable live mode',
     trustLiveTitle: 'Weather is cross-checked against KMA real-time observations and coastal/road CCTV footage',
-    trustSimTitle: 'In live mode, weather is cross-checked against KMA real-time observations and coastal/road CCTV footage',
     trustShort: 'KMA observations + coastal/road CCTV check',
     trustLong: 'Linked to the KMA real-time observation API + verified with live CCTV of Jeju’s main coasts and roads',
     nowTime: 'Current time',
     autoRefresh: (time: string) => `Observed at ${time} · auto-refreshes every 10 min`,
     connecting: 'Connecting to live data…',
     liveOn: 'Live data on',
-    apiFallback: 'API not connected → simulation',
-    simTitle: 'Sample data you can test right away without an API key. These are not real observations.',
-    simPill: (id: string) => `Simulated data · Scenario ${id}`,
+    apiFallback: 'Weather not connected',
   },
 
   hero: {
@@ -226,7 +205,6 @@ export const en: Messages = {
     eyebrow: 'Weather by spot',
     grid: (nx: number, ny: number) => `KMA grid nx ${nx} · ny ${ny}`,
     sourceKma: 'KMA live',
-    sourceSim: 'Simulation',
     categoryGroup: 'Category filter',
     sortSuitability: 'Best to visit first',
     loading: 'Loading weather for each spot',
@@ -270,12 +248,11 @@ export const en: Messages = {
 
   cctv: {
     eyebrow: 'Live CCTV sky check',
+    weatherFor: (name: string) => `Weather for: ${name}`,
     loadingIts: 'Looking for nearby road CCTV…',
     camGroup: 'Choose a camera',
-    simBadge: 'Simulated view · not real footage',
     readingsTitle: 'KMA readings',
     readingsLive: 'Real-time obs.',
-    readingsSim: 'Simulation',
     labels: {
       temp: 'Temp T1H',
       feels: 'Feels like',
@@ -293,7 +270,6 @@ export const en: Messages = {
     crossKma: 'KMA readings:',
     crossCctv: 'CCTV view:',
     crossCctvLive: 'Check the sky, roads and waves yourself on the real CCTV feed',
-    crossCctvSim: 'A simulated view drawn from the readings',
     verdict: 'Verdict:',
     hints: [
       '☀️ Bright sky and sharp shadows → Sunny',
@@ -304,7 +280,6 @@ export const en: Messages = {
     liveDistance: (km: string) => `About ${km}km from the spot`,
     liveNote:
       'These are monitoring cameras, so they may not show the spot itself. Use them to check the sky, sea and road conditions nearby.',
-    simNote: 'A simulated view drawn from KMA readings. Tap a tab with a red dot above to watch the real CCTV feed.',
     itsError: (message: string) => `Couldn’t load ITS road CCTV (${message})`,
     providerJeju: (kind: string) => `Jeju Disaster & Safety HQ · ${kind}`,
     providerIts: 'National Transport Information Center road CCTV',
@@ -318,16 +293,6 @@ export const en: Messages = {
     linkBangjae: 'Jeju Disaster & Safety HQ CCTV',
     linkIts: 'National Transport Information Center',
     linkJejuIts: 'Jeju Traffic Information Center',
-    sim: {
-      toward: (title: string) => `Toward ${title}`,
-      entryRoad: (region: string) => `Road into ${region}`,
-      coast: (region: string) => `${region} coast`,
-      town: (region: string) => `${region} town`,
-      ridge: 'Mountain ridge',
-      forest: 'Forest trail entrance',
-      road: (region: string) => `${region} road`,
-      sceneAria: 'Simulated CCTV view',
-    },
   },
 
   player: {
@@ -337,14 +302,17 @@ export const en: Messages = {
     mixedContent: 'This CCTV uses an http address, so it can’t play inside a secure (https) page',
     imageFailed: 'Couldn’t load the CCTV image',
     videoFailed: 'Couldn’t load the CCTV video',
+    connecting: 'Connecting to the camera. This can take over 10 seconds',
     imageAlt: (name: string) => `${name} CCTV view`,
   },
 
   status: {
-    fallbackTitle: 'Couldn’t load live data, so we switched to simulation (Scenario A).',
+    fallbackTitle: 'Couldn’t load the latest weather, so we’re showing the last update we received.',
     reason: (reason: string) => `Reason: ${reason}`,
     loadingTitle: 'Loading live KMA data…',
-    loadingHint: 'If there’s no response, we’ll switch to simulated data automatically',
+    loadingHint: 'Just a moment, please',
+    unavailableTitle: 'We couldn’t load the weather right now',
+    unavailableHint: 'We only show real weather from the Korea Meteorological Administration. Please try again in a moment.',
   },
 
   apiErrors: {
@@ -371,7 +339,6 @@ export const en: Messages = {
     terms: 'Terms of Use',
     usageTitle: 'Good to know',
     usage: [
-      'Numbers in simulation mode are not real observations.',
       'Travel times are average driving times between each area’s reference points.',
       'Mountain and coastal weather can change fast, so double-check the CCTV before you set off.',
     ],
@@ -574,10 +541,6 @@ export const en: Messages = {
 
   /** Weather accuracy: example-weather warning · quick sky report */
   accuracy: {
-    simTitle: 'This is example weather, not the real weather',
-    simNoKey: 'Live weather from the Korea Meteorological Administration isn’t connected yet, so the app is showing pre-made example (simulated) weather. Recommendations may not match the real sky — please check before you go.',
-    simChosen: 'You picked a scenario (example) weather. It may differ from the real weather.',
-    goLive: 'Show live weather',
     ask: (region: string) => `Is the sky in ${region} different from the app?`,
     askHint: 'Tap to tell us — recommendations update right away for 1 hour',
     appShows: (condition: string) => `App: ${condition}`,
@@ -723,7 +686,6 @@ export const en: Messages = {
     },
     greeting:
       '“Honjeo opseoye!” — that’s Jeju dialect for “welcome”! Honjeo Malgeum will tell you right away where it’s sunny in Jeju ☀️ Ask about regional weather, wind, CCTV or tonight’s plans by text or voice.',
-    simNote: '(Based on simulated data)',
     answers: {
       sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
         `The sunniest place right now is ${p.name} ☀️ ${p.cond}, ${p.temp}°C, wind ${p.wind}m/s.${
@@ -740,6 +702,10 @@ export const en: Messages = {
       regionCaution: 'It’s a bit windy, so bring a windbreaker.',
       regionCautionWet: 'It’s wet or may turn wet, so bring an umbrella.',
       regionAvoid: 'Skip the outdoor spots and stick to indoor ones.',
+      regionCold: 'It’s cold, so dress warmly. Mountain roads and trails may be icy 🧊',
+      hikeNote: 'This app can’t tell whether trails are closed. Check official notices, such as Hallasan National Park’s, before you go.',
+      ferryNote: 'This app can’t tell whether ferries are running. Check with the terminal or ferry operator before you go.',
+      indoorPicks: (list: string) => `Places with indoor areas: ${list}. Some also have outdoor sections, so dress for the weather.`,
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `The windiest beach is ${p.spot} at ${p.wind}m/s (${p.verdict}).`,
       coastCalm: (p: { spot: string; wind: number }) => `The calmest beach is ${p.spot} (${p.wind}m/s).`,

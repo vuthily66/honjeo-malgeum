@@ -9,23 +9,22 @@
  *
  * 2) 국가교통정보센터(ITS) CCTV 오픈API — cctvInfo (ITS_CCTV_API_KEY)
  *
- * 키가 없거나 호출이 실패하면 getJejuWeatherSnapshot()이 시뮬레이션 데이터로 자동 폴백합니다.
+ * 키가 없거나 호출이 실패하면 getJejuWeatherSnapshot()이 오류 이유를 돌려주고, 화면은 날씨 대신 안내를 보여 줍니다.
  * 브라우저는 같은 출처의 중계 주소(/api/kma, /api/its)만 부르고, 인증키는 서버(server/apiProxy.mjs)가 붙입니다.
  * 그래서 키는 빌드 결과(JS)에도, 브라우저가 보내는 주소에도 들어가지 않습니다.
  */
 import type {
-  DataMode,
   DerivedWeather,
   KmaGrid,
   PrecipType,
   RegionId,
   SkyState,
   WeatherReading,
+  WeatherResult,
   WeatherSnapshot,
 } from '../types/weather';
 import { REGIONS, spotsOf } from '../data/jeju';
 import { JEJU_CCTVS, JEJU_CCTV_PAGE, jejuCctvUrl } from '../data/jejuCctv';
-import { buildSimulationSnapshot } from '../data/simulation';
 import { deriveWeather } from '../lib/weatherLogic';
 import { floorToHour, pad2 } from '../lib/format';
 import { apiStatusReady } from './apiStatus';
@@ -436,19 +435,16 @@ async function withRetry<T>(task: () => Promise<T>, retries = 1): Promise<T> {
   }
 }
 
-/* ───────────────────────── 화면용 스냅샷 (자동 폴백) ───────────────────────── */
+/* ───────────────────────── 화면용 스냅샷 ───────────────────────── */
 
 /**
- * 화면 전체에 쓰는 6개 권역 날씨.
- * - scenarioA / scenarioB: 시뮬레이션
- * - live: 기상청 API. 키가 없거나 한 권역이라도 실패하면 시나리오 A 시뮬레이션으로 폴백(fallbackReason 포함)
+ * 화면 전체에 쓰는 6개 권역 날씨 (기상청 API).
+ * 키가 없거나 한 권역이라도 실패하면 예시 날씨로 바꾸지 않고 { ok: false, error }를 돌려줍니다.
  * 이 함수는 예외를 던지지 않습니다.
  */
-export async function getJejuWeatherSnapshot(mode: DataMode, now: Date = new Date()): Promise<WeatherSnapshot> {
-  if (mode === 'scenarioA') return buildSimulationSnapshot('A', now);
-  if (mode === 'scenarioB') return buildSimulationSnapshot('B', now);
+export async function getJejuWeatherSnapshot(now: Date = new Date()): Promise<WeatherResult> {
   if (!(await apiStatusReady).kma) {
-    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: '서버에 KMA_API_KEY가 설정되지 않았어요', fallbackCode: 'NO_KEY' };
+    return { ok: false, error: { code: 'NO_KEY', reason: '서버에 KMA_API_KEY가 설정되지 않았어요' } };
   }
 
   try {
@@ -465,15 +461,15 @@ export async function getJejuWeatherSnapshot(mode: DataMode, now: Date = new Dat
         .map(([, weather]) => weather.observedAt)
         .sort()
         .at(-1) ?? floorToHour(now).toISOString();
-    return { mode: 'live', source: 'kma', scenario: null, regions, spots: null, observedAt, fetchedAt: now.toISOString() };
+    return { ok: true, snapshot: { source: 'kma', regions, spots: null, observedAt, fetchedAt: now.toISOString() } };
   } catch (error) {
-    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: describeApiError(error), fallbackCode: apiErrorCode(error) };
+    return { ok: false, error: { code: apiErrorCode(error), reason: describeApiError(error) } };
   }
 }
 
 /**
  * 선택한 권역의 관광지별 날씨.
- * 실시간 모드에서는 관광지마다 자기 격자를 조회하고(같은 격자는 캐시 공유),
+ * 관광지마다 자기 격자를 조회하고(같은 격자는 캐시 공유),
  * 실패한 관광지는 권역 대표 관측값으로 대신 표시합니다(approximate: true). 예외를 던지지 않습니다.
  */
 export async function fetchSpotsWeather(
@@ -482,14 +478,6 @@ export async function fetchSpotsWeather(
 ): Promise<Record<string, DerivedWeather>> {
   const spots = spotsOf(regionId);
   const result: Record<string, DerivedWeather> = {};
-
-  if (snapshot.source === 'simulation') {
-    for (const spot of spots) {
-      const weather = snapshot.spots?.[spot.id];
-      result[spot.id] = weather ?? { ...snapshot.regions[regionId], approximate: true };
-    }
-    return result;
-  }
 
   const settled = await Promise.allSettled(
     spots.map((spot) => {

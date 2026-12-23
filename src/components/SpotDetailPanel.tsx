@@ -125,14 +125,7 @@ export function SpotDetailPanel({
             <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">
               {t.common.observedAt(formatObservedAt(snapshot.observedAt))}
             </span>
-            <span
-              className={cn(
-                'rounded-full px-2.5 py-1 font-bold',
-                snapshot.source === 'kma' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800',
-              )}
-            >
-              {snapshot.source === 'kma' ? t.detail.sourceKma : t.detail.sourceSim}
-            </span>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">{t.detail.sourceKma}</span>
           </div>
         </div>
 

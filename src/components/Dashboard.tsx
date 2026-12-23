@@ -5,7 +5,7 @@ import { locateRegion } from '../data/jejuGeo';
 import type { JejuCctv } from '../data/jejuCctv';
 import { haversineKm } from '../services/weatherApi';
 import { isNightAt, pickDefaultCurrentRegion, planEscape } from '../lib/weatherLogic';
-import { kstMonth, round1 } from '../lib/format';
+import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { useNow } from '../hooks/useNow';
@@ -79,7 +79,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   const { t, place } = useI18n();
   const now = useNow(60_000);
   const night = isNightAt(now);
-  const month = kstMonth(now);
 
   // 직접 고른 ‘현재 위치’는 고를 당시의 GPS 권역(under)과 함께 기억: GPS 권역이 바뀌면 GPS가 우선
   const [pickedCurrent, setPickedCurrent] = useState<{ id: RegionId; under: RegionId | null } | null>(null);
@@ -262,11 +261,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
     <BookingContext value={bookingApi}>
       <InstallCard hiddenOnMobile={tab !== 'home'} />
 
-      {/* 날씨가 실제와 다를 때: 지금 하늘을 바로 제보해 추천을 바로잡기 · 보정 중인 내용 */}
-      <div className={onTab('home')}>
-        <AccuracyBar snapshot={snapshot} regionId={currentId} myReports={myReports} now={now} onToast={setToast} />
-      </div>
-
       <div className={onTab('home')}>
         <HomeIntro
           snapshot={snapshot}
@@ -298,6 +292,11 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
           onShowSpots={showRegion}
           onOpenCctv={openRegionCctv}
         />
+      </div>
+
+      {/* 날씨가 실제와 다를 때: 지금 하늘을 바로 제보해 추천을 바로잡기 · 보정 중인 내용 (추천을 본 다음에) */}
+      <div className={onTab('home')}>
+        <AccuracyBar snapshot={snapshot} regionId={currentId} myReports={myReports} now={now} onToast={setToast} />
       </div>
 
       {tripMode === 'day' && (
@@ -427,9 +426,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
         <CctvModal
           key={cctvTarget.key}
           target={cctvTarget}
-          source={snapshot.source}
-          month={month}
-          night={night}
           onClose={closeCctv}
         />
       )}
