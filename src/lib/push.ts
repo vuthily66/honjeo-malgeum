@@ -1,7 +1,7 @@
 import type { Lang } from '../i18n/types';
 import { JEJU_REGION_GRID, latLngToKmaGrid } from '../services/weatherApi';
 import { DEMO } from './demo';
-import { parseFavorite, type AlertSettings, type FavoriteKey } from './favorites';
+import { parseFavorite, saveAlertSettings, type AlertSettings, type FavoriteKey } from './favorites';
 import { VAPID_PUBLIC_KEY } from './pushKey';
 import { daySpot, nightSpot } from './search';
 
@@ -115,4 +115,16 @@ export function syncPush(request: PushRequest): Promise<void> {
   const next = queue.then(() => (wanted ? save(request) : remove(!settings.push)));
   queue = next.catch(() => undefined);
   return next;
+}
+
+/** 서버 알림 켜기 (권한을 허용받은 뒤). 잘 켜지면 null, 아니면 문의할 때 쓸 짧은 오류 이름 */
+export async function turnOnPush({ settings, ...rest }: Omit<PushRequest, 'settings'> & { settings: AlertSettings }): Promise<string | null> {
+  try {
+    await syncPush({ settings: { ...settings, push: true }, ...rest });
+    saveAlertSettings({ push: true });
+    return null;
+  } catch (error) {
+    console.warn('서버 알림을 켜지 못했어요', error);
+    return error instanceof Error ? (error.name === 'Error' ? error.message : error.name) : '';
+  }
 }

@@ -6,7 +6,8 @@ import { parseFavorite, saveAlertSettings, useAlertRecords, useAlertSettings, us
 import type { ChangeKind } from '../lib/weatherAlerts';
 import type { PlaceChange } from '../hooks/useWeatherAlerts';
 import { installPlatform } from '../lib/pwa';
-import { PUSH_ENABLED, pushAvailable, pushPlaces, syncPush } from '../lib/push';
+import { PUSH_ENABLED, pushAvailable, pushPlaces, turnOnPush } from '../lib/push';
+import { stopAsking } from '../lib/alertAsk';
 import { askNotifyPermission, notifyPermission } from '../lib/notify';
 import { formatObservedAt } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -74,6 +75,11 @@ export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }:
   const [listed] = useState(favorites);
   const [permission, setPermission] = useState(notifyPermission);
 
+  const toggleAlerts = (on: boolean) => {
+    if (!on) stopAsking();
+    saveAlertSettings({ on });
+  };
+
   const toggleSystem = async (next: boolean) => {
     if (!next) return saveAlertSettings({ system: false });
     const result = await askNotifyPermission();
@@ -86,20 +92,17 @@ export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }:
   const [pushError, setPushError] = useState('');
   const togglePush = async (next: boolean) => {
     setPush('idle');
-    if (!next) return saveAlertSettings({ push: false }); // 서버에서 지우는 일은 usePushSync가
+    if (!next) {
+      stopAsking();
+      return saveAlertSettings({ push: false }); // 서버에서 지우는 일은 usePushSync가
+    }
     const result = await askNotifyPermission();
     setPermission(result);
     if (result !== 'granted') return setPush('dismissed');
     setPush('saving');
-    try {
-      await syncPush({ settings: { ...settings, push: true }, lang, places: pushPlaces(favorites, (key) => favoriteName(key, place)) });
-      saveAlertSettings({ push: true });
-      setPush('idle');
-    } catch (error) {
-      console.warn('서버 알림을 켜지 못했어요', error);
-      setPushError(error instanceof Error ? (error.name === 'Error' ? error.message : error.name) : '');
-      setPush('failed');
-    }
+    const error = await turnOnPush({ settings, lang, places: pushPlaces(favorites, (key) => favoriteName(key, place)) });
+    setPushError(error ?? '');
+    setPush(error === null ? 'idle' : 'failed');
   };
   const pushOn = settings.push && permission === 'granted' && pushAvailable();
   // 카카오톡 등 앱 안의 브라우저는 알림을 지원하지 않음
@@ -140,7 +143,7 @@ export function FavoritesSheet({ night, weatherOf, onOpen, onClose, onExample }:
       )}
 
       <section aria-label={t.alert.title} className="mx-2 mt-3 rounded-2xl bg-sky-50 p-3 ring-1 ring-sky-100">
-        <Switch label={t.alert.title} hint={t.alert.hint} checked={settings.on} onChange={(on) => saveAlertSettings({ on })} strong />
+        <Switch label={t.alert.title} hint={t.alert.hint} checked={settings.on} onChange={toggleAlerts} strong />
         {settings.on && (
           <div className="mt-1 border-t border-sky-100 pt-1">
             <Switch label={t.alert.better} hint={t.alert.betterHint} checked={settings.better} onChange={(better) => saveAlertSettings({ better })} />
