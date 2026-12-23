@@ -39,6 +39,7 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
       verdict={{ label: `${SUITABILITY_EMOJI[assessment.level]} ${suitabilityText(assessment, t)}`, chip: SUITABILITY_STYLES[assessment.level].badge }}
       favorite={`day:${spot.id}`}
       name={text.name}
+      korean={place.korean.spot(spot.id)}
       description={text.description}
       actions={
         <SpotActions target={target}>

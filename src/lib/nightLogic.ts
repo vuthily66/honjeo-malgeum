@@ -1,6 +1,7 @@
 import type { DerivedWeather, RegionId, SpotAssessment } from '../types/weather';
 import type { Spot } from '../data/jeju';
 import { NIGHT_SPOTS, type NightHours, type NightSpot } from '../data/nightSpots';
+import { spotInfo } from '../data/spotInfo';
 import { toKst } from './format';
 import { assessSpot, isNightAt } from './weatherLogic';
 
@@ -56,6 +57,13 @@ export function openState(hours: NightHours | null, now: Date): OpenState {
   // 새벽(05시 전)은 ‘오늘 영업 종료’로, 그 뒤 여는 시각 전은 ‘영업 전’으로
   if (minute < open && minute >= 5 * 60) return { status: 'beforeOpen', at: hours.open };
   return { status: 'closed' };
+}
+
+/** 낮 관광지의 지금 운영 상태 (매주 쉬는 요일 포함) */
+export function dayOpenState(spotId: string, now: Date): OpenState {
+  const { hours, closedWeekday } = spotInfo(spotId);
+  if (closedWeekday === toKst(now).getUTCDay()) return { status: 'closed' };
+  return openState(hours ?? null, now);
 }
 
 /** 밤에도 갈 수 있는 낮 관광지 → 같은 곳의 야간 정보(운영 시간) */

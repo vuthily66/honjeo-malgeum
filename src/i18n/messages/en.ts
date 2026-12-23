@@ -1,3 +1,4 @@
+import { localSpotTexts } from '../../data/localSpots';
 import type { Messages } from './ko';
 
 export const en: Messages = {
@@ -226,6 +227,8 @@ export const en: Messages = {
     /** 영상 상태 (live는 실제로 재생 중일 때만) */
     state: { connecting: 'Connecting', live: 'LIVE', paused: 'Paused', off: 'Offline' },
     nowClock: 'Now',
+    fullScreen: 'View full screen',
+    exitFullScreen: 'Exit full screen',
     timeNote: 'The video carries no capture time, so its delay is unknown.',
     weatherFor: (name: string) => `Weather for: ${name}`,
     loadingIts: 'Looking for nearby road CCTV…',
@@ -669,6 +672,30 @@ export const en: Messages = {
     creditsIntro: 'Photos are freely licensed images from Wikimedia Commons, resized for the app. Tap a photo to see the original and its license.',
   },
 
+  courses: {
+    title: (region) => `${region}: courses for this weather`,
+    plainTitle: (region) => `${region}: suggested courses`,
+    why: {
+      clear: 'Clear with light wind: great for coast roads and oreums',
+      cloudy: 'Cloudy or possible rain, so here are forest and indoor courses',
+      windy: 'Strong sea wind, so here are forest and indoor courses',
+      rain: 'Rain or snow, so here are indoor courses',
+      dark: 'The sun has set. These are daytime courses, so check the weather again before you go',
+      unknown: 'No weather data right now. Check the weather before you go',
+    },
+    kinds: {
+      drive: 'Coast road drive',
+      run: 'Seaside run or walk',
+      oreum: 'Oreum outing',
+      camellia: 'Camellia outing',
+      forest: 'Forest walk',
+      indoor: 'Indoor outing',
+    },
+    stay: (time) => `Visits ${time} · driving not included`,
+    route: 'View course in KakaoMap',
+    daySpots: 'Places for the daytime',
+  },
+
   /** 통합 검색 */
   search: {
     placeholder: 'Yongduam, Aewol, #oreum',
@@ -697,6 +724,8 @@ export const en: Messages = {
       stars: 'Stargazing',
       free: 'Free entry',
       haenyeoFood: 'Haenyeo food',
+      coastRoad: 'Coast road',
+      hiddenOreum: 'Hidden oreum',
     },
   },
 
@@ -959,6 +988,7 @@ export const en: Messages = {
       hallasan: { name: 'Hallasan·Highlands', direction: 'Central highlands', description: 'Eorimok · Yeongsil · 1100 Highland' },
     },
     spots: {
+      ...localSpotTexts('en'),
       yongduam: {
         name: 'Yongduam Rock',
         description: 'Coastal lava rock shaped like a dragon rising to the sky · 10 min from the airport',

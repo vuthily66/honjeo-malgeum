@@ -5,7 +5,7 @@ import { spotInfo } from '../data/spotInfo';
 import { haversineKm } from '../services/weatherApi';
 import type { AssistantContext, AssistantReply } from './assistant';
 import { dayTarget, nightTarget, type BookTarget } from './booking';
-import { NIGHT_WIND_WARN, assessVisit, isGoodNow, openState, rankNightSpots, type OpenState } from './nightLogic';
+import { NIGHT_WIND_WARN, assessVisit, dayOpenState, isGoodNow, openState, rankNightSpots, type OpenState } from './nightLogic';
 import { kakaoSearchUrl } from './search';
 import { SUITABILITY_RANK, isNightAt } from './weatherLogic';
 
@@ -73,10 +73,9 @@ function candidates({ snapshot, currentId, spotWeather, now = new Date() }: Assi
   return SPOTS.flatMap((spot) => {
     const weather = spotWeather(spot.id);
     const minutes = driveMinutes(currentId, spot.regionId);
-    const hours = spotInfo(spot.id).hours ?? null;
-    const open = openState(hours, now);
+    const open = dayOpenState(spot.id, now);
     const target = dayTarget(spot, weather);
-    if (!canEnter(open) || !canEnter(openState(hours, arriveAt(minutes)))) return [];
+    if (!canEnter(open) || !canEnter(dayOpenState(spot.id, arriveAt(minutes)))) return [];
     // 도착하면 해가 진 뒤인 곳도 뺌
     if (assessVisit(spot, weather, arriveAt(minutes)).level === 'dark') return [];
     const assessment = assessVisit(spot, weather, now);
@@ -173,7 +172,7 @@ export function answerNearby({ currentId, now, position, weather }: NearbyContex
       }))
     : SPOTS.map((spot) => ({
         spot,
-        open: openState(spotInfo(spot.id).hours ?? null, now),
+        open: dayOpenState(spot.id, now),
         target: weather && dayTarget(spot, weather.spotWeather(spot.id)),
         assessment: weather && assessVisit(spot, weather.spotWeather(spot.id), now),
       }));

@@ -1,3 +1,4 @@
+import { PlaceName } from './PlaceName';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { DerivedWeather } from '../types/weather';
@@ -15,7 +16,7 @@ import { WeatherIcon } from './WeatherIcon';
 const CHIP = 'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold';
 
 interface SpotCardFrameProps {
-  photo: Photo;
+  photo: Pick<Photo, 'src'>;
   /** 사진 위에 덮는 밤 그늘 */
   photoShade?: string;
   category: { icon: LucideIcon; label: string; chip: string };
@@ -26,6 +27,8 @@ interface SpotCardFrameProps {
   /** 찜 버튼 (사진 오른쪽 아래) */
   favorite: FavoriteKey;
   name: string;
+  /** 한국어 원래 이름 (외국어 화면) */
+  korean?: string;
   /** 이름 아래 한 줄: 권역 · 운영 시간 */
   subtitle?: ReactNode;
   description: string;
@@ -36,7 +39,7 @@ interface SpotCardFrameProps {
 }
 
 /** 관광지 카드의 공통 틀 (낮 · 밤 · 날씨 없음이 같은 모양) */
-export function SpotCardFrame({ photo, photoShade, category, badge, verdict, favorite, name, subtitle, description, dimmed = false, actions, children }: SpotCardFrameProps) {
+export function SpotCardFrame({ photo, photoShade, category, badge, verdict, favorite, name, korean = '', subtitle, description, dimmed = false, actions, children }: SpotCardFrameProps) {
   const CategoryIcon = category.icon;
   const BadgeIcon = badge?.icon;
   return (
@@ -66,7 +69,9 @@ export function SpotCardFrame({ photo, photoShade, category, badge, verdict, fav
       </div>
       <div className="flex flex-1 flex-col gap-2.5 p-4">
         <div>
-          <h3 className="text-lg font-extrabold leading-snug text-slate-900">{name}</h3>
+          <h3 className="text-lg font-extrabold leading-snug text-slate-900">
+            <PlaceName name={name} korean={korean} />
+          </h3>
           {subtitle && <p className="mt-0.5 text-xs font-semibold text-slate-500">{subtitle}</p>}
           <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-slate-600">{description}</p>
         </div>

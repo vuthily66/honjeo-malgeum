@@ -11,6 +11,7 @@ const keys = (query) => searchPlaces(query).hits.map((hit) => `${hit.kind}:${hit
 
 test('관광지 이름은 맨 위에 나온다 (6개 언어)', () => {
   assert.equal(keys('용두암')[0], 'day:yongduam');
+  assert.deepEqual(keys('쇠소깍'), ['day:soesokkak']);
   for (const { places } of Object.values(MESSAGES)) assert.equal(keys(places.spots.yongduam.name)[0], 'day:yongduam');
 });
 
@@ -23,8 +24,10 @@ test('지역 이름은 지역과 그 지역 관광지를 함께 찾는다', () =
 });
 
 test('해시태그로 찾는다', () => {
-  assert.deepEqual(keys('#오름').sort(), ['day:geum-oreum', 'day:saebyeol-oreum', 'day:seongsan-ilchulbong', 'day:yeongsil']);
-  assert.deepEqual(keys('#동백'), ['day:camellia-hill', 'day:hueree']);
+  const oreums = keys('#오름');
+  for (const id of ['geum-oreum', 'saebyeol-oreum', 'seongsan-ilchulbong', 'yeongsil', 'ttarabi']) assert.ok(oreums.includes(`day:${id}`), id);
+  assert.ok(!oreums.includes('day:hyeopjae'));
+  assert.deepEqual(keys('#동백').sort(), ['day:camellia-hill', 'day:dongbaek-dongsan', 'day:hueree', 'day:sinheung-camellia', 'day:wimi-camellia']);
   assert.ok(keys('#실내추천').includes('day:dongmun-market') && keys('#실내추천').includes('night:olle-market'));
   assert.ok(keys('동백').includes('day:hueree'), '# 없이도 찾음');
 });
@@ -33,18 +36,21 @@ test('모든 태그 이름표는 6개 언어에서 결과나 안내가 있다', 
   for (const { search } of Object.values(MESSAGES)) {
     for (const id of TAG_IDS) {
       const result = searchPlaces(`#${search.tags[id]}`);
-      assert.ok(id === 'haenyeoFood' ? result.noData === id : result.hits.length > 0, `${id}: ${search.tags[id]}`);
+      assert.ok(result.hits.length > 0 && result.noData === null, `${id}: ${search.tags[id]}`);
     }
   }
 });
 
-test('식당은 앱에 자료가 없다고 알리고 지어내지 않는다', () => {
-  assert.deepEqual(searchPlaces('#해녀식당'), { hits: [], noData: 'haenyeoFood' });
+test('해녀 식당은 앱에 있는 곳을 보여 주고 카카오맵 검색도 함께 안내한다', () => {
+  const found = searchPlaces('#해녀식당');
+  assert.equal(found.more, true);
+  assert.deepEqual(found.hits.map((hit) => hit.id).sort(), ['bomok-haenyeo', 'okdom-village', 'pyoseon-haenyeo', 'siheung-haenyeo']);
+  assert.ok(!keys('#무료').includes('day:siheung-haenyeo'), '식당은 무료 입장이 아님');
   assert.equal(decodeURIComponent(kakaoSearchUrl('#해녀식당').split('/').pop()), '제주 해녀식당');
 });
 
 test('여러 낱말은 모두 맞는 곳만', () => {
-  assert.deepEqual(keys('애월 #오름').sort(), ['day:geum-oreum', 'day:saebyeol-oreum']);
+  assert.deepEqual(keys('애월 #오름').sort(), ['day:geum-oreum', 'day:jeoji', 'day:jeongmul', 'day:saebyeol-oreum', 'day:suwolbong']);
   assert.deepEqual(keys('#오름 #동백'), []);
   assert.deepEqual(keys('  '), []);
   assert.deepEqual(keys('#'), []);
@@ -67,4 +73,13 @@ test('찜한 곳의 날씨 변화를 알아챈다', () => {
 test('너무 오래된 기록이나 더 옛날 관측과는 비교하지 않는다', () => {
   assert.equal(run(weather('rain', '03'), weather('clear', '10')), null);
   assert.equal(run(weather('rain', '05'), weather('clear', '04')), null);
+});
+
+test('화면에 보이는 ‘번역 이름 (한국어 이름)’을 붙여 넣거나 한국어로만 쳐도 찾는다', () => {
+  for (const { places } of Object.values(MESSAGES)) {
+    const name = places.spots['seongsan-ilchulbong'].name;
+    assert.equal(keys(`${name} (성산일출봉)`)[0], 'day:seongsan-ilchulbong', name);
+    assert.equal(keys(`${name}（성산일출봉）`)[0], 'day:seongsan-ilchulbong', name);
+  }
+  assert.equal(keys('성산일출봉')[0], 'day:seongsan-ilchulbong');
 });

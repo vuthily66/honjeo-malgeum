@@ -1,3 +1,4 @@
+import { PlaceName } from './PlaceName';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Car, CloudOff, Flame, Navigation2, PartyPopper, Sun } from 'lucide-react';
 import type { DerivedWeather, RegionId } from '../types/weather';
@@ -568,7 +569,9 @@ export function JejuMap({
           >
             <span className="hidden max-w-[9rem] items-center gap-1 font-extrabold text-[#fcd34d] sm:flex">
               <Sun aria-hidden className="size-3 shrink-0" />
-              <span className="truncate">{place.spotName(sunnyRoute.spot.id)}</span>
+              <span className="min-w-0">
+                <PlaceName name={place.spot(sunnyRoute.spot.id).name} korean={place.korean.spot(sunnyRoute.spot.id)} className="text-2xs text-inherit! opacity-80" />
+              </span>
             </span>
             <span className="flex items-center gap-1 tabular-nums">
               {round1(sunnyRoute.km)}km · <Car aria-hidden className="size-3" />
@@ -796,8 +799,9 @@ const boxStyle = (box: Box): CSSProperties => ({
 function RegionPin({ region, weather, selected, isCurrent, isRecommended, night, nightTrip, onSelect, onHover }: RegionPinProps) {
   const slot = REGION_SLOTS[region.id];
   const { t, place } = useI18n();
-  const name = place.regionName(region.id);
-  const label = pinLabel(name, weather, t);
+  const name = place.region(region.id).name;
+  const korean = place.korean.region(region.id);
+  const label = pinLabel(place.regionName(region.id), weather, t);
 
   const tag = isCurrent ? (
     <AlertPill label={stripEmoji(t.map.pinCurrent)} />
@@ -876,12 +880,17 @@ function RegionPin({ region, weather, selected, isCurrent, isRecommended, night,
       <span
         aria-hidden
         className={cn(
-          'pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center whitespace-nowrap rounded-full px-[1cqw] text-[max(10px,2.3cqw)] font-extrabold shadow-sm ring-1 backdrop-blur-md',
+          'pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center whitespace-nowrap rounded-[2.4cqw] px-[1cqw] leading-tight text-[max(10px,2.3cqw)] font-extrabold shadow-sm ring-1 backdrop-blur-md',
           nightTrip ? 'bg-[#0f172a]/90 text-[#e2e8f0] ring-[#ffffff]/20' : 'bg-[#f8fbff]/95 text-[#1e293b] ring-[#ffffff]',
         )}
         style={boxStyle(slot.label)}
       >
         {name}
+        {korean && (
+                    <span lang="ko" className="hidden text-[max(9px,1.8cqw)] font-semibold opacity-75 @lg:block">
+            {korean}
+          </span>
+        )}
       </span>
     </>
   );

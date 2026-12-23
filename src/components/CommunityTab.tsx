@@ -1,3 +1,4 @@
+import { RegionLabel } from './PlaceName';
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Cloud, CloudRain, Flag, Gift, Heart, MessagesSquare, Sun, Trash2, Wind, type LucideIcon } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
@@ -196,7 +197,9 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
                   )}
                 >
                   <span className="flex items-center justify-between gap-1">
-                    <span className="truncate text-sm font-extrabold text-slate-900">{place.regionName(region.id)}</span>
+                    <span className="min-w-0 text-sm font-extrabold leading-tight text-slate-900 [overflow-wrap:anywhere]">
+                      <RegionLabel id={region.id} className="text-2xs" />
+                    </span>
                     {weather && <WeatherIcon weather={weather} night={night} className="size-5 shrink-0" />}
                   </span>
                   <span className="truncate text-2xs text-slate-500">{weather ? t.community.official(conditionLabel(weather, t)) : t.data.none}</span>

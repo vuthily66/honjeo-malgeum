@@ -1,3 +1,4 @@
+import { RegionLabel } from './PlaceName';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowRight, Car, ChevronDown, Umbrella } from 'lucide-react';
 import type { DerivedWeather, RegionId, SpotAssessment, SpotCategory, WeatherSnapshot } from '../types/weather';
@@ -5,6 +6,7 @@ import { REGIONS, driveMinutes, spotsOf, type Spot } from '../data/jeju';
 import { SUITABILITY_RANK } from '../lib/weatherLogic';
 import type { Recommendation } from '../lib/recommend';
 import { assessVisit } from '../lib/nightLogic';
+import { mixKinds, spotKind } from '../lib/variety';
 import { CATEGORY_STYLES, SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
 import { arrivalClock, kstMonth, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -16,6 +18,8 @@ import { WeatherIcon } from './WeatherIcon';
 
 type Filter = 'all' | SpotCategory;
 const CATEGORIES: readonly SpotCategory[] = ['해변', '오름', '숲길', '실내/전시'];
+/** 처음에 보여 주는 카드 수 (나머지는 ‘더 보기’) */
+const FIRST = 6;
 const FILTERS: readonly Filter[] = ['all', ...CATEGORIES];
 
 interface SpotEntry {
@@ -52,6 +56,8 @@ export function SpotDetailPanel({
   const { t, place } = useI18n();
   const [filter, setFilter] = useState<Filter>('all');
   const [sortBySuitability, setSortBySuitability] = useState(true);
+  /** ‘더 보기’를 누른 권역 (권역을 바꾸면 다시 접힘) */
+  const [expandedId, setExpandedId] = useState<RegionId | null>(null);
 
   // 다른 화면에서 고른 지역도 위쪽 지역 탭에서 바로 보이게 (숨은 탭에서는 너비가 0이라, 보이게 될 때도 맞춤)
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -80,10 +86,12 @@ export function SpotDetailPanel({
       if (weather) entries.push({ spot, weather, assessment: assessVisit(spot, weather, now) });
     }
   }
-  const visible = entries.filter((entry) => filter === 'all' || entry.spot.category === filter);
-  if (sortBySuitability) {
-    visible.sort((a, b) => SUITABILITY_RANK[a.assessment.level] - SUITABILITY_RANK[b.assessment.level]);
-  }
+  const rankOf = (entry: SpotEntry) => (sortBySuitability ? SUITABILITY_RANK[entry.assessment.level] : 0);
+  const matching = entries.filter((entry) => filter === 'all' || entry.spot.category === filter).sort((a, b) => rankOf(a) - rankOf(b));
+  // 같은 적합도 안에서는 해변 · 오름 · 숲길 · 실내를 번갈아
+  const all = mixKinds(matching, rankOf, (entry) => spotKind(entry.spot));
+  const expanded = expandedId === regionId;
+  const visible = expanded ? all : all.slice(0, FIRST);
   const showSkeleton = loading || !spots;
 
   return (
@@ -104,7 +112,9 @@ export function SpotDetailPanel({
                 )}
               >
                 <span aria-hidden className={cn('size-2 rounded-full', TONE_STYLES[snapshot.regions[item.id].tone].dot)} />
-                {place.regionName(item.id)}
+                <span className="text-left">
+                  <RegionLabel id={item.id} className="text-2xs text-inherit! opacity-80" />
+                </span>
               </button>
             );
           })}
@@ -112,6 +122,7 @@ export function SpotDetailPanel({
 
         <h2 id="detail-title" className="mt-4 text-xl font-extrabold text-slate-900">
           {region.name} <span className="text-sm font-semibold text-slate-500">{region.direction}</span>
+          {place.korean.region(regionId) && <span lang="ko" className="block text-sm font-medium text-slate-500">{place.korean.region(regionId)}</span>}
         </h2>
         <RegionStatus
           regionId={regionId}
@@ -176,7 +187,7 @@ export function SpotDetailPanel({
           {showSkeleton ? (
             <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <p className="sr-only">{t.detail.loading}</p>
-              {regionSpots.map((spot, i) => (
+              {regionSpots.slice(0, FIRST).map((spot, i) => (
                 <div key={spot.id} className={cn('h-[27rem] animate-pulse rounded-2xl bg-slate-100', i > 0 && 'hidden sm:block')} />
               ))}
             </div>
@@ -193,7 +204,7 @@ export function SpotDetailPanel({
             </div>
           ) : (
             <Swipe
-              key={`${regionId}-${filter}-${sortBySuitability}`}
+              key={`${regionId}-${filter}-${sortBySuitability}-${expanded}`}
               label={region.name}
               itemClass="w-[88%]"
               bleed="-mx-4 px-4 scroll-px-4"
@@ -214,6 +225,18 @@ export function SpotDetailPanel({
             </Swipe>
           )}
         </div>
+
+        {!showSkeleton && all.length > FIRST && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpandedId(expanded ? null : regionId)}
+            className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] border-sky-300 bg-white px-4 py-2.5 text-sm font-bold text-sky-700 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:mx-auto sm:w-auto sm:px-8"
+          >
+            {expanded ? t.home.showLess : `${t.home.showMore} (+${all.length - FIRST})`}
+            <ChevronDown aria-hidden className={cn('size-4 transition', expanded && 'rotate-180')} />
+          </button>
+        )}
 
         <details className="group mt-3 text-xs text-slate-600">
           <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-1 rounded font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 [&::-webkit-details-marker]:hidden">

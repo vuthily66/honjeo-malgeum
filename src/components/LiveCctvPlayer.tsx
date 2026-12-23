@@ -163,6 +163,8 @@ export function LiveCctvPlayer({ cctv, onStateChange, className }: LiveCctvPlaye
         autoPlay
         playsInline
         controls={playing}
+        // 전체 화면은 날씨 띠까지 함께 커지는 CCTV 창의 버튼으로 엽니다 (지원하지 않는 iPhone은 기본 버튼 그대로)
+        controlsList={document.fullscreenEnabled ? 'nofullscreen' : undefined}
         onLoadedMetadata={() => setPlaying(true)}
         onPlaying={() => setStream('live')}
         onWaiting={() => setStream('connecting')}
@@ -170,10 +172,10 @@ export function LiveCctvPlayer({ cctv, onStateChange, className }: LiveCctvPlaye
         onError={kind === 'video' ? () => setError('videoFailed') : undefined}
       />
       {!playing && (
-        <div role="status" className="absolute inset-0 grid place-items-center bg-slate-900 p-6 text-center text-slate-200">
+        <div role="status" className="absolute inset-0 grid place-items-center bg-slate-900 px-4 pb-[4.75rem] pt-9 text-center text-slate-200">
           <div>
-            <LoaderCircle aria-hidden className="mx-auto size-7 animate-spin text-slate-400" />
-            <p className="mt-3 text-sm font-semibold">{t.player.connecting}</p>
+            <LoaderCircle aria-hidden className="mx-auto size-5 animate-spin sm:size-7 text-slate-400" />
+            <p className="mt-1.5 text-xs font-semibold leading-snug sm:mt-3 sm:text-sm">{t.player.connecting}</p>
           </div>
         </div>
       )}

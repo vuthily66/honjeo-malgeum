@@ -64,7 +64,7 @@ function Alternatives({ outlook }: { outlook: SpotOutlook }) {
             className="w-full rounded-xl bg-white px-3 py-2 text-left ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
           >
             <span className="block text-sm font-extrabold text-slate-900">
-              {alternativeName(item, place)} <span className="text-xs font-semibold text-slate-600">{place.regionName(item.regionId)}</span>
+              {alternativeName(item, place)} <span className="text-xs font-semibold text-slate-600">{place.region(item.regionId).name}</span>
             </span>
             <span className="block text-xs leading-snug text-slate-600">{alternativeReason(item, t, booking.now)}</span>
           </button>

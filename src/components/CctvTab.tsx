@@ -1,3 +1,4 @@
+import { PlaceName, RegionLabel } from './PlaceName';
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
@@ -48,7 +49,7 @@ export function CctvTab({ snapshot, night, currentId, position, onOpen }: CctvTa
                 active ? 'bg-sky-600 text-white ring-sky-600' : 'bg-white text-slate-700 ring-slate-200',
               )}
             >
-              {id === 'all' ? t.cctvTab.all : place.regionName(id)}
+              {id === 'all' ? t.cctvTab.all : <RegionLabel id={id} className="text-2xs text-inherit! opacity-80" />}
             </button>
           );
         })}
@@ -70,7 +71,9 @@ export function CctvTab({ snapshot, night, currentId, position, onOpen }: CctvTa
               >
                 <CctvPreview url={jejuCctvUrl(cam)} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">{name}</span>
+                  <span className="block font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">
+                    <PlaceName name={place.plain.cctv(cam.id, cam.name)} korean={place.korean.cctv(cam.id, cam.name)} />
+                  </span>
                   <span className="block text-xs leading-snug text-slate-600">
                     {cam.kind === '산간 적설감시' ? t.cctvTab.mountain : t.cctvTab.coast} · {km < 1 ? '<1' : Math.round(km)}km
                   </span>

@@ -55,7 +55,7 @@ const PHONETIC_ALIASES: Record<RegionId, string[]> = {
     'согвипхо', 'согвипо', 'согвипхо', 'согуипхо', 'чунмун', 'чунгмун', 'джунмун',
   ],
   'pyoseon-namwon': [
-    '표선', '남원', '표선면', '남원읍', '위미', '쇠소깍',
+    '표선', '남원', '표선면', '남원읍', '위미',
     'pyoseon', 'pyo seon', 'pyosun', 'namwon', 'nam won',
     'biểu thiện', 'bieu thien', 'pi-ô-xơn', 'pyô xơn', 'nam nguyên', 'nam uôn',
     '表善', '南元',

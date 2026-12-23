@@ -366,7 +366,7 @@ function answerNight(regionId: RegionId | undefined, wantsDry: boolean, { snapsh
         .map((pick, index) => {
           const status = openStatusText(openState(pick.spot.hours, now), t);
           const tag = pick.tags.length > 0 ? ` · ${pick.tags.map((tag) => t.night.tags[tag]).join(' · ')}` : '';
-          return `${index + 1}) ${pick.spot.name[place.lang]} (${place.regionName(pick.spot.regionId)}, ${hoursText(pick.spot.hours, t)} · ${status}${tag}) ${Math.round(pick.weather.temp)}°C`;
+          return `${index + 1}) ${place.nightName(pick.spot.id)} (${place.regionName(pick.spot.regionId)}, ${hoursText(pick.spot.hours, t)} · ${status}${tag}) ${Math.round(pick.weather.temp)}°C`;
         })
         .join(' / ');
       return raining ? t.chat.answers.nightRainPicks(list) : t.chat.answers.nightPicks(list);

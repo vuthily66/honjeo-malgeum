@@ -1,3 +1,4 @@
+import { RegionLabel } from './PlaceName';
 import type { RegionId } from '../types/weather';
 import { REGIONS, spotsOf, type Spot } from '../data/jeju';
 import { cn } from '../lib/cn';
@@ -33,7 +34,7 @@ export function SpotPlainList({ regionId, onSelectRegion, onOpenCctv }: SpotPlai
               id === regionId ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
             )}
           >
-            {place.regionName(id)}
+            <RegionLabel id={id} className="text-2xs opacity-90 text-inherit!" />
           </button>
         ))}
       </div>
@@ -53,6 +54,7 @@ export function SpotPlainList({ regionId, onSelectRegion, onOpenCctv }: SpotPlai
                 category={{ icon: category.icon, label: t.category[spot.category], chip: category.chip }}
                 favorite={`day:${spot.id}`}
                 name={text.name}
+                korean={place.korean.spot(spot.id)}
                 description={text.description}
                 actions={
                   <CardButtonRow>

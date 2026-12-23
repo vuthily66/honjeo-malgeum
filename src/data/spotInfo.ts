@@ -29,6 +29,10 @@ export interface SpotInfo {
   /** null이면 무료 입장 (티켓 예매 없음) */
   price: SpotPrice | null;
   amenities: readonly Amenity[];
+  /** 식당: ‘무료 입장’으로 보이지 않게 */
+  food?: true;
+  /** 매주 쉬는 요일 (0 일요일 ~ 6 토요일) */
+  closedWeekday?: number;
 }
 
 const free = null;
@@ -67,6 +71,57 @@ export const SPOT_INFO: Record<string, SpotInfo> = {
   'gosi-1100': { hours: null, minutes: 30, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
   ecoland: { hours: h('08:30', '17:30', '16:30'), minutes: 120, parking: 'free', price: p(16000, 13000, 11000, 15), amenities: ['parkingFree', 'stroller', 'wheelchair', 'restroom', 'cafe'] },
   seongpanak: { hours: h('06:00', '17:00', '12:00'), minutes: 480, parking: 'paid', price: free, amenities: ['parkingPaid', 'restroom'] },
+
+  /* ── 로컬 명소 (localSpots.ts) ── */
+  'wimi-camellia': { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree'] },
+  'sinheung-camellia': { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree'] },
+  soesokkak: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom', 'cafe'] },
+  'okdom-village': { hours: h('08:00', '21:00'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'indoor', 'restroom'], food: true },
+  'pyoseon-haenyeo': { hours: h('09:00', '20:00'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'indoor', 'restroom'], food: true },
+  ttarabi: { hours: null, minutes: 90, parking: 'free', price: free, amenities: ['parkingFree'] },
+  yeongjusan: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree'] },
+  iseungak: { hours: null, minutes: 90, parking: 'free', price: free, amenities: ['parkingFree'] },
+  boromwat: { hours: h('09:00', '18:00'), minutes: 60, parking: 'free', price: p(6000, 6000, 4000), amenities: ['parkingFree', 'restroom', 'cafe'] },
+  'bulgeun-oreum': { hours: h('09:00', '17:00', '16:00'), minutes: 90, parking: 'paid', price: p(1000, 600, 300), amenities: ['parkingPaid', 'restroom'] },
+  'jayeon-sarang': { hours: h('10:00', '17:00'), minutes: 60, parking: 'free', price: p(3000, 1000, 1000), amenities: ['parkingFree', 'indoor', 'restroom'] },
+  'haenyeo-museum': { hours: h('09:00', '18:00', '17:30'), minutes: 60, parking: 'free', price: p(1100, 500, 0), amenities: ['parkingFree', 'indoor', 'restroom'], closedWeekday: 1 },
+  manjanggul: { hours: h('09:00', '18:00', '17:00'), minutes: 60, parking: 'free', price: p(4000, 2000, 2000), amenities: ['parkingFree', 'indoor', 'restroom'] },
+  gimnyeong: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  'sehwa-beach': { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  hado: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  jimibong: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree'] },
+  darangswi: { hours: null, minutes: 90, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  'abu-oreum': { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree'] },
+  honinji: { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  'siheung-haenyeo': { hours: h('07:00', '20:00', '19:30'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'indoor', 'restroom'], food: true },
+  gwakji: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  geumneung: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  wollyeong: { hours: null, minutes: 30, parking: 'free', price: free, amenities: ['parkingFree'] },
+  sinchang: { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  suwolbong: { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree'] },
+  jeoji: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  jeongmul: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree'] },
+  hangpaduri: { hours: h('09:00', '18:00', '17:30'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  'jeju-modern-art': { hours: h('09:00', '18:00', '17:30'), minutes: 60, parking: 'free', price: p(2000, 1000, 500), amenities: ['parkingFree', 'indoor', 'restroom'], closedWeekday: 1 },
+  jeongbang: { hours: h('09:00', '17:10'), minutes: 40, parking: 'free', price: p(2000, 1000, 1000), amenities: ['parkingFree', 'restroom'] },
+  jejigi: { hours: null, minutes: 40, parking: 'none', price: free, amenities: [] },
+  'bomok-haenyeo': { hours: h('10:00', '20:00'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'indoor', 'restroom'], food: true },
+  gunsan: { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree'] },
+  'andeok-valley': { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  'sagye-coast': { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree'] },
+  songaksan: { hours: null, minutes: 90, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  chusa: { hours: h('09:00', '18:00', '17:30'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'indoor', 'restroom'], closedWeekday: 1 },
+  'gotjawal-park': { hours: h('09:00', '17:30', '15:00'), minutes: 90, parking: 'free', price: p(1000, 800, 500), amenities: ['parkingFree', 'restroom'] },
+  hamdeok: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom', 'cafe'] },
+  dodubong: { hours: null, minutes: 30, parking: 'free', price: free, amenities: ['parkingFree'] },
+  samyang: { hours: null, minutes: 40, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  'national-museum': { hours: h('09:00', '18:00', '17:30'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'indoor', 'restroom'], closedWeekday: 1 },
+  'stone-park': { hours: h('09:00', '18:00', '17:00'), minutes: 120, parking: 'free', price: p(5000, 3500, 0), amenities: ['parkingFree', 'restroom'], closedWeekday: 1 },
+  'dongbaek-dongsan': { hours: null, minutes: 90, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  eoseungsaengak: { hours: h('06:00', '17:00', '16:00'), minutes: 90, parking: 'paid', price: free, amenities: ['parkingPaid', 'restroom'] },
+  'halla-ecoforest': { hours: h('09:00', '17:00'), minutes: 90, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  donnaeko: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
+  'healing-forest': { hours: h('09:00', '17:00', '16:00'), minutes: 120, parking: 'paid', price: p(1000, 600, 0), amenities: ['parkingPaid', 'restroom'] },
 
   /* ── 밤 관광지 (운영 시간은 nightSpots.ts) ── */
   'dongmun-night-market': { minutes: 60, parking: 'paid', price: free, amenities: ['indoor', 'parkingPaid', 'stroller', 'nightLights'] },

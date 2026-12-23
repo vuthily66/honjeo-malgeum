@@ -1,4 +1,5 @@
 import type { RegionId, SpotCategory } from '../types/weather';
+import { LOCAL_SPOTS } from './localSpots';
 
 /** [위도, 경도] (WGS84) */
 export type LatLng = readonly [lat: number, lng: number];
@@ -397,6 +398,8 @@ export const SPOTS: readonly Spot[] = [
     description: '백록담 정상으로 이어지는 완만한 동쪽 코스',
     tip: '정상(백록담) 탐방은 사전 예약제예요',
   },
+  /* 제주 곳곳의 로컬 명소 (동백꽃 · 해녀 식당 · 숨은 오름 · 해안도로) */
+  ...LOCAL_SPOTS,
 ];
 
 export const SPOT_BY_ID: Record<string, Spot> = Object.fromEntries(SPOTS.map((spot) => [spot.id, spot]));

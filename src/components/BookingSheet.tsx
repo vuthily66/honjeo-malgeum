@@ -1,3 +1,4 @@
+import { PlaceName } from './PlaceName';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Cctv, CheckCircle2, LoaderCircle, Minus, Plus, ShieldAlert, Sparkles, Ticket as TicketIcon, X, Zap } from 'lucide-react';
 import { TICKET_TYPES, spotInfo, type TicketType } from '../data/spotInfo';
@@ -109,7 +110,7 @@ export function BookingSheet({
                 {place.regionName(target.regionId)} · {text.category}
               </p>
               <h2 id={titleId} className="text-xl font-extrabold leading-tight [overflow-wrap:anywhere]">
-                {text.name}
+                <PlaceName name={text.name} korean={text.korean} className="text-sm text-inherit! opacity-90" />
               </h2>
             </div>
           </div>
@@ -231,12 +232,14 @@ function InfoPanel({ target, text, night, userLocation, onOpenCctv, onBook }: In
       <section>
         <h3 className="text-sm font-extrabold text-slate-900">{t.booking.facts}</h3>
         <SpotFacts target={target} info={info} className="mt-2" />
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
-          <span className="font-bold text-slate-900">{t.booking.price}</span>
-          {info.price
-            ? TICKET_TYPES.map((type) => `${t.booking.types[type]} ${format.won(info.price![type])}`).join(' · ')
-            : t.spotInfo.freeEntry}
-        </p>
+        {!info.food && (
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+            <span className="font-bold text-slate-900">{t.booking.price}</span>
+            {info.price
+              ? TICKET_TYPES.map((type) => `${t.booking.types[type]} ${format.won(info.price![type])}`).join(' · ')
+              : t.spotInfo.freeEntry}
+          </p>
+        )}
       </section>
 
       <section className="rounded-2xl bg-sky-50 p-3.5 ring-1 ring-sky-100">

@@ -1,7 +1,8 @@
+import { PlaceName } from './PlaceName';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Bot, Heart, MapPin, MoonStar, Search, X } from 'lucide-react';
 import type { DerivedWeather } from '../types/weather';
-import { POPULAR_TAGS, daySpot, hitKey, kakaoSearchUrl, nightSpot, searchPlaces, type SearchHit } from '../lib/search';
+import { POPULAR_TAGS, daySpot, hitKey, kakaoSearchUrl, searchPlaces, type SearchHit } from '../lib/search';
 import { parseFavorite, useAlertSettings, useFavorites, type FavoriteKey } from '../lib/favorites';
 import { TONE_ORDER, CATEGORY_STYLES } from '../lib/styles';
 import { cn } from '../lib/cn';
@@ -11,7 +12,15 @@ import { FavoriteButton } from './FavoriteButton';
 import { WeatherIcon } from './WeatherIcon';
 
 export const hitName = (hit: SearchHit, place: PlaceNames): string =>
-  hit.kind === 'region' ? place.regionName(hit.id) : hit.kind === 'day' ? place.spotName(hit.id) : (nightSpot(hit.id)?.name[place.lang] ?? hit.id);
+  hit.kind === 'region' ? place.regionName(hit.id) : hit.kind === 'day' ? place.spotName(hit.id) : place.nightName(hit.id);
+
+/** 목록 줄에 두 줄로 보여 줄 때: 번역 이름과 한국어 이름을 따로 */
+const hitParts = (hit: SearchHit, place: PlaceNames) =>
+  hit.kind === 'region'
+    ? { name: place.region(hit.id).name, korean: place.korean.region(hit.id) }
+    : hit.kind === 'day'
+      ? { name: place.spot(hit.id).name, korean: place.korean.spot(hit.id) }
+      : { name: place.plain.night(hit.id), korean: place.korean.night(hit.id) };
 
 export const favoriteName = (key: FavoriteKey, place: PlaceNames): string => {
   const hit = parseFavorite(key);
@@ -39,7 +48,7 @@ export function PlaceSearch({ night, weatherOf, onOpen, onAsk, onOpenFavorites }
   const { on } = useAlertSettings();
 
   const text = query.trim();
-  const { hits, noData } = searchPlaces(text);
+  const { hits, noData, more } = searchPlaces(text);
   // 해시태그로 찾을 때는 지금 날씨가 좋은 곳부터
   const toneRank = (hit: SearchHit) => {
     const weather = weatherOf(hit);
@@ -182,7 +191,7 @@ export function PlaceSearch({ night, weatherOf, onOpen, onAsk, onOpenFavorites }
               </p>
             )}
             <div className="mt-1 flex flex-wrap gap-2 border-t border-slate-100 px-2 pb-1 pt-2">
-              {shown.length === 0 && (
+              {(shown.length === 0 || more) && (
                 <a
                   href={kakaoSearchUrl(text)}
                   target="_blank"
@@ -226,7 +235,9 @@ export function HitRow({ hit, weather, night, note, onOpen }: { hit: SearchHit; 
           <Icon aria-hidden className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-extrabold leading-snug text-slate-900 [overflow-wrap:anywhere]">{name}</span>
+          <span className="block text-sm font-extrabold leading-snug text-slate-900 [overflow-wrap:anywhere]">
+            <PlaceName {...hitParts(hit, place)} />
+          </span>
           <span className="block text-xs text-slate-600">{hit.kind === 'region' ? t.search.region : place.regionName(hit.regionId)}</span>
           {note && <span className="mt-0.5 block text-xs font-bold text-sky-800">{note}</span>}
         </span>
