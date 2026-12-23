@@ -9,17 +9,6 @@ import { LANGUAGES } from '../i18n/types';
 // 저녁 바다 그림: 앱 주인의 다른 앱(숨비해안로) 로그인 화면 그림에서 왼쪽 위 별만 지운 것
 import background from '../assets/login-evening-sea.webp';
 
-/** 언어 선택 화면을 이미 지났다는 표시 (이 기기에서 처음 한 번만 먼저 보여 줌) */
-const PICKED_KEY = 'jeju-weather-escape:lang-picked';
-
-function readPicked(): boolean {
-  try {
-    return window.localStorage.getItem(PICKED_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
 /** 마우스가 있는 쪽 테두리가 빛나게 (터치에서는 빛이 천천히 돎, index.css의 glow-button) */
 function trackGlow(event: PointerEvent<HTMLButtonElement>) {
   if (event.pointerType !== 'mouse') return;
@@ -38,7 +27,7 @@ function releaseGlow(event: PointerEvent<HTMLButtonElement>) {
 }
 
 /**
- * 처음 온 사람은 언어를 먼저 고르고, 다음 화면에서 카카오로 로그인하거나 로그인 없이 둘러볼 수 있습니다. 고르기 전에는 앱을 그리지 않아 날씨·위치·CCTV 요청도 시작하지 않습니다.
+ * 언어를 먼저 고르고, 다음 화면에서 카카오로 로그인하거나 로그인 없이 둘러볼 수 있습니다. 고르기 전에는 앱을 그리지 않아 날씨·위치·CCTV 요청도 시작하지 않습니다.
  * Supabase 설정이 없는 곳(로컬 개발 · GitHub Pages 사본)에서는 로그인할 방법이 없으므로 바로 엽니다.
  */
 export function LoginGate({ children }: { children: ReactNode }) {
@@ -47,26 +36,15 @@ export function LoginGate({ children }: { children: ReactNode }) {
 
 function Gate({ children }: { children: ReactNode }) {
   const { status, notice } = useLogin();
-  // 'first': 처음 와서 자동으로, 'asked': 로그인 화면의 언어 버튼으로
-  const [choosingLang, setChoosingLang] = useState<'first' | 'asked' | null>(() => (readPicked() ? null : 'first'));
   if (status === 'in' || status === 'guest') return <>{children}</>;
+  return <Welcome checking={status === 'checking'} notice={notice} />;
+}
 
-  // 카카오에서 돌아오는 중이거나 알릴 말이 있으면 언어 선택보다 먼저
-  if (status !== 'checking' && (choosingLang === 'asked' || (choosingLang === 'first' && !notice))) {
-    return (
-      <LanguageScreen
-        onDone={() => {
-          try {
-            window.localStorage.setItem(PICKED_KEY, '1');
-          } catch {
-            // 저장하지 못하면 다음에 다시 물어봄
-          }
-          setChoosingLang(null);
-        }}
-      />
-    );
-  }
-  return <LoginScreen checking={status === 'checking'} notice={notice} onChangeLang={() => setChoosingLang('asked')} />;
+/** 언어 선택 → 로그인. 카카오에서 돌아오는 중이거나 알릴 말이 있을 때만 로그인 화면부터 */
+function Welcome({ checking, notice }: { checking: boolean; notice: 'failed' | 'left' | null }) {
+  const [step, setStep] = useState<'language' | 'login'>(checking || notice ? 'login' : 'language');
+  if (step === 'language') return <LanguageScreen onDone={() => setStep('login')} />;
+  return <LoginScreen checking={checking} notice={notice} onChangeLang={() => setStep('language')} />;
 }
 
 function BrandMark() {
