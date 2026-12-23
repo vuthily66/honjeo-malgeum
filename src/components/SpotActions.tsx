@@ -20,6 +20,7 @@ export function targetText(target: Pick<BookTarget, 'kind' | 'id'>, t: Messages,
     const spot = NIGHT_SPOT_BY_ID[target.id];
     return {
       name: spot ? spot.name[place.lang] : target.id,
+      korean: place.korean.night(target.id),
       intro: spot ? spot.note[place.lang] : '',
       tip: null as string | null,
       category: spot ? t.night.categories[spot.category] : '',
@@ -30,6 +31,7 @@ export function targetText(target: Pick<BookTarget, 'kind' | 'id'>, t: Messages,
   const spot = SPOT_BY_ID[target.id];
   return {
     name: text.name,
+    korean: place.korean.spot(target.id),
     intro: text.description,
     tip: text.tip ?? null,
     category: spot ? t.category[spot.category] : '',
@@ -74,6 +76,7 @@ export function PriceTag({ target, info, className }: { target: BookTarget; info
   const format = useFormat();
   const couponOff = useActiveCouponOff(target);
   const price = info.price;
+  if (info.food) return null; // 식당: 입장료가 없음
   if (!price) {
     return (
       <p className={cn('inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200', className)}>

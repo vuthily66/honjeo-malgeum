@@ -1,3 +1,4 @@
+import { localSpotTexts } from '../../data/localSpots';
 import type { Messages } from './ko';
 
 /*
@@ -250,6 +251,8 @@ export const vi: Messages = {
     /** 영상 상태 (live는 실제로 재생 중일 때만) */
     state: { connecting: 'Đang kết nối', live: 'LIVE', paused: 'Tạm dừng', off: 'Mất kết nối' },
     nowClock: 'Bây giờ',
+    fullScreen: 'Xem toàn màn hình',
+    exitFullScreen: 'Thoát toàn màn hình',
     timeNote: 'Video không có giờ quay nên không biết bị trễ bao lâu.',
     weatherFor: (name: string) => `Thời tiết tại: ${name}`,
     loadingIts: 'Đang tìm CCTV đường bộ gần đó…',
@@ -693,6 +696,30 @@ export const vi: Messages = {
     creditsIntro: 'Ảnh trong app là ảnh có giấy phép tự do từ Wikimedia Commons, đã thu nhỏ. Bấm vào ảnh để xem bản gốc và giấy phép.',
   },
 
+  courses: {
+    title: (region) => `${region}: lộ trình hợp thời tiết`,
+    plainTitle: (region) => `${region}: lộ trình gợi ý`,
+    why: {
+      clear: 'Trời quang, gió nhẹ: hợp đi đường biển và leo oreum',
+      cloudy: 'Trời âm u hoặc có thể mưa, nên chọn đường rừng và trong nhà',
+      windy: 'Gió biển mạnh, nên chọn đường rừng và trong nhà',
+      rain: 'Đang mưa hoặc có tuyết, nên chọn lộ trình trong nhà',
+      dark: 'Mặt trời đã lặn. Đây là lộ trình ban ngày, hãy xem lại thời tiết trước khi đi',
+      unknown: 'Chưa nhận được thời tiết. Hãy kiểm tra trước khi đi',
+    },
+    kinds: {
+      drive: 'Lái xe đường ven biển',
+      run: 'Chạy bộ, đi dạo ven biển',
+      oreum: 'Leo oreum',
+      camellia: 'Ngắm hoa trà',
+      forest: 'Dạo đường rừng',
+      indoor: 'Tham quan trong nhà',
+    },
+    stay: (time) => `Tham quan ${time} · chưa tính di chuyển`,
+    route: 'Xem lộ trình trên KakaoMap',
+    daySpots: 'Nơi nên đi ban ngày',
+  },
+
   /** 통합 검색 */
   search: {
     placeholder: 'Yongduam, Aewol, #oreum',
@@ -721,6 +748,8 @@ export const vi: Messages = {
       stars: 'Ngắm sao',
       free: 'Miễn phí',
       haenyeoFood: 'Quán hải nữ',
+      coastRoad: 'Đường ven biển',
+      hiddenOreum: 'Oreum ẩn mình',
     },
   },
 
@@ -993,6 +1022,7 @@ export const vi: Messages = {
       },
     },
     spots: {
+      ...localSpotTexts('vi'),
       // ── Thành phố Jeju ──
       yongduam: {
         name: 'Đá Đầu Rồng Yongduam',

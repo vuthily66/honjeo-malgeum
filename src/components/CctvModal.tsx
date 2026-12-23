@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Cctv, ExternalLink, Eye, Info, X } from 'lucide-react';
+import { Cctv, ExternalLink, Eye, Info, Maximize, Minimize, X } from 'lucide-react';
 import type { DerivedWeather, RegionId, SpotCategory } from '../types/weather';
 import {
   apiErrorCode,
@@ -8,8 +8,11 @@ import {
   findNearbyJejuCctvs,
   type CctvInfo,
 } from '../services/weatherApi';
+import { JEJU_CCTVS } from '../data/jejuCctv';
+import { PlaceName } from './PlaceName';
 import { useApiStatus } from '../services/apiStatus';
 import { assessVisit } from '../lib/nightLogic';
+import { useCameraWeather } from '../hooks/useCameraWeather';
 import { useNow } from '../hooks/useNow';
 import { SUITABILITY_EMOJI, SUITABILITY_STYLES, TONE_STYLES } from '../lib/styles';
 import { formatObservedFull, round1 } from '../lib/format';
@@ -17,6 +20,7 @@ import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { apiErrorText, assessText, conditionLabel, precipLabel, precipSummary, skyLabel, suitabilityText, windDirLabel } from '../i18n/labels';
 import { fill } from '../i18n/rich';
+import { CctvWeatherBar } from './CctvWeatherBar';
 import { LiveClock } from './LiveClock';
 import { LiveCctvPlayer, type PlayerState } from './LiveCctvPlayer';
 
@@ -52,6 +56,9 @@ type ItsState =
   | { status: 'ready'; list: CctvInfo[] }
   | { status: 'error'; code: string | undefined; message: string };
 
+/** 재생 버튼이 떠 있는 시간. 이 동안 날씨 띠를 위로 올려 버튼을 가리지 않습니다 */
+const CONTROLS_MS = 3_500;
+
 const FOCUSABLE = 'a[href], button:not([disabled]), summary, select, input, video[controls], [tabindex]:not([tabindex="-1"])';
 
 /** 관광지 주변 CCTV 화면 + 기상청 수치를 나란히 놓고 하늘 상태를 직접 비교하는 모달 */
@@ -81,6 +88,8 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // 전체 화면에서는 전체 화면만 닫습니다
+        if (document.fullscreenElement) return;
         event.preventDefault();
         onCloseRef.current();
         return;
@@ -141,6 +150,33 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
   const current = liveCams[index];
   const weather = target.weather;
 
+  // 영상과 견줄 수치는 카메라가 있는 곳의 날씨. 받지 못했을 때만 관광지 날씨로 대신하고 기준을 밝힙니다
+  const cameraWeather = useCameraWeather(current.lat, current.lng, now);
+  const loading = cameraWeather.status === 'loading';
+  const shown = cameraWeather.weather ?? (loading ? null : weather);
+
+  // 전체 화면: 영상만이 아니라 날씨 띠까지 함께
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const onChange = () => setFull(!!frameRef.current && document.fullscreenElement === frameRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  const toggleFull = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
+    else frameRef.current?.requestFullscreen().catch(() => undefined);
+  };
+
+  const [controlsShown, setControlsShown] = useState(false);
+  const controlsTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(controlsTimer.current), []);
+  const showControls = () => {
+    setControlsShown(true);
+    window.clearTimeout(controlsTimer.current);
+    controlsTimer.current = window.setTimeout(() => setControlsShown(false), CONTROLS_MS);
+  };
+
   const assessment = weather && assessVisit({ id: target.spotId, category: target.category }, weather, now);
   const liveName = (cctv: CctvInfo) => place.cctvName(cctv.id.replace(/^jeju:/, ''), cctv.name);
   const camName = liveName(current);
@@ -148,10 +184,16 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
   const [reported, setReported] = useState<{ url: string; state: PlayerState } | null>(null);
   const reportState = useCallback((state: PlayerState) => setReported({ url: current.url, state }), [current.url]);
   const playerState = reported?.url === current.url ? reported.state : 'connecting';
-  // CCTV 탭에서 카메라를 골라 열었으면 카메라 이름이 제목이고, 수치·판정의 기준 관광지는 아래 줄에 밝힙니다
-  const title = target.preferCctvId ? camName : place.spotName(target.spotId);
-  const subtitle = target.preferCctvId && weather
-    ? t.cctv.weatherFor(place.spotName(target.spotId))
+  // CCTV 탭에서 카메라를 골라 열었으면 카메라 이름이 제목이고, 판정의 기준 관광지는 판정 칸에 밝힙니다
+  const camRegion = JEJU_CCTVS.find((cctv) => `jeju:${cctv.id}` === current.id)?.regionId ?? target.regionId;
+  const spotName = place.spotName(target.spotId);
+  const weatherBar = (className: string) => (
+    <CctvWeatherBar weather={shown} loading={loading} basis={cameraWeather.weather ? camName : spotName} now={now} large={full} className={className} />
+  );
+  const title = target.preferCctvId ? place.plain.cctv(current.id.replace(/^jeju:/, ''), current.name) : place.spot(target.spotId).name;
+  const titleKorean = target.preferCctvId ? place.korean.cctv(current.id.replace(/^jeju:/, ''), current.name) : place.korean.spot(target.spotId);
+  const subtitle = target.preferCctvId
+    ? place.regionName(camRegion)
     : `${place.regionName(target.regionId)} · ${t.category[target.category]}`;
 
   return (
@@ -175,9 +217,9 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold text-rose-500">{t.cctv.eyebrow}</p>
             <h2 id={titleId} className="text-lg font-extrabold leading-snug text-slate-900 [overflow-wrap:anywhere]">
-              {title}
+              <PlaceName name={title} korean={titleKorean} className="text-sm" />
             </h2>
-            <p className="truncate text-sm text-slate-500">{subtitle}</p>
+            <p className="text-sm leading-snug text-slate-500">{subtitle}</p>
           </div>
           <button
             type="button"
@@ -194,7 +236,16 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
           <div className="grid gap-5 lg:grid-cols-5">
             {/* 화면 */}
             <div className="min-w-0 lg:col-span-3">
-              <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-800">
+              <div
+                ref={frameRef}
+                onPointerMove={showControls}
+                onPointerDown={showControls}
+                onFocus={showControls}
+                className={cn(
+                  'relative overflow-hidden bg-slate-900',
+                  full ? 'size-full [&_video]:object-contain' : 'aspect-video rounded-2xl ring-1 ring-slate-800',
+                )}
+              >
                 <LiveCctvPlayer key={current.url} cctv={current} onStateChange={reportState} className="size-full" />
 
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5 font-mono text-2xs text-white sm:text-xs">
@@ -205,17 +256,32 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                     </b>
                     <span className="truncate">{camName}</span>
                   </span>
-                  <span className="shrink-0 rounded bg-black/55 px-2 py-1 tabular-nums">
-                    {t.cctv.nowClock} <LiveClock timeOnly />
+                  <span className="flex shrink-0 items-start gap-1.5">
+                    <span className="rounded bg-black/55 px-2 py-1 tabular-nums">
+                      {t.cctv.nowClock} <LiveClock timeOnly />
+                    </span>
+                    {document.fullscreenEnabled && (
+                      <button
+                        type="button"
+                        onClick={toggleFull}
+                        aria-label={full ? t.cctv.exitFullScreen : t.cctv.fullScreen}
+                        className="pointer-events-auto relative grid size-8 place-items-center rounded bg-black/55 transition after:absolute after:-inset-1.5 hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-sky-400"
+                      >
+                        {full ? <Minimize aria-hidden className="size-4" /> : <Maximize aria-hidden className="size-4" />}
+                      </button>
+                    )}
                   </span>
                 </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 font-mono text-2xs text-white sm:text-xs">
-                  <span className="rounded bg-black/55 px-2 py-1">
-                    CAM {String(index + 1).padStart(2, '0')}
-                    {weather && ` · ${round1(weather.temp)}°C · ${round1(weather.windSpeed)}m/s`}
-                  </span>
-                </div>
+                {playerState !== 'off' &&
+                  weatherBar(
+                    cn(
+                      'pointer-events-none absolute inset-x-2 bottom-2 mx-auto bg-[#0b1220]/65 backdrop-blur-sm max-w-2xl transition-transform duration-200 motion-reduce:transition-none',
+                      playerState !== 'connecting' && (controlsShown || playerState === 'paused') && '-translate-y-16',
+                    ),
+                  )}
               </div>
+              {/* 영상이 안 나올 때는 ‘다시 시도’ 버튼을 가리지 않게 영상 아래에 */}
+              {playerState === 'off' && weatherBar('mt-2 bg-[#0b1220]')}
 
               <div role="group" aria-label={t.cctv.camGroup} className="scrollbar-none mt-3 flex gap-2 overflow-x-auto">
                 {liveCams.map((cctv, camPosition) => {
@@ -241,9 +307,9 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
             </div>
 
             {/* 수치 + 직접 비교 */}
-            {!weather || !assessment ? (
+            {!shown ? (
               <p className="self-start rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 lg:col-span-2">
-                {t.data.none} · {t.status.unavailableTitle}
+                {loading ? t.status.loadingTitle : `${t.data.none} · ${t.status.unavailableTitle}`}
               </p>
             ) : (
             <div className="min-w-0 space-y-4 lg:col-span-2">
@@ -254,27 +320,28 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                     {t.cctv.readingsLive}
                   </span>
                 </div>
+                <p className="mt-1 text-xs font-semibold text-slate-600">{t.cctv.weatherFor(cameraWeather.weather ? camName : spotName)}</p>
                 <dl className="mt-3 grid grid-cols-2 gap-2">
-                  <Reading label={t.cctv.labels.temp} value={`${round1(weather.temp)}°C`} />
-                  <Reading label={t.cctv.labels.feels} value={`${round1(weather.feelsLike)}°C`} />
+                  <Reading label={t.cctv.labels.temp} value={`${round1(shown.temp)}°C`} />
+                  <Reading label={t.cctv.labels.feels} value={`${round1(shown.feelsLike)}°C`} />
                   <Reading
                     label={t.cctv.labels.wind}
-                    value={`${round1(weather.windSpeed)}m/s`}
-                    sub={`${windDirLabel(weather.windDir, t)}`}
+                    value={`${round1(shown.windSpeed)}m/s`}
+                    sub={`${windDirLabel(shown.windDir, t)}`}
                   />
-                  <Reading label={t.cctv.labels.rain} value={`${round1(weather.rain1h)}mm`} />
-                  <Reading label={t.cctv.labels.pty} value={precipLabel(weather.precipType, t)} />
-                  <Reading label={t.cctv.labels.reh} value={`${Math.round(weather.humidity)}%`} />
+                  <Reading label={t.cctv.labels.rain} value={`${round1(shown.rain1h)}mm`} />
+                  <Reading label={t.cctv.labels.pty} value={precipLabel(shown.precipType, t)} />
+                  <Reading label={t.cctv.labels.reh} value={`${Math.round(shown.humidity)}%`} />
                   <Reading
                     label={t.cctv.labels.sky}
-                    value={skyLabel(weather.sky, t)}
-                    sub={weather.skyEstimated ? t.cctv.skyEstimated : undefined}
+                    value={skyLabel(shown.sky, t)}
+                    sub={shown.skyEstimated ? t.cctv.skyEstimated : undefined}
                   />
-                  <Reading label={t.cctv.labels.pop} value={weather.pop != null ? `${weather.pop}%` : '—'} />
+                  <Reading label={t.cctv.labels.pop} value={shown.pop != null ? `${shown.pop}%` : '—'} />
                 </dl>
                 <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                  {t.cctv.observed({ time: formatObservedFull(weather.observedAt) })}
-                  {weather.approximate && t.cctv.approximate}
+                  {t.cctv.observed({ time: formatObservedFull(shown.observedAt) })}
+                  {shown.approximate && t.cctv.approximate}
                 </p>
               </section>
 
@@ -290,8 +357,8 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                     </span>
                     <span>
                       {t.cctv.crossKma}{' '}
-                      <b className={cn('font-bold', TONE_STYLES[weather.tone].text)}>{conditionLabel(weather, t)}</b> ·{' '}
-                      {precipSummary(weather, t)} · {t.weather.wind(round1(weather.windSpeed))}
+                      <b className={cn('font-bold', TONE_STYLES[shown.tone].text)}>{conditionLabel(shown, t)}</b> ·{' '}
+                      {precipSummary(shown, t)} · {t.weather.wind(round1(shown.windSpeed))}
                     </span>
                   </li>
                   <li className="flex gap-2">
@@ -303,12 +370,15 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                     </span>
                   </li>
                 </ol>
-                <div className={cn('mt-3 rounded-xl px-3 py-2 ring-1', SUITABILITY_STYLES[assessment.level].badge)}>
-                  <p className="text-sm font-extrabold">
-                    {t.cctv.verdict} {SUITABILITY_EMOJI[assessment.level]} {suitabilityText(assessment, t)}
-                  </p>
-                  <p className="mt-0.5 text-xs opacity-85">{assessText(assessment, t)}</p>
-                </div>
+                {assessment && (
+                  <div className={cn('mt-3 rounded-xl px-3 py-2 ring-1', SUITABILITY_STYLES[assessment.level].badge)}>
+                    <p className="text-xs font-semibold">{t.cctv.weatherFor(spotName)}</p>
+                    <p className="text-sm font-extrabold">
+                      {t.cctv.verdict} {SUITABILITY_EMOJI[assessment.level]} {suitabilityText(assessment, t)}
+                    </p>
+                    <p className="mt-0.5 text-xs opacity-85">{assessText(assessment, t)}</p>
+                  </div>
+                )}
                 <ul className="mt-3 space-y-1 text-xs text-slate-500">
                   {t.cctv.hints.map((hint) => (
                     <li key={hint}>{hint}</li>

@@ -32,6 +32,7 @@ import { RegionList } from './RegionList';
 import { SpotPlainList } from './SpotPlainList';
 import { SpotDetailPanel } from './SpotDetailPanel';
 import { CctvModal, type CctvTarget } from './CctvModal';
+import { CourseSection } from './CourseSection';
 import { CctvTab } from './CctvTab';
 import { InstallCard } from './InstallCard';
 import { Toast } from './StatusPanels';
@@ -414,6 +415,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
       </div>
 
       <div ref={detailRef} className={cn('scroll-mt-4 lg:scroll-mt-36', onTab('map'))}>
+        <div className="space-y-6">
         {!snapshot || !plan ? (
           <SpotPlainList regionId={selectedId} onSelectRegion={setPickedSelected} onOpenCctv={(spot) => openSpotCctv(spot, null)} />
         ) : tripMode === 'night' ? (
@@ -439,6 +441,8 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             onOpenCctv={openSpotCctv}
           />
         )}
+        <CourseSection regionId={selectedId} weather={snapshot?.regions[selectedId] ?? null} now={now} spotWeather={spotWeather} />
+        </div>
       </div>
 
       {/* 모바일 전용 ‘실시간 CCTV’ 탭 (데스크톱은 권역 카드·관광지 카드의 CCTV 버튼으로 엽니다) */}

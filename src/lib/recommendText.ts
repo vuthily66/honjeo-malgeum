@@ -2,7 +2,6 @@ import type { Messages } from '../i18n/messages';
 import type { PlaceNames } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
 import { arrivalClock } from './format';
-import { NIGHT_SPOTS } from '../data/nightSpots';
 import type { Alternative, SpotOutlook } from './spotForecast';
 import type { ArrivalWeather, Pick, RecommendReason, Recommendation } from './recommend';
 import { STRONG_WIND_MS } from './weatherLogic';
@@ -88,7 +87,7 @@ export const travelText = ({ minutes }: { minutes: number }, t: Messages) => (mi
 
 /** 대신 갈 곳의 이름 (낮·밤 관광지 공용) */
 export const alternativeName = ({ kind, id }: Alternative, place: PlaceNames) =>
-  kind === 'day' ? place.spotName(id) : (NIGHT_SPOTS.find((spot) => spot.id === id)?.name[place.lang] ?? id);
+  kind === 'day' ? place.spotName(id) : place.nightName(id);
 
 /** 대신 가도 되는 이유 한 줄: 실내라서 / 도착할 때 예보 / (같은 권역이면) 지금 날씨 */
 export function alternativeReason(alternative: Alternative, t: Messages, now: Date): string {

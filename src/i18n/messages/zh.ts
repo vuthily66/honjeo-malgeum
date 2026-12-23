@@ -1,3 +1,4 @@
+import { localSpotTexts } from '../../data/localSpots';
 import type { Messages } from './ko';
 
 /*
@@ -231,6 +232,8 @@ export const zh: Messages = {
     /** 영상 상태 (live는 실제로 재생 중일 때만) */
     state: { connecting: '连接中', live: 'LIVE', paused: '画面已暂停', off: '未连接' },
     nowClock: '现在',
+    fullScreen: '全屏查看',
+    exitFullScreen: '退出全屏',
     timeNote: '影像没有拍摄时间，因此无法得知延迟多久。',
     weatherFor: (name: string) => `天气参考地点：${name}`,
     loadingIts: '正在查找附近的道路 CCTV…',
@@ -672,6 +675,30 @@ export const zh: Messages = {
     creditsIntro: '应用中的照片来自维基共享资源的自由授权图片（已缩小）。点击照片可查看原图和授权。',
   },
 
+  courses: {
+    title: (region) => `${region} 天气推荐路线`,
+    plainTitle: (region) => `${region} 推荐路线`,
+    why: {
+      clear: '晴朗微风，适合海岸公路和小火山',
+      cloudy: '阴天或可能下雨，为你选了森林和室内路线',
+      windy: '海风较大，为你选了森林和室内路线',
+      rain: '正在下雨或下雪，为你选了室内路线',
+      dark: '太阳已落山。这些是白天的路线，出发前请再确认天气',
+      unknown: '未能获取天气，出发前请先确认天气',
+    },
+    kinds: {
+      drive: '海岸公路自驾',
+      run: '海边跑步·散步',
+      oreum: '小火山之旅',
+      camellia: '山茶花之旅',
+      forest: '林间散步',
+      indoor: '室内之旅',
+    },
+    stay: (time) => `游览${time} · 不含车程`,
+    route: '在 KakaoMap 查看路线',
+    daySpots: '适合白天去的地方',
+  },
+
   /** 통합 검색 */
   search: {
     placeholder: '龙头岩、涯月、#小火山',
@@ -700,6 +727,8 @@ export const zh: Messages = {
       stars: '观星',
       free: '免费入场',
       haenyeoFood: '海女餐厅',
+      coastRoad: '海岸公路',
+      hiddenOreum: '小众小火山',
     },
   },
 
@@ -949,6 +978,7 @@ export const zh: Messages = {
       hallasan: { name: '汉拿山·山区', direction: '中部高地', description: '御里牧 · 灵室 · 1100高地' },
     },
     spots: {
+      ...localSpotTexts('zh'),
       // 济州市
       yongduam: {
         name: '龙头岩',

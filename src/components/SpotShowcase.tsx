@@ -1,10 +1,12 @@
+import { PlaceName } from './PlaceName';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import type { DerivedWeather, RegionId, SpotCategory } from '../types/weather';
+import type { DerivedWeather, RegionId, SpotAssessment, SpotCategory } from '../types/weather';
 import { SPOTS, driveMinutes, type Spot } from '../data/jeju';
 import { spotPhoto } from '../data/photos';
 import { SUITABILITY_RANK } from '../lib/weatherLogic';
 import { assessVisit } from '../lib/nightLogic';
+import { mixKinds, spotKind } from '../lib/variety';
 import { SUITABILITY_EMOJI } from '../lib/styles';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
@@ -24,6 +26,8 @@ const CATEGORIES: ReadonlyArray<{ id: SpotCategory; emoji: string }> = [
 ];
 const TOP = 3;
 const EXPANDED = 12;
+/** ‘더 보기’에서 한 권역만 늘어서지 않게 */
+const PER_REGION = 4;
 
 interface SpotShowcaseProps {
   currentId: RegionId;
@@ -41,13 +45,24 @@ export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion 
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<SpotCategory | 'all'>('all');
 
-  const ranked = SPOTS.map((spot) => {
+  const rankOf = (item: { assessment: SpotAssessment }) => SUITABILITY_RANK[item.assessment.level];
+  const sorted = SPOTS.map((spot) => {
     const weather = spotWeather(spot);
     return { spot, weather, assessment: assessVisit(spot, weather, now), minutes: driveMinutes(currentId, spot.regionId) };
-  }).sort((a, b) => SUITABILITY_RANK[a.assessment.level] - SUITABILITY_RANK[b.assessment.level] || a.minutes - b.minutes);
-  const shown = open
-    ? (category === 'all' ? ranked : ranked.filter((item) => item.spot.category === category)).slice(0, EXPANDED)
-    : ranked.slice(0, TOP);
+  }).sort((a, b) => rankOf(a) - rankOf(b) || a.minutes - b.minutes);
+  // 적합도·가까운 순은 그대로, 같은 권역 안에서만 분류를 번갈아 보여 줌
+  const ranked = mixKinds(
+    sorted.filter((item) => category === 'all' || item.spot.category === category),
+    (item) => rankOf(item) * 1000 + item.minutes,
+    (item) => spotKind(item.spot),
+  );
+  const used = new Map<RegionId, number>();
+  const shown = ranked
+    .filter(({ spot: { regionId } }) => {
+      used.set(regionId, (used.get(regionId) ?? 0) + 1);
+      return used.get(regionId)! <= PER_REGION;
+    })
+    .slice(0, open ? EXPANDED : TOP);
 
   return (
     <section aria-labelledby="showcase-title">
@@ -101,7 +116,9 @@ export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion 
                   </span>
                 </span>
                 <span className="block p-3">
-                  <span className="block text-sm font-extrabold leading-snug text-slate-900">{place.spotName(spot.id)}</span>
+                  <span className="block text-sm font-extrabold leading-snug text-slate-900">
+                    <PlaceName name={place.spot(spot.id).name} korean={place.korean.spot(spot.id)} />
+                  </span>
                   <span className="mt-0.5 block text-xs text-slate-600">
                     {spot.regionId === currentId ? t.rec.here : t.common.byCar(minutes)}
                   </span>

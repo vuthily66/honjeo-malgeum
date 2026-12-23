@@ -20,7 +20,8 @@ import { useUserLocation, type LocationProblem } from '../hooks/useUserLocation'
 import { JEJU_REGION_GRID, fetchJejuWeatherByGrid } from '../services/weatherApi';
 import { conditionEmoji, deriveWeather, isNightAt } from '../lib/weatherLogic';
 import { conditionLabel } from '../i18n/labels';
-import { useI18n } from '../i18n/context';
+import { useI18n, withKorean } from '../i18n/context';
+import { ko } from '../i18n/messages/ko';
 import { cn } from '../lib/cn';
 
 /** 조각 색과 그림. 밤 색상표에서 뒤집히지 않게 hex로 고정 */
@@ -109,7 +110,7 @@ function PieceArt({ piece, clip, className, style }: { piece: PuzzlePiece; clip:
  * 내 위치를 지도에 꽂고 그 권역의 지금 날씨를 보여 줍니다. 위치는 이 기기 안에서만 씁니다.
  */
 export function PuzzleScreen({ onDone }: { onDone: (region: RegionId | null) => void }) {
-  const { t, place } = useI18n();
+  const { t, place, lang } = useI18n();
   const p = t.puzzle;
   const { locate, locating } = useUserLocation();
   const [placed, setPlaced] = useState<readonly PuzzleId[]>([]);
@@ -235,13 +236,15 @@ export function PuzzleScreen({ onDone }: { onDone: (region: RegionId | null) => 
 
   const pin = here ? project(here.position) : null;
   const zoneName = (id: PuzzleId) => p.zones[id].name;
+  /** 조각 이름·대표 장소의 한국어 (외국어 화면에서만) */
+  const zoneKorean = (id: PuzzleId, key: 'name' | 'spots' = 'name') => (lang === 'ko' ? '' : ko.puzzle.zones[id][key]);
   const missed = note !== null && !note.ok;
   const message = missed
     ? p.wrong({ name: zoneName(note.id), dir: p.zones[note.id].dir })
     : selected
       ? p.tapPlace(zoneName(selected))
       : note
-        ? `${zoneName(note.id)} · ${p.zones[note.id].dir} — ${p.zones[note.id].spots}`
+        ? `${withKorean(zoneName(note.id), zoneKorean(note.id), lang)} · ${p.zones[note.id].dir} — ${withKorean(p.zones[note.id].spots, zoneKorean(note.id, 'spots'), lang)}`
         : p.lead;
 
   return (
@@ -329,6 +332,11 @@ export function PuzzleScreen({ onDone }: { onDone: (region: RegionId | null) => 
                   {LOOK[id].icon}
                 </span>
                 {zoneName(id).replace('·', '·\n').replace('・', '・\n')}
+                {zoneKorean(id) && (
+                  <span lang="ko" className="block text-[10px] font-semibold opacity-80">
+                    {zoneKorean(id)}
+                  </span>
+                )}
               </span>
             ))}
           </div>
@@ -400,6 +408,11 @@ export function PuzzleScreen({ onDone }: { onDone: (region: RegionId | null) => 
                 <PieceArt piece={PIECE[id]} clip={`tray-${id}`} className={cn('h-16 w-full drop-shadow-md', drag?.id === id && 'opacity-20')} />
                 <span className="text-xs leading-tight font-bold">
                   {zoneName(id)} <span className="font-semibold text-[#33536e]">({p.zones[id].dir})</span>
+                  {zoneKorean(id) && (
+                    <span lang="ko" className="block font-medium text-[#475569]">
+                      {zoneKorean(id)}
+                    </span>
+                  )}
                 </span>
               </button>
             );

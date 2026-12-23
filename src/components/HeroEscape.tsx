@@ -149,6 +149,11 @@ function CurrentWeather({ snapshot, currentId, onCurrentChange, now, night, loca
       <label htmlFor="current-region" className="sr-only">
         {t.hero.whereAreYou}
       </label>
+      {place.korean.region(currentId) && (
+        <p lang="ko" className="-mt-1 mb-1 text-xs font-medium text-slate-500">
+          {place.korean.region(currentId)}
+        </p>
+      )}
       <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <select
@@ -159,7 +164,7 @@ function CurrentWeather({ snapshot, currentId, onCurrentChange, now, night, loca
           >
             {REGIONS.map((region) => (
               <option key={region.id} value={region.id}>
-                {place.regionName(region.id)}
+                {place.region(region.id).name}
               </option>
             ))}
           </select>
@@ -264,6 +269,7 @@ function DestinationPhoto({ regionId, weather, minutes, night, onOpen }: Destina
       <span className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-3 text-[#ffffff]">
         <span className="min-w-0">
           <span className="block truncate text-xl font-extrabold">{region.name}</span>
+          {place.korean.region(regionId) && <span lang="ko" className="block text-xs font-semibold opacity-90">{place.korean.region(regionId)}</span>}
           <span className="mt-0.5 flex items-center gap-1 text-xs font-medium leading-tight opacity-90">
             <MapPin aria-hidden className="size-3.5 shrink-0" />
             {region.direction}

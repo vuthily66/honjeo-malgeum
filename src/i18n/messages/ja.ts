@@ -1,3 +1,4 @@
+import { localSpotTexts } from '../../data/localSpots';
 import type { Messages } from './ko';
 
 /*
@@ -234,6 +235,8 @@ export const ja: Messages = {
     /** 영상 상태 (live는 실제로 재생 중일 때만) */
     state: { connecting: '接続中', live: 'LIVE', paused: '停止中の画面', off: '接続できません' },
     nowClock: '現在',
+    fullScreen: '全画面で見る',
+    exitFullScreen: '全画面を閉じる',
     timeNote: '映像に撮影時刻がないため、どれくらい遅れているかは分かりません。',
     weatherFor: (name: string) => `天気の基準地点：${name}`,
     loadingIts: '周辺の道路CCTVを探しています…',
@@ -676,6 +679,30 @@ export const ja: Messages = {
     creditsIntro: 'アプリの写真はウィキメディア・コモンズの自由ライセンス画像を縮小したものです。写真を押すと原本とライセンスを確認できます。',
   },
 
+  courses: {
+    title: (region) => `${region} 天気に合うコース`,
+    plainTitle: (region) => `${region} おすすめコース`,
+    why: {
+      clear: '晴れて風も弱め。海岸道路とオルムがおすすめです',
+      cloudy: '曇りか雨の可能性があるので、森と屋内のコースを選びました',
+      windy: '海風が強いので、森と屋内のコースを選びました',
+      rain: '雨か雪なので、屋内のコースを選びました',
+      dark: '日が沈みました。昼におすすめのコースです。出発前に天気をもう一度確認してください',
+      unknown: '天気を取得できませんでした。出発前に天気を確認してください',
+    },
+    kinds: {
+      drive: '海岸道路ドライブ',
+      run: '海辺ラン・散歩',
+      oreum: 'オルムめぐり',
+      camellia: '椿めぐり',
+      forest: '森の散歩',
+      indoor: '屋内めぐり',
+    },
+    stay: (time) => `見学 ${time}・移動時間は別`,
+    route: 'カカオマップでコースを見る',
+    daySpots: '昼におすすめの場所',
+  },
+
   /** 통합 검색 */
   search: {
     placeholder: '龍頭岩、涯月、#オルム',
@@ -704,6 +731,8 @@ export const ja: Messages = {
       stars: '星空',
       free: '入場無料',
       haenyeoFood: '海女食堂',
+      coastRoad: '海岸道路',
+      hiddenOreum: '隠れオルム',
     },
   },
 
@@ -953,6 +982,7 @@ export const ja: Messages = {
       hallasan: { name: '漢拏山・山間部', direction: '中央高地', description: '御里牧・霊室・1100高地' },
     },
     spots: {
+      ...localSpotTexts('ja'),
       // ── 済州市 ──
       yongduam: {
         name: '龍頭岩',

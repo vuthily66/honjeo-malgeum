@@ -5,6 +5,7 @@
  */
 import type { RegionId } from '../types/weather';
 import { withBase } from '../lib/basePath';
+import { LOCAL_ART } from './localSpots';
 
 export interface Photo {
   src: string;
@@ -238,8 +239,9 @@ export const PHOTOS: Record<string, Photo> = {
 
 export const regionPhoto = (regionId: RegionId): Photo => PHOTOS[`region:${regionId}`];
 
-/** 관광지 사진 → 없으면 권역 사진 */
-export const spotPhoto = (spotId: string, regionId: RegionId): Photo => PHOTOS[`spot:${spotId}`] ?? regionPhoto(regionId);
+/** 관광지 사진 → 로컬 명소는 직접 그린 그림(다른 곳 사진으로 오해하지 않게) → 없으면 권역 사진 */
+export const spotPhoto = (spotId: string, regionId: RegionId): Pick<Photo, 'src'> =>
+  PHOTOS[`spot:${spotId}`] ?? (LOCAL_ART[spotId] ? { src: withBase(`art/${LOCAL_ART[spotId]}.svg`) } : regionPhoto(regionId));
 
 /** 야간 관광지 사진 → 없으면 권역 사진 (밤 카드는 어둡게 덮어 씀) */
 export const nightPhoto = (spotId: string, regionId: RegionId): Photo => PHOTOS[`night:${spotId}`] ?? regionPhoto(regionId);

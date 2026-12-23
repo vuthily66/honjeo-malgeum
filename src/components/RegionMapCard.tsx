@@ -1,7 +1,11 @@
+import { PlaceName, RegionLabel } from './PlaceName';
 import { Car, Cctv, ChevronDown, MapPinned } from 'lucide-react';
-import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
+import type { DerivedWeather, RegionId, SpotAssessment, WeatherSnapshot } from '../types/weather';
 import { driveMinutes, spotsOf, type Spot } from '../data/jeju';
 import { SUITABILITY_RANK } from '../lib/weatherLogic';
+import { mixKinds, spotKind } from '../lib/variety';
+import { dayTarget, nightTarget, type BookTarget } from '../lib/booking';
+import { useBooking } from '../hooks/useBooking';
 import { assessVisit, rankNightSpots } from '../lib/nightLogic';
 import { openStatusText } from '../lib/nightText';
 import { SUITABILITY_EMOJI, TONE_STYLES } from '../lib/styles';
@@ -13,7 +17,16 @@ import type { RegionOption } from '../lib/recommend';
 import { ArrivalLine } from './ArrivalInfo';
 import { WeatherIcon } from './WeatherIcon';
 
-const TOP = 3;
+const TOP = 6;
+
+interface Item {
+  id: string;
+  name: string;
+  korean: string;
+  note: string | null;
+  /** 누르면 열 상세 (날씨를 받지 못했으면 null) */
+  target: BookTarget | null;
+}
 
 interface RegionMapCardProps {
   snapshot: WeatherSnapshot | null;
@@ -38,24 +51,40 @@ export function RegionMapCard({ snapshot, regionId, currentId, now, night, night
   const weather = snapshot?.regions[regionId] ?? null;
   const name = place.regionName(regionId);
 
-  // 추천 관광지: 낮은 방문 적합도 순, 밤은 영업·밤 날씨 순. 날씨가 없으면 이름만
-  const spots: Array<{ id: string; name: string; note: string | null }> =
+  const booking = useBooking();
+
+  // 추천 관광지: 낮은 방문 적합도 순(같으면 분류를 번갈아), 밤은 영업·밤 날씨 순. 날씨가 없으면 이름만
+  const nightSpots: Item[] =
     nightTrip && snapshot
       ? rankNightSpots(snapshot.regions, now, { currentId, regionId })
           .slice(0, TOP)
-          .map(({ spot, open: status }) => ({ id: spot.id, name: spot.name[lang], note: openStatusText(status, t) }))
-      : spotsOf(regionId)
-          .map((spot) => {
-            const own = spotWeather(spot);
-            return { spot, assessment: own && assessVisit(spot, own, now) };
-          })
-          .sort((a, b) => (a.assessment && b.assessment ? SUITABILITY_RANK[a.assessment.level] - SUITABILITY_RANK[b.assessment.level] : 0))
-          .slice(0, TOP)
-          .map(({ spot, assessment }) => ({
-            id: spot.id,
-            name: place.spotName(spot.id),
-            note: assessment && `${SUITABILITY_EMOJI[assessment.level]} ${suitabilityText(assessment, t)}`,
-          }));
+          .map(({ spot, weather: own, open: status }) => ({ id: spot.id, name: spot.name[lang], korean: place.korean.night(spot.id), note: openStatusText(status, t), target: nightTarget(spot, own) }))
+      : [];
+  // 다음 날 낮에 갈 곳은 지금 밤 날씨로 줄 세우지 않음
+  const rankOf = (item: { assessment: SpotAssessment | null }) => (item.assessment && nightSpots.length === 0 ? SUITABILITY_RANK[item.assessment.level] : 0);
+  // 밤 여행에서는 야간 관광지가 1~2곳뿐인 외곽 권역이 있어, 남는 자리에 낮에 가 볼 곳을 함께 보여 줌
+  const daySpots: Item[] = mixKinds(
+    spotsOf(regionId)
+      .map((spot) => {
+        const own = spotWeather(spot);
+        return { spot, own, assessment: own && assessVisit(spot, own, now) };
+      })
+      .sort((a, b) => rankOf(a) - rankOf(b)),
+    rankOf,
+    ({ spot }) => spotKind(spot),
+  )
+    .slice(0, TOP - nightSpots.length)
+    .map(({ spot, own, assessment }) => ({
+      id: spot.id,
+      name: place.spot(spot.id).name,
+      korean: place.korean.spot(spot.id),
+      note: nightSpots.length > 0 ? t.category[spot.category] : assessment && `${SUITABILITY_EMOJI[assessment.level]} ${suitabilityText(assessment, t)}`,
+      target: own && dayTarget(spot, own),
+    }));
+  const groups = [
+    { title: t.map.spotsHere, items: nightSpots.length > 0 ? nightSpots : daySpots },
+    { title: t.courses.daySpots, items: nightSpots.length > 0 ? daySpots : [] },
+  ].filter(({ items }) => items.length > 0);
 
   return (
     <section aria-label={name} className="mt-3 rounded-2xl bg-white ring-1 ring-slate-200">
@@ -68,7 +97,9 @@ export function RegionMapCard({ snapshot, regionId, currentId, now, night, night
       >
         {weather && <WeatherIcon weather={weather} night={night} className="size-8 shrink-0" />}
         <span className="min-w-0 flex-1" aria-live="polite">
-          <span className="block font-extrabold leading-snug text-slate-900">{name}</span>
+          <span className="block font-extrabold leading-snug text-slate-900">
+            <RegionLabel id={regionId} />
+          </span>
           {weather ? (
             <span className={cn('block text-sm font-bold', TONE_STYLES[weather.tone].text)}>
               {conditionLabel(weather, t)} {round1(weather.temp)}°C
@@ -99,19 +130,39 @@ export function RegionMapCard({ snapshot, regionId, currentId, now, night, night
           </div>
         )}
 
-        {spots.length > 0 && (
-          <>
-            <h3 className="mt-3 text-sm font-extrabold text-slate-900">{t.map.spotsHere}</h3>
-            <ul className="mt-1 space-y-1">
-              {spots.map((spot) => (
-                <li key={spot.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-                  <span className="font-semibold text-slate-800">{spot.name}</span>
-                  {spot.note && <span className="text-xs font-semibold text-slate-600">{spot.note}</span>}
-                </li>
-              ))}
+        {groups.map(({ title, items }) => (
+          <div key={title}>
+            <h3 className="mt-3 text-sm font-extrabold text-slate-900">{title}</h3>
+            <ul className="mt-1 divide-y divide-slate-100">
+              {items.map(({ id, name: spotName, korean, note, target }) => {
+                const line = (
+                  <>
+                    <span className="min-w-0 flex-1 font-semibold text-slate-800">
+                      <PlaceName name={spotName} korean={korean} />
+                    </span>
+                    {note && <span className="text-xs font-semibold text-slate-600">{note}</span>}
+                  </>
+                );
+                const row = 'flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 py-1.5 text-left text-sm';
+                return (
+                  <li key={id}>
+                    {booking && target ? (
+                      <button
+                        type="button"
+                        onClick={() => booking.open(target, 'info')}
+                        className={cn(row, 'rounded-lg hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500')}
+                      >
+                        {line}
+                      </button>
+                    ) : (
+                      <span className={row}>{line}</span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
-          </>
-        )}
+          </div>
+        ))}
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           <button
@@ -121,6 +172,7 @@ export function RegionMapCard({ snapshot, regionId, currentId, now, night, night
           >
             <MapPinned aria-hidden className="size-4 shrink-0" />
             {snapshot ? t.map.showDetail : t.detail.viewSpots(name)}
+            {!nightTrip && ` (${spotsOf(regionId).length})`}
           </button>
           <button
             type="button"

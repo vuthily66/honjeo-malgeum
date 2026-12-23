@@ -1,3 +1,4 @@
+import { localSpotTexts } from '../../data/localSpots';
 import type { Messages } from './ko';
 
 /*
@@ -245,6 +246,8 @@ export const ru: Messages = {
     /** 영상 상태 (live는 실제로 재생 중일 때만) */
     state: { connecting: 'Подключение', live: 'LIVE', paused: 'Пауза', off: 'Нет связи' },
     nowClock: 'Сейчас',
+    fullScreen: 'На весь экран',
+    exitFullScreen: 'Выйти из полноэкранного режима',
     timeNote: 'В видео нет времени съёмки, поэтому задержка неизвестна.',
     weatherFor: (name: string) => `Погода для: ${name}`,
     loadingIts: 'Ищем дорожные CCTV поблизости…',
@@ -689,6 +692,30 @@ export const ru: Messages = {
     creditsIntro: 'Фото в приложении — изображения со свободной лицензией с Викисклада (уменьшены). Нажмите на фото, чтобы открыть оригинал и лицензию.',
   },
 
+  courses: {
+    title: (region) => `${region}: маршруты по погоде`,
+    plainTitle: (region) => `${region}: идеи маршрутов`,
+    why: {
+      clear: 'Ясно и ветер слабый: хороши прибрежные дороги и орымы',
+      cloudy: 'Облачно или возможен дождь: выбрали лес и места под крышей',
+      windy: 'С моря сильный ветер: выбрали лес и места под крышей',
+      rain: 'Дождь или снег: выбрали места под крышей',
+      dark: 'Солнце село. Это дневные маршруты, перед поездкой проверьте погоду ещё раз',
+      unknown: 'Погода не загрузилась. Проверьте её перед поездкой',
+    },
+    kinds: {
+      drive: 'Поездка вдоль моря',
+      run: 'Пробежка или прогулка у моря',
+      oreum: 'Прогулка по орымам',
+      camellia: 'За камелиями',
+      forest: 'Прогулка по лесу',
+      indoor: 'Под крышей',
+    },
+    stay: (time) => `Осмотр: ${time}, без учёта дороги`,
+    route: 'Маршрут в KakaoMap',
+    daySpots: 'Куда сходить днём',
+  },
+
   /** 통합 검색 */
   search: {
     placeholder: 'Ёндуам, Эволь, #орым',
@@ -717,6 +744,8 @@ export const ru: Messages = {
       stars: 'Звёзды',
       free: 'Бесплатно',
       haenyeoFood: 'Кафе хэнё',
+      coastRoad: 'Прибрежная дорога',
+      hiddenOreum: 'Тихие орымы',
     },
   },
 
@@ -990,6 +1019,7 @@ export const ru: Messages = {
       },
     },
     spots: {
+      ...localSpotTexts('ru'),
       // Город Чеджу
       yongduam: {
         name: 'Скала Ёндуам',

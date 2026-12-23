@@ -1,3 +1,4 @@
+import { RegionLabel } from './PlaceName';
 import { useState } from 'react';
 import { Car, Cctv, Heart, MapPinned } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
@@ -79,7 +80,12 @@ export function RegionList({ snapshot, currentId, recommendedId, initialOpenId, 
                 <span className="text-xs font-bold leading-tight text-slate-800 [overflow-wrap:anywhere]">
                   {id === currentId ? '📍' : id === recommendedId ? '☀️' : ''}
                   {/* 긴 이름은 가운뎃점 뒤에서만 줄을 바꿈 */}
-                  {name.replaceAll('·', '·\u200b')}
+                  {place.region(id).name.replaceAll('·', '·\u200b')}
+                  {place.korean.region(id) && (
+                    <span lang="ko" className="block text-2xs font-medium leading-tight text-slate-500 [word-break:keep-all]">
+                      {place.korean.region(id).replaceAll('·', '·\u200b')}
+                    </span>
+                  )}
                 </span>
               </button>
             </li>
@@ -93,7 +99,9 @@ export function RegionList({ snapshot, currentId, recommendedId, initialOpenId, 
             <div className="flex items-center gap-3">
               <PhotoImg photo={regionPhoto(openId)} className="size-16 shrink-0 rounded-2xl" />
               <div className="min-w-0 flex-1">
-                <h3 className="font-extrabold leading-snug text-slate-900">{place.regionName(openId)}</h3>
+                <h3 className="font-extrabold leading-snug text-slate-900">
+                  <RegionLabel id={openId} />
+                </h3>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs font-semibold text-slate-600">
                   {openWeather && <span className={TONE_STYLES[openWeather.tone].text}>{conditionLabel(openWeather, t)}</span>}
                   <span className="inline-flex items-center gap-1">

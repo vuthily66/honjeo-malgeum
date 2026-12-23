@@ -1,3 +1,4 @@
+import { RegionLabel } from './PlaceName';
 import { useId, useMemo, useState } from 'react';
 import { ChevronDown, Crosshair, Info, Lightbulb, MoonStar, Store, Telescope, type LucideIcon } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
@@ -115,7 +116,7 @@ export function NightEscape({ snapshot, currentId, now, regionId, onSelectRegion
                   )}
                 >
                   {region.id === currentId && <Crosshair aria-hidden className="size-3" />}
-                  {place.regionName(region.id)}
+                  <RegionLabel id={region.id} className="text-2xs text-inherit! opacity-80" />
                 </button>
               );
             })}
@@ -204,6 +205,7 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
       badge={{ label: openStatusText(open, t), chip: STATUS_STYLES[open.status] }}
       favorite={`night:${spot.id}`}
       name={spot.name[lang]}
+      korean={place.korean.night(spot.id)}
       subtitle={
         <>
           {place.regionName(spot.regionId)} · <span className="tabular-nums">{hoursText(spot.hours, t)}</span>

@@ -16,7 +16,7 @@ const HOUR_MS = 3_600_000;
 /** 이 강수확률(%) 이상이면 비가 올 수 있다고 알립니다 (관광지 적합도의 highPop과 같은 기준) */
 const HIGH_POP = 60;
 /** 이 풍속(m/s) 미만이면 바람이 약하다고 말합니다 */
-const CALM_WIND_MS = 6;
+export const CALM_WIND_MS = 6;
 
 /** 도착 예정 시각의 날씨 */
 export interface ArrivalWeather {

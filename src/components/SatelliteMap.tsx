@@ -184,7 +184,8 @@ export function SatelliteMap({
             return (
               <Pin key={region.id} map={map} position={REGION_ANCHORS[region.id]} zIndex={selected ? 4 : 3}>
                 <RegionBadge
-                  name={place.regionName(region.id)}
+                  name={place.region(region.id).name}
+                  korean={place.korean.region(region.id)}
                   weather={weather}
                   night={night}
                   selected={selected}
@@ -419,6 +420,7 @@ function RoutePill({ children }: { children: ReactNode }) {
 /** 지도 위 권역 표. 좁은 지도에서는 ‘·’ 앞의 짧은 이름만 보여 줍니다 (읽기용 이름에는 전체 이름) */
 function RegionBadge({
   name,
+  korean,
   weather,
   night,
   selected,
@@ -428,6 +430,8 @@ function RegionBadge({
   onSelect,
 }: {
   name: string;
+  /** 한국어 원래 이름 (외국어 화면) */
+  korean: string;
   weather: DerivedWeather | null;
   night: boolean;
   selected: boolean;
@@ -485,6 +489,12 @@ function RegionBadge({
         <span className="@xl:hidden">{name.split(/[·・]/)[0]}</span>
         <span className="hidden @xl:inline">{name}</span>
       </span>
+      {korean && (
+        <span lang="ko" className="whitespace-nowrap text-[9px] font-semibold leading-tight text-[#475569] @xl:text-2xs">
+          <span className="@xl:hidden">{korean.split(/[·・]/)[0]}</span>
+          <span className="hidden @xl:inline">{korean}</span>
+        </span>
+      )}
     </button>
   );
 }

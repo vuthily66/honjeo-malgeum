@@ -1,3 +1,4 @@
+import { PlaceName } from './PlaceName';
 import type { PlaceCardData } from '../lib/chatTopics';
 import { SPOT_BY_ID } from '../data/jeju';
 import { NIGHT_SPOT_BY_ID } from '../data/nightSpots';
@@ -20,7 +21,7 @@ export function ChatPlaceCard({ card, night }: { card: PlaceCardData; night: boo
   const { t, place } = useI18n();
   const booking = useBooking();
   const { kind, id, regionId, minutes, assessment, open, target } = card;
-  const { name, hours } = targetText(card, t, place);
+  const { name, korean, hours } = targetText(card, t, place);
   const weather = target?.weather;
   const outlook = target && booking?.outlookOf(target);
   const status = open.status === 'always' ? '' : openStatusText(open, t);
@@ -31,7 +32,9 @@ export function ChatPlaceCard({ card, night }: { card: PlaceCardData; night: boo
       <div className="flex items-start gap-2.5">
         <PhotoImg photo={kind === 'night' ? nightPhoto(id, regionId) : spotPhoto(id, regionId)} className="size-16 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-extrabold leading-snug text-slate-900 [overflow-wrap:anywhere]">{name}</h3>
+          <h3 className="text-sm font-extrabold leading-snug text-slate-900 [overflow-wrap:anywhere]">
+            <PlaceName name={name} korean={korean} />
+          </h3>
           <p className="text-xs text-slate-600">
             {place.regionName(regionId)} · {minutes === 0 ? t.rec.here : t.common.byCar(minutes)}
           </p>

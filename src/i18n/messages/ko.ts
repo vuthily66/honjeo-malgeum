@@ -258,6 +258,8 @@ export const ko = {
     /** 영상 상태 (live는 실제로 재생 중일 때만) */
     state: { connecting: '연결 중', live: 'LIVE', paused: '멈춘 화면', off: '연결 안 됨' },
     nowClock: '지금',
+    fullScreen: '전체 화면으로 보기',
+    exitFullScreen: '전체 화면 닫기',
     timeNote: '영상에 촬영 시각이 없어 얼마나 늦게 오는지는 알 수 없어요.',
     weatherFor: (name: string) => `날씨 기준: ${name}`,
     loadingIts: '주변 도로 CCTV를 찾는 중…',
@@ -705,6 +707,31 @@ export const ko = {
     creditsIntro: '앱 사진은 위키미디어 공용의 자유 라이선스 사진을 줄여 쓴 것입니다. 사진을 누르면 원본과 라이선스를 볼 수 있어요.',
   },
 
+  /** 권역별 날씨 맞춤 코스 */
+  courses: {
+    title: (region: string) => `${region} 날씨 맞춤 코스`,
+    plainTitle: (region: string) => `${region} 추천 코스`,
+    why: {
+      clear: '맑고 바람이 약해요. 해안도로와 오름이 좋아요',
+      cloudy: '흐리거나 비가 올 수 있어 숲길과 실내 코스를 골랐어요',
+      windy: '바닷바람이 세서 숲길과 실내 코스를 골랐어요',
+      rain: '비나 눈이 와서 실내 코스를 골랐어요',
+      dark: '해가 졌어요. 낮에 가 볼 만한 코스예요. 출발 전에 날씨를 다시 확인해 주세요',
+      unknown: '날씨를 받지 못했어요. 출발 전에 날씨를 확인해 주세요',
+    },
+    kinds: {
+      drive: '해안도로 드라이브',
+      run: '바닷길 러닝·산책',
+      oreum: '오름 나들이',
+      camellia: '동백꽃 나들이',
+      forest: '숲길 산책',
+      indoor: '실내 나들이',
+    },
+    stay: (time: string) => `둘러보기 ${time} · 이동 시간 별도`,
+    route: '카카오맵으로 코스 보기',
+    daySpots: '낮에 가 볼 만한 곳',
+  },
+
   /** 통합 검색 */
   search: {
     placeholder: '용두암, 애월, #오름',
@@ -733,6 +760,8 @@ export const ko = {
       stars: '별보기',
       free: '무료입장',
       haenyeoFood: '해녀식당',
+      coastRoad: '해안도로',
+      hiddenOreum: '숨은오름',
     },
   },
 
