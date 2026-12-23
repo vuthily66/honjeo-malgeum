@@ -18,7 +18,7 @@ import { HitRow, favoriteName } from './PlaceSearch';
 export const CHANGE_EMOJI: Record<ChangeKind, string> = { rainStopped: '🌤️', cleared: '☀️', windCalmed: '🍃', rainStarted: '🌧️', windRose: '💨' };
 
 /** 휴대폰은 아래에서 올라오는 시트, 넓은 화면은 가운데 창 */
-function Sheet({ title, badge, onClose, children }: { title: string; badge?: ReactNode; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, badge, onClose, children }: { title: string; badge?: ReactNode; onClose: () => void; children: ReactNode }) {
   const { t } = useI18n();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);

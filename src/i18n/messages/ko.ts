@@ -243,6 +243,28 @@ export const ko = {
     cctv: '📹 실시간 CCTV 확인',
   },
 
+  find: {
+    button: '제주 전체에서 찾기',
+    title: '제주 검색',
+    loading: '찾고 있어요…',
+    none: '찾는 장소가 없어요. 다른 말로 검색해 보세요.',
+    failed: '지금은 검색할 수 없어요. 잠시 뒤에 다시 해 주세요.',
+    partial: '일부 자료를 받지 못해 결과가 적을 수 있어요.',
+    back: '목록으로',
+    address: '주소',
+    hours: '이용 시간',
+    closed: '쉬는 날',
+    fee: '요금',
+    parking: '주차',
+    phone: '전화',
+    noFee: '요금 정보가 없어요. 방문 전에 확인해 주세요.',
+    page: '카카오맵에서 보기',
+    sourceTour: '자료: 한국관광공사 TourAPI · 정보가 바뀔 수 있어요',
+    sourceKakao: '자료: 카카오 장소 검색',
+    koreanOnly: '장소 이름과 정보는 한국어로 나와요.',
+    weather: (area: string) => `${area} 날씨`,
+  },
+
   directions: {
     origin: {
       label: '출발',

@@ -212,6 +212,28 @@ export const en: Messages = {
     cctv: '📹 Check live CCTV',
   },
 
+  find: {
+    button: 'Search all of Jeju',
+    title: 'Jeju search',
+    loading: 'Searching…',
+    none: 'No places found. Try another word.',
+    failed: 'Search is not available right now. Please try again shortly.',
+    partial: 'Some data could not be loaded, so results may be limited.',
+    back: 'Back to list',
+    address: 'Address',
+    hours: 'Hours',
+    closed: 'Closed',
+    fee: 'Fee',
+    parking: 'Parking',
+    phone: 'Phone',
+    noFee: 'No fee information. Please check before you visit.',
+    page: 'Open in Kakao Map',
+    sourceTour: 'Source: Korea Tourism Organization TourAPI · details may change',
+    sourceKakao: 'Source: Kakao place search',
+    koreanOnly: 'Place names and details are shown in Korean.',
+    weather: (area: string) => `Weather in ${area}`,
+  },
+
   directions: {
     origin: {
       label: 'From',
