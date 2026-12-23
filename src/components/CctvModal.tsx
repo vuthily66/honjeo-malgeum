@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { Cctv, ExternalLink, Info, ShieldCheck, X } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Cctv, ExternalLink, Eye, Info, X } from 'lucide-react';
 import type { DerivedWeather, RegionId, SpotCategory } from '../types/weather';
 import {
   apiErrorCode,
@@ -19,7 +19,7 @@ import { useI18n } from '../i18n/context';
 import { apiErrorText, assessText, conditionLabel, precipLabel, precipSummary, skyLabel, suitabilityText, windDirLabel } from '../i18n/labels';
 import { fill } from '../i18n/rich';
 import { LiveClock } from './LiveClock';
-import { LiveCctvPlayer } from './LiveCctvPlayer';
+import { LiveCctvPlayer, type PlayerState } from './LiveCctvPlayer';
 
 export interface CctvTarget {
   /** 모달을 다시 마운트할 때 쓰는 고유 키 */
@@ -35,6 +35,13 @@ export interface CctvTarget {
   preferCctvId?: string;
 }
 
+const STATE_DOT: Record<PlayerState, string> = {
+  connecting: 'bg-[#fbbf24] motion-safe:animate-pulse',
+  live: 'bg-red-500 motion-safe:animate-pulse',
+  paused: 'bg-[#94a3b8]',
+  off: 'bg-[#94a3b8]',
+};
+
 interface CctvModalProps {
   target: CctvTarget;
   onClose: () => void;
@@ -48,7 +55,7 @@ type ItsState =
 
 const FOCUSABLE = 'a[href], button:not([disabled]), summary, select, input, video[controls], [tabindex]:not([tabindex="-1"])';
 
-/** 관광지 주변 CCTV 화면 + 기상청 수치를 나란히 놓고 하늘 상태를 교차 확인하는 모달 */
+/** 관광지 주변 CCTV 화면 + 기상청 수치를 나란히 놓고 하늘 상태를 직접 비교하는 모달 */
 export function CctvModal({ target, onClose }: CctvModalProps) {
   const { t, place } = useI18n();
   const titleId = useId();
@@ -138,6 +145,10 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
   const assessment = weather && assessVisit({ id: target.spotId, category: target.category }, weather, now);
   const liveName = (cctv: CctvInfo) => place.cctvName(cctv.id.replace(/^jeju:/, ''), cctv.name);
   const camName = liveName(current);
+  // 카메라를 바꾸면 새 영상이 알려 줄 때까지 ‘연결 중’
+  const [reported, setReported] = useState<{ url: string; state: PlayerState } | null>(null);
+  const reportState = useCallback((state: PlayerState) => setReported({ url: current.url, state }), [current.url]);
+  const playerState = reported?.url === current.url ? reported.state : 'connecting';
   // CCTV 탭에서 카메라를 골라 열었으면 카메라 이름이 제목이고, 수치·판정의 기준 관광지는 아래 줄에 밝힙니다
   const title = target.preferCctvId ? camName : place.spotName(target.spotId);
   const subtitle = target.preferCctvId && weather
@@ -185,16 +196,18 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
             {/* 화면 */}
             <div className="min-w-0 lg:col-span-3">
               <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-800">
-                <LiveCctvPlayer key={current.url} cctv={current} className="size-full" />
+                <LiveCctvPlayer key={current.url} cctv={current} onStateChange={reportState} className="size-full" />
 
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5 font-mono text-2xs text-white sm:text-xs">
                   <span className="inline-flex min-w-0 items-center gap-1.5 rounded bg-black/55 px-2 py-1">
-                    <span className="size-2 shrink-0 rounded-full bg-red-500 motion-safe:animate-pulse" />
-                    <b className="font-bold">LIVE</b>
+                    <span className={cn('size-2 shrink-0 rounded-full', STATE_DOT[playerState])} />
+                    <b className="shrink-0 font-bold" role="status">
+                      {t.cctv.state[playerState]}
+                    </b>
                     <span className="truncate">{camName}</span>
                   </span>
                   <span className="shrink-0 rounded bg-black/55 px-2 py-1 tabular-nums">
-                    <LiveClock />
+                    {t.cctv.nowClock} <LiveClock timeOnly />
                   </span>
                 </div>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 font-mono text-2xs text-white sm:text-xs">
@@ -219,7 +232,6 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                         active ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50',
                       )}
                     >
-                      <span aria-hidden className={cn('mr-1 inline-block size-1.5 rounded-full align-middle', active ? 'bg-red-400' : 'bg-red-500')} />
                       {liveName(cctv)} · {cctv.distanceKm.toFixed(1)}km
                     </button>
                   );
@@ -229,7 +241,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
               <CamSourceNote current={current} its={its} />
             </div>
 
-            {/* 수치 + 교차 검증 */}
+            {/* 수치 + 직접 비교 */}
             {!weather || !assessment ? (
               <p className="self-start rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 lg:col-span-2">
                 {t.data.none} · {t.status.unavailableTitle}
@@ -269,7 +281,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
 
               <section className="rounded-2xl border border-slate-200 p-4">
                 <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-                  <ShieldCheck aria-hidden className="size-4 text-emerald-600" />
+                  <Eye aria-hidden className="size-4 text-sky-600" />
                   {t.cctv.crossTitle}
                 </h3>
                 <ol className="mt-3 space-y-2 text-sm text-slate-700">
@@ -348,7 +360,7 @@ function CamSourceNote({ current, its }: { current: CctvInfo; its: ItsState }) {
       <p className="mt-2 text-xs leading-relaxed text-slate-500">
         <b className="font-bold text-slate-700">{t.cctv.liveTag}</b> · {provider} · {t.cctv.liveDistance(current.distanceKm.toFixed(1))}
         <br />
-        {t.cctv.liveNote}
+        {t.cctv.liveNote} {t.cctv.timeNote}
       </p>
       {its.status === 'error' && (
         <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">

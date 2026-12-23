@@ -89,9 +89,9 @@ export const ja: Messages = {
   },
 
   header: {
-    trustLiveTitle: '気象庁の超短期実況の数値と、海岸・道路のCCTV映像で天気をクロスチェックしています',
-    trustShort: '気象庁の実況 + 海岸・道路CCTVで検証',
-    trustLong: '気象庁の超短期実況APIと連携 + 済州の主要な海岸・道路のリアルタイムCCTVで検証済み',
+    trustLiveTitle: '天気は気象庁の実測値です。CCTV映像は自動分析していないため、ご自身で見て確認してください',
+    trustShort: '気象庁の実況 · CCTVはご自身で確認',
+    trustLong: '気象庁の超短期実況の天気 · 海岸・山間部のCCTVはご自身で確認してください',
     nowTime: '現在時刻',
     autoRefresh: (time: string) => `${time}観測 · 10分ごとに自動更新`,
     connecting: 'リアルタイムデータに接続中…',
@@ -249,7 +249,11 @@ export const ja: Messages = {
   },
 
   cctv: {
-    eyebrow: 'リアルタイムCCTVで空を検証',
+    eyebrow: 'CCTVで空を自分の目で確認',
+    /** 영상 상태 (live는 실제로 재생 중일 때만) */
+    state: { connecting: '接続中', live: 'LIVE', paused: '停止中の画面', off: '接続できません' },
+    nowClock: '現在',
+    timeNote: '映像に撮影時刻がないため、どれくらい遅れているかは分かりません。',
     weatherFor: (name: string) => `天気の基準地点：${name}`,
     loadingIts: '周辺の道路CCTVを探しています…',
     camGroup: 'カメラを選択',
@@ -268,11 +272,11 @@ export const ja: Messages = {
     skyEstimated: '湿度・降水から推定',
     observed: (p: { time: string; nx: number; ny: number }) => `${p.time}観測 · 格子 nx ${p.nx}、ny ${p.ny}`,
     approximate: ' · 地域の代表観測値',
-    crossTitle: 'クロスチェック',
+    crossTitle: '映像と数値を自分で見比べる',
     crossKma: '気象庁の数値：',
     crossCctv: 'CCTV映像：',
     crossCctvLive: '実際のCCTV映像で空・路面・波をご自身で確認してください',
-    verdict: '判定：',
+    verdict: '気象庁の数値による判定：',
     hints: [
       '☀️ 空が明るく影がくっきり → 晴れ',
       '🌧️ 路面がテカテカして雨筋やワイパーが見える → 雨',
@@ -305,6 +309,18 @@ export const ja: Messages = {
     videoFailed: 'CCTV映像を読み込めませんでした',
     connecting: 'カメラに接続しています。10秒以上かかることがあります',
     imageAlt: (name: string) => `${name}のCCTV画面`,
+  },
+
+  /** 관광지의 도착할 때 날씨와 대신 갈 곳 */
+  arrive: {
+    none: '到着時の予報なし',
+    next: 'これからの3時間',
+    nextNone: '予報なし',
+    hour: (hour: number) => `${hour}時`,
+    badNow: '今、雨か強風です',
+    instead: '代わりに行ける場所',
+    indoor: '屋内なので雨を避けられます',
+    noAlternative: '今は代わりにおすすめできる場所が見つかりません',
   },
 
   /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
@@ -692,9 +708,14 @@ export const ja: Messages = {
 
   cctvTab: {
     title: 'ライブCCTV',
-    hint: '海岸・山間部のカメラをタップして、いまの空と海をすぐに確認',
-    coast: '海岸カメラ',
-    mountain: '山間部・道路カメラ',
+    hint: 'プレビューは表示時刻の1コマです。タップすると映像が開きます',
+    regions: 'エリアを選択',
+    all: 'すべて',
+    near: (from: string) => `${from}から近い順 · 直線距離`,
+    me: '現在地',
+    capturedAt: (time: string) => `${time}の画面`,
+    coast: '海岸',
+    mountain: '山間部・道路',
     open: (name: string) => `${name}のCCTVを開く`,
   },
 

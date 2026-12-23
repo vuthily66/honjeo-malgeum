@@ -2,6 +2,8 @@ import type { Messages } from '../i18n/messages';
 import type { PlaceNames } from '../i18n/context';
 import { conditionLabel } from '../i18n/labels';
 import { arrivalClock } from './format';
+import { NIGHT_SPOTS } from '../data/nightSpots';
+import type { Alternative, SpotOutlook } from './spotForecast';
 import type { ArrivalWeather, Pick, RecommendReason, Recommendation } from './recommend';
 import { STRONG_WIND_MS } from './weatherLogic';
 
@@ -56,12 +58,14 @@ function arrivalCondition(at: ArrivalWeather, t: Messages): string {
   return at.windSpeed >= STRONG_WIND_MS ? t.weather.strongWind : t.weather.sky[at.sky];
 }
 
+type ArrivalPart = { arrival: ArrivalWeather | null; minutes: number };
+
 /** 지금 맑음 10°C */
 export const nowText = ({ weather }: Pick, t: Messages) =>
   t.rec.now({ cond: conditionLabel(weather, t), temp: Math.round(weather.temp) });
 
 /** 12:45 도착(추정) · 예보 맑음 11°C · 강수확률 10% (지금 계신 곳이거나 예보가 없으면 null) */
-export function arrivalText({ arrival, minutes }: Pick, t: Messages, now: Date): string | null {
+export function arrivalText({ arrival, minutes }: ArrivalPart, t: Messages, now: Date): string | null {
   if (!arrival || arrival.from !== 'forecast') return null;
   return t.rec.arrival({
     time: arrivalClock(minutes, now),
@@ -72,7 +76,30 @@ export function arrivalText({ arrival, minutes }: Pick, t: Messages, now: Date):
 }
 
 /** 이동: 차로 약 30분(추정) / 지금 계신 곳 */
-export const travelText = ({ minutes }: Pick, t: Messages) => (minutes === 0 ? t.rec.here : t.common.byCar(minutes));
+export const travelText = ({ minutes }: { minutes: number }, t: Messages) => (minutes === 0 ? t.rec.here : t.common.byCar(minutes));
+
+/** 대신 갈 곳의 이름 (낮·밤 관광지 공용) */
+export const alternativeName = ({ kind, id }: Alternative, place: PlaceNames) =>
+  kind === 'day' ? place.spotName(id) : (NIGHT_SPOTS.find((spot) => spot.id === id)?.name[place.lang] ?? id);
+
+/** 대신 가도 되는 이유 한 줄: 실내라서 / 도착할 때 예보 / (같은 권역이면) 지금 날씨 */
+export function alternativeReason(alternative: Alternative, t: Messages, now: Date): string {
+  const { arrival, indoor, minutes, rainLater } = alternative;
+  const why = indoor
+    ? t.arrive.indoor
+    : (arrivalText(alternative, t, now) ?? t.rec.now({ cond: arrivalCondition(arrival, t), temp: Math.round(arrival.temp) }));
+  const later = !indoor && rainLater && reasonText({ code: 'rainLater', ...rainLater }, t);
+  return [travelText({ minutes }, t), why, later].filter(Boolean).join(' · ');
+}
+
+/** 도착할 때 나쁘다는 알림 (지금 계신 권역이면 지금 날씨 이야기) */
+export const badText = ({ minutes }: { minutes: number }, t: Messages) => (minutes === 0 ? t.arrive.badNow : t.rec.reasons.badAtArrival);
+
+/** 도착할 때 날씨 한 줄. 지금 계신 권역이면 null, 예보가 없으면 ‘예보 없음’ */
+export function outlookText(outlook: SpotOutlook | ArrivalPart, t: Messages, now: Date): string | null {
+  if (outlook.minutes === 0) return null;
+  return arrivalText(outlook, t, now) ?? t.arrive.none;
+}
 
 /** AI 가이드의 추천 답변 (한 줄에 한 권역) */
 export function recommendationText(rec: Recommendation, t: Messages, place: PlaceNames, now: Date): string {

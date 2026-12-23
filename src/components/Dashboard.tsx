@@ -6,6 +6,7 @@ import type { JejuCctv } from '../data/jejuCctv';
 import { haversineKm } from '../services/weatherApi';
 import { isNightAt } from '../lib/weatherLogic';
 import { pickDefaultCurrentRegion, recommend } from '../lib/recommend';
+import { spotOutlook } from '../lib/spotForecast';
 import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
@@ -211,6 +212,12 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
     currentId,
     currentWeather: snapshot?.regions[currentId] ?? null,
     userLocation: location,
+    now,
+    outlookOf: (target) => plan && spotOutlook(target, { plan, now, spotWeather: (id) => spotWeather(SPOT_BY_ID[id])! }),
+    showRegion: (id) => {
+      setBooking(null);
+      showRegion(id);
+    },
   };
   const clearToast = useCallback(() => setToast(null), []);
 
@@ -321,6 +328,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             onSelect={setPickedSelected}
             onShowDetail={scrollToDetail}
             onOpenCctv={openRegionCctv}
+            regionOutlook={plan?.options.find((option) => option.regionId === selectedId) ?? null}
             spotWeather={spotWeather}
             userLocation={location}
             locationProblem={problem}
@@ -375,7 +383,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
 
       {/* 모바일 전용 ‘실시간 CCTV’ 탭 (데스크톱은 권역 카드·관광지 카드의 CCTV 버튼으로 엽니다) */}
       <div className={cn('md:hidden', tab !== 'cctv' && 'hidden')}>
-        <CctvTab snapshot={snapshot} night={night} onOpen={openCamera} />
+        <CctvTab snapshot={snapshot} night={night} currentId={currentId} position={location?.position ?? null} onOpen={openCamera} />
       </div>
 
       {/* 🎟️ 내 티켓함 — 휴대폰은 ‘내 티켓’ 탭, 넓은 화면은 티켓이 있을 때 맨 아래에 */}

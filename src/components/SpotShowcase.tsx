@@ -9,6 +9,9 @@ import { SUITABILITY_EMOJI } from '../lib/styles';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { conditionLabel, suitabilityText } from '../i18n/labels';
+import { dayTarget } from '../lib/booking';
+import { badText } from '../lib/recommendText';
+import { useBooking } from '../hooks/useBooking';
 import { PhotoImg } from './PhotoImg';
 import { WeatherIcon } from './WeatherIcon';
 
@@ -33,6 +36,7 @@ interface SpotShowcaseProps {
 /** ‘지금 가기 좋은 관광지’ 3곳 (방문 적합도 → 가까운 순). ‘더 보기’를 누르면 분류 칩과 나머지를 펼칩니다 */
 export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion }: SpotShowcaseProps) {
   const { t, place } = useI18n();
+  const booking = useBooking();
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<SpotCategory | 'all'>('all');
 
@@ -76,7 +80,10 @@ export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion 
       )}
 
       <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-        {shown.map(({ spot, weather, assessment, minutes }) => (
+        {shown.map(({ spot, weather, assessment, minutes }) => {
+          // 지금은 좋아도 도착할 때 나쁘면 미리 알림 (자세한 내용은 관광지 카드에서)
+          const outlook = booking?.outlookOf(dayTarget(spot, weather));
+          return (
           <li key={spot.id}>
             <button
               type="button"
@@ -97,11 +104,15 @@ export function SpotShowcase({ currentId, night, now, spotWeather, onShowRegion 
                     {conditionLabel(weather, t)} {Math.round(weather.temp)}°
                   </span>
                 </span>
+                {outlook?.bad && outlook.minutes > 0 && (
+                  <span className="mt-0.5 block text-xs font-bold leading-snug text-orange-800">⚠️ {badText(outlook, t)}</span>
+                )}
               </span>
               <ChevronRight aria-hidden className="size-4 shrink-0 text-slate-400" />
             </button>
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       <button

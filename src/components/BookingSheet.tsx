@@ -26,6 +26,7 @@ import { useI18n } from '../i18n/context';
 import { useFormat } from '../i18n/formatters';
 import { conditionLabel } from '../i18n/labels';
 import { nightPhoto, spotPhoto } from '../data/photos';
+import { ArrivalPanel } from './ArrivalInfo';
 import { PhotoImg } from './PhotoImg';
 import { WeatherIcon } from './WeatherIcon';
 import { DistanceText, KakaoLink } from './KakaoRoute';
@@ -256,6 +257,8 @@ function InfoPanel({ target, text, night, userLocation, onOpenCctv, onBook }: In
           ))}
         </ul>
       </section>
+
+      <ArrivalPanel target={target} />
 
       <section>
         <h3 className="text-sm font-extrabold text-slate-900">{t.booking.amenities}</h3>

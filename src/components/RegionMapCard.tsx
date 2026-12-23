@@ -9,6 +9,8 @@ import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { conditionLabel, precipSummary, suitabilityText } from '../i18n/labels';
+import type { RegionOption } from '../lib/recommend';
+import { ArrivalLine } from './ArrivalInfo';
 import { WeatherIcon } from './WeatherIcon';
 
 const TOP = 3;
@@ -23,13 +25,15 @@ interface RegionMapCardProps {
   nightTrip: boolean;
   open: boolean;
   onToggle: () => void;
+  /** 이 권역에 도착할 때의 날씨 (홈 추천과 같은 계산) */
+  outlook: Pick<RegionOption, 'arrival' | 'minutes'> | null;
   spotWeather: (spot: Spot) => DerivedWeather | null;
   onShowDetail: () => void;
   onOpenCctv: (id: RegionId) => void;
 }
 
 /** 지도 바로 아래: 고른 권역의 날씨 · 바람 · 이동 시간(추정) · 추천 관광지 · CCTV. 지도에서 권역을 누르면 펼쳐집니다 */
-export function RegionMapCard({ snapshot, regionId, currentId, now, night, nightTrip, open, onToggle, spotWeather, onShowDetail, onOpenCctv }: RegionMapCardProps) {
+export function RegionMapCard({ snapshot, regionId, currentId, now, night, nightTrip, open, onToggle, outlook, spotWeather, onShowDetail, onOpenCctv }: RegionMapCardProps) {
   const { t, place, lang } = useI18n();
   const weather = snapshot?.regions[regionId] ?? null;
   const name = place.regionName(regionId);
@@ -89,6 +93,11 @@ export function RegionMapCard({ snapshot, regionId, currentId, now, night, night
             {regionId === currentId ? t.rec.here : t.common.byCar(driveMinutes(currentId, regionId))}
           </span>
         </p>
+        {outlook && (
+          <div className="mt-1.5">
+            <ArrivalLine outlook={outlook} now={now} />
+          </div>
+        )}
 
         {spots.length > 0 && (
           <>
