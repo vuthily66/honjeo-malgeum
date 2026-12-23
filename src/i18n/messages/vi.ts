@@ -22,11 +22,13 @@ export const vi: Messages = {
     refresh: 'Làm mới',
     current: 'Hiện tại',
     minutes: (n: number) => `${n} phút`,
-    aboutMinutes: (n: number) => `ước tính ${n} phút`,
-    byCar: (n: number) => `khoảng ${n} phút lái xe (ước tính)`,
+    aboutMinutes: (n: number) => `khoảng ${n} phút`,
+    byCar: (n: number) => `khoảng ${n} phút lái xe`,
     arriveAt: (time: string) => `đến lúc ${time}`,
     places: (n: number) => `${n} điểm`,
     observedAt: (time: string) => `Quan trắc lúc ${time}`,
+    prev: 'Trước',
+    next: 'Tiếp',
   },
 
   /** Bắt đầu từ Chủ nhật */
@@ -117,22 +119,19 @@ export const vi: Messages = {
 
   hero: {
     whereAreYou: 'Bạn đang ở đâu?',
-    locate: '📍 Tự động đặt vị trí của tôi',
-    /** Chỗ giữ chỗ: {current} {shelter} */
-    stay: '{current} — Nơi bạn đang ở chính là {shelter}!',
-    shelterWord: 'điểm trốn mưa',
-    /** Chỗ giữ chỗ: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    escape: (p: { destName: string; destCond: string; urgent: boolean }) =>
-      `{current}{arrow}{dest} (khoảng {minutes} lái xe) đang {cond} ({temp}) {emoji}. ${
-        p.urgent ? 'Lên đường ngay thôi!' : 'Đi đón nắng thôi!'
-      }`,
-    dry: (_p: { destName: string; destCond: string }) =>
-      '{current}{arrow}Chưa có nơi nắng, nhưng {dest} (khoảng {minutes} lái xe) không mưa, trời {cond} ({temp}) {emoji}. Hãy di chuyển để tránh mưa!',
+    locate: '📍 Vị trí của tôi',
     allRainy: 'Toàn đảo đang mưa·gió mạnh 🌧️ Hãy ưu tiên các điểm tham quan trong nhà.',
-    noneHere: '{current} — Hiện không vùng nào nắng, nhưng ở đây không mưa. Hãy tham quan các điểm gần bạn.',
-    night: 'Trời đã tối · Ban đêm nên hạn chế ra biển·leo oreum, hãy dùng thông tin này để lên lịch cho ngày mai',
-    showSpots: 'Xem điểm tham quan gợi ý',
-    checkCctv: 'Xem bầu trời qua CCTV',
+    night: 'Trời đã tối · Biển và oreum nên để ngày mai',
+    showSpots: 'Xem điểm đến',
+    checkCctv: 'CCTV trực tiếp',
+    /** 추천 카드 제목. 자리표시자: {dest} */
+    title: {
+      stay: (_name: string) => '{dest} đang quang mây',
+      escape: (_name: string) => '{dest} đang quang mây, đi thôi',
+      dry: (_name: string) => 'Đến {dest} để tránh mưa',
+      better: (_name: string) => '{dest} tốt hơn lúc này',
+      here: (_name: string) => '{dest} là lựa chọn tốt nhất lúc này',
+    },
   },
 
   dashboard: {
@@ -140,8 +139,8 @@ export const vi: Messages = {
       `📍 Bạn đang ở ${p.here} → gợi ý tổng hợp: ${p.dest} (khoảng ${p.minutes} phút lái xe, ước tính)`,
     toastLocatedSunny: (here: string) => `📍 Bạn đang ở ${here} · ở đây đang nắng ☀️`,
     locating: 'Đang xác định vị trí…',
-    regionsTitle: 'Thời tiết trực tiếp theo vùng',
-    regionsHint: 'Chạm vào khu vực để xem các điểm tham quan',
+    regionsTitle: 'Thời tiết theo vùng',
+    regionsHint: 'Chạm để xem',
     toastLocated: (name: string) => `Đã đặt vị trí hiện tại là ${name}`,
     gpsProblem: {
       outside: 'Bạn đang ở ngoài đảo Jeju nên vị trí không hiển thị trên bản đồ',
@@ -176,7 +175,7 @@ export const vi: Messages = {
   },
   map: {
     title: 'Bản đồ thời tiết Jeju',
-    hint: 'Chạm vào khu vực để xem thời tiết và điểm gợi ý bên dưới',
+    hint: 'Chạm vào khu vực để xem thời tiết',
     spotsHere: 'Điểm gợi ý',
     normalView: 'Bản đồ',
     satelliteView: 'Vệ tinh',
@@ -197,7 +196,7 @@ export const vi: Messages = {
     nearestTitle: 'Nơi nắng gần bạn nhất',
     nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} km · khoảng ${p.minutes} phút lái xe (ước tính)`,
     noSunny: 'Hiện chưa có điểm du lịch nào nắng trên toàn đảo',
-    idle: 'Bật vị trí để thấy chấm đỏ và đường tới nơi nắng gần nhất trên bản đồ',
+    idle: 'Bật vị trí để tìm nơi nắng gần nhất',
     retry: 'Kiểm tra lại',
     /** 위치 권한 켜는 방법 (기기별) */
     permissionSteps: {
@@ -214,34 +213,16 @@ export const vi: Messages = {
 
   detail: {
     regionGroup: 'Chọn vùng',
-    eyebrow: 'Thời tiết từng điểm tham quan',
-    grid: (nx: number, ny: number) => `Lưới KMA nx ${nx} · ny ${ny}`,
-    sourceKma: 'KMA trực tiếp',
     categoryGroup: 'Lọc theo loại',
-    sortSuitability: 'Theo mức phù hợp',
+    sortSuitability: 'Phù hợp nhất',
     loading: 'Đang tải thời tiết các điểm tham quan',
     empty: 'Vùng này không có điểm thuộc loại này',
     showAll: 'Xem tất cả',
     footnote:
       'Mức phù hợp được đánh giá theo địa hình · Bãi biển·oreum: chú ý từ gió 6m/s, nên tránh từ 9~10m/s · Đường rừng có cây chắn gió nên chú ý từ 8m/s · Điểm trong nhà vẫn tham quan được khi mưa',
-    bannerEscapeLabel: '☀️ Honjeo Malgeum gợi ý',
-    bannerDryLabel: '🌤️ Nơi không mưa',
-    /** Chỗ giữ chỗ: {label} {from} {minutes} {time} */
-    bannerRecommended: '{label} — khoảng {minutes} lái xe từ {from}, đi ngay sẽ đến lúc {time}.',
-    /** Chỗ giữ chỗ: {name} {cond} {minutes} {dest} */
-    bannerCurrentRainy: (_p: { name: string; dest: string }) =>
-      '{name}, nơi bạn đang ở, đang {cond} nên tránh các điểm ngoài trời. Hãy chọn điểm trong nhà hoặc lái xe khoảng {minutes} đến {dest}.',
     viewSpots: (name: string) => `Xem điểm tham quan ${name}`,
-    bannerAllRainy: 'Toàn đảo đang mưa·gió mạnh. 🟡 Hãy ưu tiên các điểm trong nhà.',
-    /** Chỗ giữ chỗ: {shelter} */
-    bannerCurrentSunny: 'Nơi bạn đang ở chính là {shelter} ☀️ Hãy tham quan các điểm gần nhất!',
-    /** Chỗ giữ chỗ: {name} {cond} */
-    bannerCurrentCloudy: (_name: string) => '{name}, nơi bạn đang ở: {cond} · Không có mưa.',
-    /** Chỗ giữ chỗ: {name} {cond} {from} {minutes} */
-    bannerOtherRainy: (_name: string) =>
-      '{name} đang {cond} (khoảng {minutes} lái xe từ {from}). Gợi ý các điểm trong nhà·đường rừng.',
-    /** Chỗ giữ chỗ: {from} {minutes} {time} */
-    bannerOther: 'Khoảng {minutes} lái xe từ {from} · Đi ngay sẽ đến lúc {time}.',
+    criteria: 'Tiêu chí đánh giá',
+    indoorHint: 'Mưa hoặc gió mạnh: nên chọn nơi trong nhà',
   },
 
   spotCard: {
@@ -276,17 +257,17 @@ export const vi: Messages = {
     readingsTitle: 'Số liệu KMA',
     readingsLive: 'Quan trắc tức thời',
     labels: {
-      temp: 'Nhiệt độ T1H',
+      temp: 'Nhiệt độ',
       feels: 'Cảm giác',
-      wind: 'Gió WSD',
-      rain: 'Mưa 1 giờ RN1',
-      pty: 'Dạng mưa PTY',
-      reh: 'Độ ẩm REH',
-      sky: 'Bầu trời SKY',
-      pop: 'Khả năng mưa POP',
+      wind: 'Gió',
+      rain: 'Mưa 1 giờ',
+      pty: 'Dạng mưa',
+      reh: 'Độ ẩm',
+      sky: 'Bầu trời',
+      pop: 'Khả năng mưa',
     },
     skyEstimated: 'Ước tính từ độ ẩm·mưa',
-    observed: (p: { time: string; nx: number; ny: number }) => `Quan trắc lúc ${p.time} · lưới nx ${p.nx}, ny ${p.ny}`,
+    observed: (p: { time: string }) => `Quan trắc lúc ${p.time}`,
     approximate: ' · số liệu đại diện vùng',
     crossTitle: 'Tự so sánh video với số liệu',
     crossKma: 'Số liệu KMA:',
@@ -347,16 +328,12 @@ export const vi: Messages = {
     best: 'Thời tiết đẹp nhất lúc này',
     nearest: 'Nơi gần nhất có thể đi',
     here: 'Nơi bạn đang ở',
-    basis: 'Gợi ý tổng hợp tính cả dự báo lúc đến nơi và thời gian đi. Thời gian đi là ước tính.',
+    basis: 'Dựa trên dự báo lúc đến và thời gian lái xe ước tính',
     noneClear: 'Hiện không có khu vực nào trời quang.',
     noneVisitable: 'Khi bạn đến nơi, khu vực nào cũng có dự báo mưa hoặc gió mạnh 🌧️ Nên chọn các điểm trong nhà.',
     now: (p: { cond: string; temp: number }) => `Hiện tại ${p.cond}, ${p.temp}°C`,
     arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
-      `Đến lúc ${p.time} (ước tính) · dự báo ${p.cond}, ${p.temp}°C${p.pop === null ? '' : ` · khả năng mưa ${p.pop}%`}`,
-    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    better: '{current}{arrow}Tính cả thời tiết lúc đến nơi thì {dest}, cách khoảng {minutes} lái xe, tốt hơn. Hiện tại {cond} ({temp}) {emoji}',
-    /** 자리표시자: {current} */
-    hereBest: '{current} — Tính cả thời gian đi và thời tiết lúc đến nơi thì ở lại đây là tốt nhất.',
+      `Đến khoảng ${p.time} · dự báo ${p.cond}, ${p.temp}°C${p.pop === null ? '' : ` · khả năng mưa ${p.pop}%`}`,
     reasons: {
       clearNow: 'Trời đang quang đãng',
       clearestNow: 'Trời không quang nhưng thời tiết tốt nhất lúc này',
@@ -372,6 +349,25 @@ export const vi: Messages = {
       breezy: (wind: number) => `Hơi có gió (${wind}m/s)`,
       rainLater: (p: { hour: number; kind: string }) => `Dự báo có ${p.kind.toLowerCase()} vào khoảng ${p.hour} giờ`,
       popLater: (pop: number) => `Sau đó khả năng mưa lên tới ${pop}%`,
+    },
+    /** 추천 카드의 탭 */
+    tabs: { overall: 'Nên đến', best: 'Trời đẹp', nearest: 'Gần nhất' },
+    /** 추천 이유 뱃지 (AI 가이드는 아래 reasons 문장을 씀) */
+    tags: {
+      clearNow: 'Đang quang mây',
+      clearestNow: 'Trời đẹp nhất lúc này',
+      clearAtArrival: 'Quang mây lúc đến',
+      dryAtArrival: 'Lúc đến không mưa·gió mạnh',
+      dryLater: '3 giờ tới không báo mưa',
+      closest: 'Gần nhất',
+      hereOk: 'Không mưa·gió mạnh',
+      cold: 'Lạnh',
+      noForecast: 'Không có dự báo',
+      badAtArrival: 'Lúc đến có mưa·gió mạnh',
+      calm: 'Gió nhẹ',
+      breezy: 'Hơi có gió',
+      rainLater: (p: { hour: number; kind: string }) => `${p.kind} khoảng ${p.hour} giờ`,
+      popLater: (pop: number) => `Khả năng mưa tới ${pop}%`,
     },
   },
   /** 날씨 데이터의 시각과 상태 */
@@ -423,7 +419,7 @@ export const vi: Messages = {
 
   spotInfo: {
     hours: 'Giờ mở',
-    duration: 'Thời gian gợi ý',
+    duration: 'Thời gian tham quan',
     minutes: (m: number) => (m >= 60 ? `${Math.floor(m / 60)} giờ${m % 60 ? ` ${m % 60} phút` : ''}` : `${m} phút`),
     parkingLabel: 'Đỗ xe',
     parking: { free: 'Đỗ xe miễn phí', paid: 'Đỗ xe có phí', none: 'Khó đỗ xe' },
@@ -695,7 +691,6 @@ export const vi: Messages = {
     showLess: 'Thu gọn',
     categoryTitle: 'Chọn loại hình',
     allCategories: 'Tất cả',
-    destTitle: 'Gợi ý Honjeo Malgeum hôm nay',
     openMap: 'Xem trên bản đồ',
     photoCredits: 'Nguồn ảnh',
     creditsIntro: 'Ảnh trong app là ảnh có giấy phép tự do từ Wikimedia Commons, đã thu nhỏ. Bấm vào ảnh để xem bản gốc và giấy phép.',
@@ -745,7 +740,6 @@ export const vi: Messages = {
     regionTitle: (region: string) => `🌙 Điểm đêm ở ${region}`,
     regionHint: 'Chạm vào một khu vực trên bản đồ để xem điểm đêm ở đó',
     regionEmpty: 'Khu vực này chưa có điểm đêm',
-    coords: 'Tọa độ GPS',
     empty: 'Hiện chưa có điểm nào trong mục này',
     mapLegend: 'Đèn điểm du lịch đêm',
   },

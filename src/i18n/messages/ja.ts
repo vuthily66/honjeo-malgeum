@@ -23,11 +23,13 @@ export const ja: Messages = {
     refresh: '更新',
     current: '現在',
     minutes: (n: number) => `${n}分`,
-    aboutMinutes: (n: number) => `推定${n}分`,
-    byCar: (n: number) => `車で約${n}分（推定）`,
+    aboutMinutes: (n: number) => `約${n}分`,
+    byCar: (n: number) => `車で約${n}分`,
     arriveAt: (time: string) => `${time}到着`,
     places: (n: number) => `${n}か所`,
     observedAt: (time: string) => `${time}観測`,
+    prev: '前へ',
+    next: '次へ',
   },
 
   /** 日曜日から */
@@ -101,22 +103,19 @@ export const ja: Messages = {
 
   hero: {
     whereAreYou: '今どこにいますか？',
-    locate: '📍 現在地を自動設定',
-    /** プレースホルダー: {current} {shelter} */
-    stay: '{current} — 今いる場所こそが{shelter}です！',
-    shelterWord: '晴れ避難所',
-    /** プレースホルダー: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    escape: (p: { destName: string; destCond: string; urgent: boolean }) =>
-      `{current}{arrow}車で約{minutes}の{dest}は{cond}（{temp}）{emoji}。${
-        p.urgent ? '今すぐ出発しましょう！' : '日差しを求めて出かけましょう！'
-      }`,
-    dry: (_p: { destName: string; destCond: string }) =>
-      '{current}{arrow}晴れている場所はありませんが、車で約{minutes}の{dest}は雨が降っておらず{cond}（{temp}）{emoji}です。雨を避けて移動してみましょう！',
+    locate: '📍 現在地',
     allRainy: '今は島全体で雨・強風が続いています 🌧️ 屋内の観光地を中心に予定を立ててみましょう。',
-    noneHere: '{current} — 今は晴れている地域はありませんが、ここは雨の心配がありません。近くの観光地から巡ってみましょう。',
-    night: '日が暮れました。夜間は海岸やオルムへの移動を控え、明日の計画の参考にしてください',
-    showSpots: 'おすすめ地域の観光地を見る',
-    checkCctv: 'リアルタイムCCTVで空を確認',
+    night: '日没後です · 海岸とオルムは明日に',
+    showSpots: '観光地を見る',
+    checkCctv: 'ライブCCTV',
+    /** 추천 카드 제목. 자리표시자: {dest} */
+    title: {
+      stay: (_name: string) => '{dest}は今、晴れています',
+      escape: (_name: string) => '今晴れている{dest}へ',
+      dry: (_name: string) => '{dest}なら雨を避けられます',
+      better: (_name: string) => '{dest}のほうがおすすめです',
+      here: (_name: string) => '今は{dest}がいちばんです',
+    },
   },
 
   dashboard: {
@@ -124,8 +123,8 @@ export const ja: Messages = {
       `📍 現在地：${p.here} → 総合おすすめ：${p.dest}（車で約${p.minutes}分、推定）`,
     toastLocatedSunny: (here: string) => `📍 現在地：${here} · ここはもう晴れています ☀️`,
     locating: '現在地を確認中…',
-    regionsTitle: '地域別リアルタイム天気',
-    regionsHint: 'エリアを押すと観光地が見られます',
+    regionsTitle: 'エリア別の天気',
+    regionsHint: 'タップで詳細',
     toastLocated: (name: string) => `現在地を${name}に設定しました`,
     gpsProblem: {
       outside: '現在、済州島の外にいるため、地図に現在地を表示していません',
@@ -142,7 +141,7 @@ export const ja: Messages = {
     cctvTitle: 'リアルタイムCCTVで空を確認',
     windSr: '風速',
     precipSr: '降水',
-    recommendedBadge: '☀️ おすすめ避難先',
+    recommendedBadge: '☀️ おすすめ',
   },
 
   festival: {
@@ -160,7 +159,7 @@ export const ja: Messages = {
   },
   map: {
     title: 'ひと目でわかる済州天気マップ',
-    hint: 'エリアを押すと、下に天気とおすすめ観光地が表示されます',
+    hint: 'エリアを押すと天気が見られます',
     spotsHere: 'おすすめ観光地',
     normalView: '標準地図',
     satelliteView: '衛星地図',
@@ -181,7 +180,7 @@ export const ja: Messages = {
     nearestTitle: '現在地から一番近い晴れの場所',
     nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 車で約${p.minutes}分 (推定)`,
     noSunny: 'いま島内に晴れている観光地はありません',
-    idle: '位置情報をオンにすると、赤い点と一番近い晴れの場所への道を地図に表示します',
+    idle: '位置情報をオンにすると近くの晴れを探せます',
     retry: 'もう一度確認',
     /** 위치 권한 켜는 방법 (기기별) */
     permissionSteps: {
@@ -198,34 +197,16 @@ export const ja: Messages = {
 
   detail: {
     regionGroup: '地域を選択',
-    eyebrow: '観光地ごとの詳しい天気',
-    grid: (nx: number, ny: number) => `気象庁格子 nx ${nx} · ny ${ny}`,
-    sourceKma: '気象庁リアルタイム',
     categoryGroup: 'カテゴリーで絞り込み',
-    sortSuitability: 'おすすめ度順',
+    sortSuitability: 'おすすめ順',
     loading: '観光地ごとの天気を読み込んでいます',
     empty: 'この地域には該当するカテゴリーの観光地がありません',
     showAll: 'すべて表示',
     footnote:
       'おすすめ度は地形ごとの基準で判定しています。ビーチ・オルムは風速6m/sから注意、9〜10m/sから避難推奨。森の道は木が風を防ぐので8m/sから注意。屋内の観光地は雨でも見学できます',
-    bannerEscapeLabel: '☀️ ホンジョマルグムのおすすめ',
-    bannerDryLabel: '🌤️ 雨のない避難先',
-    /** プレースホルダー: {label} {from} {minutes} {time} */
-    bannerRecommended: '{label} — {from}から車で約{minutes}、今出発すれば{time}に到着予定です。',
-    /** プレースホルダー: {name} {cond} {minutes} {dest} */
-    bannerCurrentRainy: (_p: { name: string; dest: string }) =>
-      '今いる{name}は{cond}のため、屋外の観光地は避けたほうがよいでしょう。屋内の観光地を選ぶか、車で約{minutes}の{dest}へ移動してみましょう。',
     viewSpots: (name: string) => `${name}の観光地を見る`,
-    bannerAllRainy: '島全体が雨・強風です。🟡 屋内の観光地を優先して巡りましょう。',
-    /** プレースホルダー: {shelter} */
-    bannerCurrentSunny: '今いる場所こそが{shelter}です ☀️ 近くの観光地から巡ってみましょう！',
-    /** プレースホルダー: {name} {cond} */
-    bannerCurrentCloudy: (_name: string) => '今いる{name}は{cond}。雨の心配はありません。',
-    /** プレースホルダー: {name} {cond} {from} {minutes} */
-    bannerOtherRainy: (_name: string) =>
-      '{name}は今{cond}です（{from}から車で約{minutes}）。屋内や森の道を中心におすすめします。',
-    /** プレースホルダー: {from} {minutes} {time} */
-    bannerOther: '{from}から車で約{minutes}。今出発すれば{time}に到着予定です。',
+    criteria: '判定の基準',
+    indoorHint: '雨・強風のため屋内がおすすめ',
   },
 
   spotCard: {
@@ -260,17 +241,17 @@ export const ja: Messages = {
     readingsTitle: '気象庁の数値',
     readingsLive: '超短期実況',
     labels: {
-      temp: '気温 T1H',
+      temp: '気温',
       feels: '体感温度',
-      wind: '風速 WSD',
-      rain: '1時間降水量 RN1',
-      pty: '降水形態 PTY',
-      reh: '湿度 REH',
-      sky: '空の状態 SKY',
-      pop: '降水確率 POP',
+      wind: '風速',
+      rain: '1時間降水量',
+      pty: '降水形態',
+      reh: '湿度',
+      sky: '空の状態',
+      pop: '降水確率',
     },
     skyEstimated: '湿度・降水から推定',
-    observed: (p: { time: string; nx: number; ny: number }) => `${p.time}観測 · 格子 nx ${p.nx}、ny ${p.ny}`,
+    observed: (p: { time: string }) => `${p.time}観測`,
     approximate: ' · 地域の代表観測値',
     crossTitle: '映像と数値を自分で見比べる',
     crossKma: '気象庁の数値：',
@@ -330,16 +311,12 @@ export const ja: Messages = {
     best: '今いちばん天気がよい場所',
     nearest: 'いちばん近い訪問可能エリア',
     here: '今いる場所',
-    basis: '総合おすすめは、到着時の予報と移動時間も考慮します。移動時間は推定です。',
+    basis: '到着時の予報と移動時間（推定）で選んでいます',
     noneClear: '今、晴れているエリアはありません。',
     noneVisitable: '今出発しても、到着時はどのエリアも雨か強風の予報です 🌧️ 屋内の観光地を中心に回りましょう。',
     now: (p: { cond: string; temp: number }) => `現在 ${p.cond} ${p.temp}°C`,
     arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
-      `${p.time}到着（推定）· 予報 ${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 降水確率${p.pop}%`}`,
-    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    better: '{current}{arrow}到着時の天気まで考えると、車で約{minutes}の{dest}のほうがよさそうです。現在 {cond}（{temp}）{emoji}',
-    /** 자리표시자: {current} */
-    hereBest: '{current} — 移動時間と到着時の天気まで考えると、今はここがいちばんです。',
+      `${p.time}ごろ到着 · 予報 ${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 降水確率${p.pop}%`}`,
     reasons: {
       clearNow: '今、空が晴れています',
       clearestNow: '晴れではありませんが、今いちばん天気がよいです',
@@ -355,6 +332,25 @@ export const ja: Messages = {
       breezy: (wind: number) => `少し風があります（${wind}m/s）`,
       rainLater: (p: { hour: number; kind: string }) => `${p.hour}時ごろ${p.kind}の予報です`,
       popLater: (pop: number) => `その後、降水確率が${pop}%まで上がります`,
+    },
+    /** 추천 카드의 탭 */
+    tabs: { overall: '総合', best: '天気がよい', nearest: '近い' },
+    /** 추천 이유 뱃지 (AI 가이드는 아래 reasons 문장을 씀) */
+    tags: {
+      clearNow: '今晴れ',
+      clearestNow: '今いちばんよい天気',
+      clearAtArrival: '到着時は晴れ',
+      dryAtArrival: '到着時は雨・強風なし',
+      dryLater: '3時間は雨予報なし',
+      closest: 'いちばん近い',
+      hereOk: '今は雨・強風なし',
+      cold: '寒い',
+      noForecast: '予報なし',
+      badAtArrival: '到着時に雨・強風',
+      calm: '風は弱い',
+      breezy: '風が少し',
+      rainLater: (p: { hour: number; kind: string }) => `${p.hour}時ごろ${p.kind}予報`,
+      popLater: (pop: number) => `降水確率は最大${pop}%`,
     },
   },
   /** 날씨 데이터의 시각과 상태 */
@@ -406,7 +402,7 @@ export const ja: Messages = {
 
   spotInfo: {
     hours: '営業',
-    duration: 'おすすめ滞在',
+    duration: '所要時間',
     minutes: (m: number) => (m >= 60 ? `${Math.floor(m / 60)}時間${m % 60 ? `${m % 60}分` : ''}` : `${m}分`),
     parkingLabel: '駐車場',
     parking: { free: '無料駐車場', paid: '有料駐車場', none: '駐車困難' },
@@ -678,7 +674,6 @@ export const ja: Messages = {
     showLess: '閉じる',
     categoryTitle: 'カテゴリーを選ぶ',
     allCategories: 'すべて',
-    destTitle: '今日のホンジョマルグムおすすめ',
     openMap: '地図で見る',
     photoCredits: '写真の出典',
     creditsIntro: 'アプリの写真はウィキメディア・コモンズの自由ライセンス画像を縮小したものです。写真を押すと原本とライセンスを確認できます。',
@@ -728,7 +723,6 @@ export const ja: Messages = {
     regionTitle: (region: string) => `🌙 ${region}の夜スポット`,
     regionHint: '地図で地域をタップするとその地域の夜スポットに切り替わります',
     regionEmpty: 'この地域には夜スポットがありません',
-    coords: 'GPS座標',
     empty: 'このカテゴリーには今表示できる場所がありません',
     mapLegend: '夜の観光スポットの灯り',
   },

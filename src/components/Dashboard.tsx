@@ -281,9 +281,10 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
       snapshot={snapshot}
       currentId={currentId}
       recommendedId={recommendedId}
-      selectedId={selectedId}
+      initialOpenId={pickedSelected}
       night={night}
-      onPick={showRegion}
+      onSelect={setPickedSelected}
+      onShowSpots={showRegion}
       onOpenCctv={openRegionCctv}
     />
   );

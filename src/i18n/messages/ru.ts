@@ -35,10 +35,12 @@ export const ru: Messages = {
     current: 'Сейчас',
     minutes: (n: number) => `${n} мин`,
     aboutMinutes: (n: number) => `≈ ${n} мин`,
-    byCar: (n: number) => `около ${n} мин на машине (оценка)`,
+    byCar: (n: number) => `около ${n} мин на машине`,
     arriveAt: (time: string) => `прибытие в ${time}`,
     places: (n: number) => `${n} ${plural(n, 'место', 'места', 'мест')}`,
     observedAt: (time: string) => `данные на ${time}`,
+    prev: 'Назад',
+    next: 'Вперёд',
   },
 
   /** с воскресенья */
@@ -112,22 +114,19 @@ export const ru: Messages = {
 
   hero: {
     whereAreYou: 'Где вы сейчас?',
-    locate: '📍 Определить моё местоположение',
-    /** плейсхолдеры: {current} {shelter} */
-    stay: '{current} — ваше {shelter} прямо здесь!',
-    shelterWord: 'солнечное убежище',
-    /** плейсхолдеры: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    escape: (p: { destName: string; destCond: string; urgent: boolean }) =>
-      `{current}{arrow}{dest} — около {minutes} на машине: {cond} ({temp}) {emoji}. ${
-        p.urgent ? 'Отправляйтесь прямо сейчас!' : 'Езжайте за солнцем!'
-      }`,
-    dry: (_p: { destName: string; destCond: string }) =>
-      '{current}{arrow}Ясных мест нет, но {dest} (около {minutes} на машине) — без дождя: {cond} ({temp}) {emoji}. Уезжайте от дождя!',
+    locate: '📍 Моё место',
     allRainy: 'Сейчас по всему острову дождь и сильный ветер 🌧️ Планируйте поездки в крытые места.',
-    noneHere: '{current} — ясных районов сейчас нет, но здесь дождя не ожидается. Начните с ближайших мест.',
-    night: 'Уже стемнело · ночью лучше не ездить на побережье и орымы — используйте прогноз для планов на завтра',
-    showSpots: 'Места в рекомендуемом районе',
-    checkCctv: 'Проверить небо по CCTV',
+    night: 'Уже стемнело · побережье и орымы лучше завтра',
+    showSpots: 'Места',
+    checkCctv: 'CCTV онлайн',
+    /** 추천 카드 제목. 자리표시자: {dest} */
+    title: {
+      stay: (_name: string) => '{dest}: сейчас ясно',
+      escape: (_name: string) => '{dest}: сейчас ясно, поезжайте',
+      dry: (_name: string) => '{dest}: здесь без дождя',
+      better: (_name: string) => '{dest}: сейчас лучше',
+      here: (_name: string) => '{dest}: лучший выбор сейчас',
+    },
   },
 
   dashboard: {
@@ -135,8 +134,8 @@ export const ru: Messages = {
       `📍 Вы здесь: ${p.here} → лучший выбор: ${p.dest} (около ${p.minutes} мин на машине, оценка)`,
     toastLocatedSunny: (here: string) => `📍 Вы здесь: ${here} · здесь уже солнечно ☀️`,
     locating: 'Определяем местоположение…',
-    regionsTitle: 'Погода по районам онлайн',
-    regionsHint: 'Нажмите на район, чтобы увидеть его места',
+    regionsTitle: 'Погода по районам',
+    regionsHint: 'Нажмите',
     toastLocated: (name: string) => `Ваше местоположение: ${name}`,
     gpsProblem: {
       outside: 'Вы сейчас не на Чеджу, поэтому ваше местоположение не показано на карте',
@@ -171,7 +170,7 @@ export const ru: Messages = {
   },
   map: {
     title: 'Карта погоды Чеджу',
-    hint: 'Нажмите на район — ниже появятся погода и рекомендуемые места',
+    hint: 'Нажмите на район, чтобы увидеть погоду',
     spotsHere: 'Рекомендуемые места',
     normalView: 'Карта',
     satelliteView: 'Спутник',
@@ -192,7 +191,7 @@ export const ru: Messages = {
     nearestTitle: 'Ближайшее к вам солнечное место',
     nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} км · около ${p.minutes} мин на машине (оценка)`,
     noSunny: 'Сейчас на всём острове нет солнечных мест',
-    idle: 'Включите геолокацию — на карте появятся красная точка и путь к ближайшему солнечному месту',
+    idle: 'Включите геолокацию, чтобы найти ближайшее солнце',
     retry: 'Проверить ещё раз',
     /** 위치 권한 켜는 방법 (기기별) */
     permissionSteps: {
@@ -209,34 +208,16 @@ export const ru: Messages = {
 
   detail: {
     regionGroup: 'Выбор района',
-    eyebrow: 'Погода по достопримечательностям',
-    grid: (nx: number, ny: number) => `Сетка KMA nx ${nx} · ny ${ny}`,
-    sourceKma: 'Метеослужба онлайн',
     categoryGroup: 'Фильтр по категориям',
-    sortSuitability: 'По пригодности',
+    sortSuitability: 'Лучшие сначала',
     loading: 'Загружаем погоду по местам',
     empty: 'В этом районе нет мест этой категории',
     showAll: 'Показать все',
     footnote:
       'Пригодность оценивается по типу местности · пляжи и орымы: осторожно с 6 m/s, лучше переждать с 9–10 m/s · лесные тропы защищены деревьями: осторожно с 8 m/s · крытые места можно посещать и в дождь',
-    bannerEscapeLabel: '☀️ Выбор Honjeo Malgeum',
-    bannerDryLabel: '🌤️ Место без дождя',
-    /** плейсхолдеры: {label} {from} {minutes} {time} */
-    bannerRecommended: '{label} — {from} → около {minutes} на машине; если выехать сейчас, прибытие в {time}.',
-    /** плейсхолдеры: {name} {cond} {minutes} {dest} */
-    bannerCurrentRainy: (_p: { name: string; dest: string }) =>
-      'Там, где вы сейчас ({name}), {cond} — открытые места лучше пропустить. Выберите крытые места или езжайте сюда (около {minutes} на машине): {dest}.',
     viewSpots: (name: string) => `Места: ${name}`,
-    bannerAllRainy: 'По всему острову дождь и сильный ветер. 🟡 В первую очередь — крытые места.',
-    /** плейсхолдер: {shelter} */
-    bannerCurrentSunny: 'Ваше {shelter} — прямо здесь ☀️ Начните с ближайших мест!',
-    /** плейсхолдеры: {name} {cond} */
-    bannerCurrentCloudy: (_name: string) => 'Там, где вы сейчас ({name}): {cond} · дождя не ожидается.',
-    /** плейсхолдеры: {name} {cond} {from} {minutes} */
-    bannerOtherRainy: (_name: string) =>
-      '{name}: сейчас {cond} ({from} → около {minutes} на машине). Советуем крытые места и лесные тропы.',
-    /** плейсхолдеры: {from} {minutes} {time} */
-    bannerOther: '{from} → около {minutes} на машине · если выехать сейчас, прибытие в {time}.',
+    criteria: 'Как мы оцениваем',
+    indoorHint: 'Дождь или сильный ветер: лучше под крышу',
   },
 
   spotCard: {
@@ -271,17 +252,17 @@ export const ru: Messages = {
     readingsTitle: 'Данные метеослужбы',
     readingsLive: 'Текущие наблюдения',
     labels: {
-      temp: 'Температура T1H',
+      temp: 'Температура',
       feels: 'Ощущается',
-      wind: 'Ветер WSD',
-      rain: 'Осадки за 1 ч RN1',
-      pty: 'Тип осадков PTY',
-      reh: 'Влажность REH',
-      sky: 'Небо SKY',
-      pop: 'Вер. осадков POP',
+      wind: 'Ветер',
+      rain: 'Осадки за 1 ч',
+      pty: 'Тип осадков',
+      reh: 'Влажность',
+      sky: 'Небо',
+      pop: 'Вер. осадков',
     },
     skyEstimated: 'Оценка по влажности и осадкам',
-    observed: (p: { time: string; nx: number; ny: number }) => `Наблюдение на ${p.time} · сетка nx ${p.nx}, ny ${p.ny}`,
+    observed: (p: { time: string }) => `Наблюдение на ${p.time}`,
     approximate: ' · данные по району',
     crossTitle: 'Сравните видео и данные сами',
     crossKma: 'Метеослужба:',
@@ -343,16 +324,12 @@ export const ru: Messages = {
     best: 'Лучшая погода сейчас',
     nearest: 'Ближайший доступный район',
     here: 'Вы здесь',
-    basis: '«Лучший выбор» учитывает и прогноз на время прибытия, и дорогу. Время в пути — оценка.',
+    basis: 'По прогнозу на прибытие и оценке времени в пути',
     noneClear: 'Сейчас ясных районов нет.',
     noneVisitable: 'К моменту прибытия везде прогнозируют дождь или сильный ветер 🌧️ Лучше выбрать крытые места.',
     now: (p: { cond: string; temp: number }) => `Сейчас: ${p.cond.toLowerCase()}, ${p.temp}°C`,
     arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
-      `Прибытие ${p.time} (оценка) · прогноз: ${p.cond.toLowerCase()}, ${p.temp}°C${p.pop === null ? '' : ` · вероятность дождя ${p.pop}%`}`,
-    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    better: '{current}{arrow}с учётом погоды к прибытию лучше {dest}: около {minutes} на машине. Сейчас {cond} ({temp}) {emoji}',
-    /** 자리표시자: {current} */
-    hereBest: '{current} — с учётом дороги и погоды к прибытию сейчас лучше остаться здесь.',
+      `Прибытие около ${p.time} · прогноз: ${p.cond.toLowerCase()}, ${p.temp}°C${p.pop === null ? '' : ` · вероятность дождя ${p.pop}%`}`,
     reasons: {
       clearNow: 'Сейчас ясно',
       clearestNow: 'Не солнечно, но погода сейчас лучшая',
@@ -368,6 +345,25 @@ export const ru: Messages = {
       breezy: (wind: number) => `Немного ветрено (${wind}m/s)`,
       rainLater: (p: { hour: number; kind: string }) => `Около ${p.hour}:00 прогнозируют: ${p.kind.toLowerCase()}`,
       popLater: (pop: number) => `Затем вероятность дождя вырастет до ${pop}%`,
+    },
+    /** 추천 카드의 탭 */
+    tabs: { overall: 'Лучшее', best: 'Погода', nearest: 'Рядом' },
+    /** 추천 이유 뱃지 (AI 가이드는 아래 reasons 문장을 씀) */
+    tags: {
+      clearNow: 'Сейчас ясно',
+      clearestNow: 'Лучшая погода сейчас',
+      clearAtArrival: 'Ясно к прибытию',
+      dryAtArrival: 'Без дождя и ветра к прибытию',
+      dryLater: '3 ч без дождя по прогнозу',
+      closest: 'Ближе всего',
+      hereOk: 'Нет дождя и сильного ветра',
+      cold: 'Холодно',
+      noForecast: 'Нет прогноза',
+      badAtArrival: 'Дождь или ветер к прибытию',
+      calm: 'Слабый ветер',
+      breezy: 'Небольшой ветер',
+      rainLater: (p: { hour: number; kind: string }) => `${p.kind} около ${p.hour}:00`,
+      popLater: (pop: number) => `Вероятность осадков до ${pop}%`,
     },
   },
   /** 날씨 데이터의 시각과 상태 */
@@ -419,7 +415,7 @@ export const ru: Messages = {
 
   spotInfo: {
     hours: 'Часы',
-    duration: 'На визит',
+    duration: 'Время визита',
     minutes: (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ''}` : `${m} мин`),
     parkingLabel: 'Парковка',
     parking: { free: 'Бесплатная парковка', paid: 'Платная парковка', none: 'Трудно припарковаться' },
@@ -691,7 +687,6 @@ export const ru: Messages = {
     showLess: 'Свернуть',
     categoryTitle: 'Выберите категорию',
     allCategories: 'Все',
-    destTitle: 'Выбор на сегодня',
     openMap: 'На карте',
     photoCredits: 'Авторы фото',
     creditsIntro: 'Фото в приложении — изображения со свободной лицензией с Викисклада (уменьшены). Нажмите на фото, чтобы открыть оригинал и лицензию.',
@@ -741,7 +736,6 @@ export const ru: Messages = {
     regionTitle: (region: string) => `🌙 Ночные места: ${region}`,
     regionHint: 'Нажмите на район на карте, чтобы увидеть его ночные места',
     regionEmpty: 'В этом районе нет ночных мест',
-    coords: 'GPS',
     empty: 'В этой категории сейчас ничего нет',
     mapLegend: 'Огни вечерних мест',
   },

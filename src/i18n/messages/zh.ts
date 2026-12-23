@@ -22,11 +22,13 @@ export const zh: Messages = {
     refresh: '刷新',
     current: '当前',
     minutes: (n: number) => `${n}分钟`,
-    aboutMinutes: (n: number) => `估算${n}分钟`,
-    byCar: (n: number) => `开车约${n}分钟（估算）`,
+    aboutMinutes: (n: number) => `约${n}分钟`,
+    byCar: (n: number) => `开车约${n}分钟`,
     arriveAt: (time: string) => `${time}到达`,
     places: (n: number) => `${n}处`,
     observedAt: (time: string) => `${time}观测`,
+    prev: '上一个',
+    next: '下一个',
   },
 
   weekdays: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
@@ -98,18 +100,19 @@ export const zh: Messages = {
 
   hero: {
     whereAreYou: '您现在在哪里？',
-    locate: '📍 自动设置我的位置',
-    stay: '{current} — 您所在的地方就是{shelter}！',
-    shelterWord: '晴天避难所',
-    escape: (p: { destName: string; destCond: string; urgent: boolean }) =>
-      `{current}{arrow}开车约{minutes}的{dest}现在{cond}（{temp}）{emoji}，${p.urgent ? '马上出发吧！' : '追着阳光出发吧！'}`,
-    dry: (_p: { destName: string; destCond: string }) =>
-      '{current}{arrow}暂时没有晴天的地方，但开车约{minutes}的{dest}没有下雨，{cond}（{temp}）{emoji}。去那里躲躲雨吧！',
+    locate: '📍 我的位置',
     allRainy: '现在全岛都在下雨或刮大风 🌧️ 建议以室内景点为主安排行程。',
-    noneHere: '{current} — 目前没有晴天的区域，但这里没有降雨。可以先逛逛附近的景点。',
-    night: '天已经黑了 · 夜间请减少前往海岸和火山丘，可作为明天行程的参考',
-    showSpots: '查看推荐区域的景点',
-    checkCctv: '用实时 CCTV 看看天空',
+    night: '天已黑 · 海岸和火山丘请留到明天',
+    showSpots: '查看景点',
+    checkCctv: '实时CCTV',
+    /** 추천 카드 제목. 자리표시자: {dest} */
+    title: {
+      stay: (_name: string) => '{dest}现在晴朗',
+      escape: (_name: string) => '去{dest}吧，现在晴朗',
+      dry: (_name: string) => '去{dest}可以避雨',
+      better: (_name: string) => '{dest}更合适',
+      here: (_name: string) => '现在{dest}最合适',
+    },
   },
 
   dashboard: {
@@ -117,8 +120,8 @@ export const zh: Messages = {
       `📍 您在${p.here} → 综合推荐：${p.dest}（开车约${p.minutes}分钟，估算）`,
     toastLocatedSunny: (here: string) => `📍 您在${here} · 这里已经是晴天 ☀️`,
     locating: '正在定位…',
-    regionsTitle: '各区域实时天气',
-    regionsHint: '点击区域查看当地景点',
+    regionsTitle: '各区域天气',
+    regionsHint: '点击查看',
     toastLocated: (name: string) => `已将当前位置设为${name}`,
     gpsProblem: {
       outside: '您目前不在济州岛，因此地图上不显示您的位置',
@@ -135,7 +138,7 @@ export const zh: Messages = {
     cctvTitle: '用实时 CCTV 查看天空',
     windSr: '风速',
     precipSr: '降水',
-    recommendedBadge: '☀️ 推荐避难所',
+    recommendedBadge: '☀️ 推荐',
   },
 
   festival: {
@@ -153,7 +156,7 @@ export const zh: Messages = {
   },
   map: {
     title: '济州天气地图一览',
-    hint: '点击区域，下方会展开天气和推荐景点',
+    hint: '点击区域查看天气',
     spotsHere: '推荐景点',
     normalView: '普通地图',
     satelliteView: '卫星地图',
@@ -174,7 +177,7 @@ export const zh: Messages = {
     nearestTitle: '离你最近的晴天地点',
     nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} 公里 · 驾车约 ${p.minutes} 分钟 (估算)`,
     noSunny: '目前全岛没有晴天的景点',
-    idle: '开启定位后，地图上会显示红点和前往最近晴天地点的路线',
+    idle: '开启定位，查找最近的晴天地点',
     retry: '重新检查',
     /** 위치 권한 켜는 방법 (기기별) */
     permissionSteps: {
@@ -191,28 +194,16 @@ export const zh: Messages = {
 
   detail: {
     regionGroup: '选择区域',
-    eyebrow: '各景点详细天气',
-    grid: (nx: number, ny: number) => `气象厅网格 nx ${nx} · ny ${ny}`,
-    sourceKma: '气象厅实时',
     categoryGroup: '类别筛选',
-    sortSuitability: '按适宜度排序',
+    sortSuitability: '适合度优先',
     loading: '正在加载各景点天气',
     empty: '该区域没有此类别的景点',
     showAll: '查看全部',
     footnote:
       '游览适宜度按地形分别判断 · 海滩·火山丘风速 6m/s 起需注意，9~10m/s 起建议回避 · 森林步道有树木挡风，8m/s 起需注意 · 室内景点下雨也可游览',
-    bannerEscapeLabel: '☀️ 혼저맑음推荐',
-    bannerDryLabel: '🌤️ 无雨避难处',
-    bannerRecommended: '{label} — 从{from}开车约{minutes}，现在出发预计{time}到达。',
-    bannerCurrentRainy: (_p: { name: string; dest: string }) =>
-      '您所在的{name}现在{cond}，建议避开户外景点。可以选择室内景点，或开车约{minutes}前往{dest}。',
     viewSpots: (name: string) => `查看${name}的景点`,
-    bannerAllRainy: '全岛都在下雨或刮大风。🟡 建议优先游览室内景点。',
-    bannerCurrentSunny: '您所在的地方就是{shelter} ☀️ 先逛逛附近的景点吧！',
-    bannerCurrentCloudy: (_name: string) => '您所在的{name}现在{cond} · 暂无降雨。',
-    bannerOtherRainy: (_name: string) =>
-      '{name}现在{cond}（从{from}开车约{minutes}）。推荐以室内和森林步道为主。',
-    bannerOther: '从{from}开车约{minutes} · 现在出发预计{time}到达。',
+    criteria: '评定标准',
+    indoorHint: '有雨或强风，建议去室内',
   },
 
   spotCard: {
@@ -247,17 +238,17 @@ export const zh: Messages = {
     readingsTitle: '气象厅数据',
     readingsLive: '超短期实况',
     labels: {
-      temp: '气温 T1H',
+      temp: '气温',
       feels: '体感温度',
-      wind: '风速 WSD',
-      rain: '1小时降水 RN1',
-      pty: '降水类型 PTY',
-      reh: '湿度 REH',
-      sky: '天空状况 SKY',
-      pop: '降水概率 POP',
+      wind: '风速',
+      rain: '1小时降水',
+      pty: '降水类型',
+      reh: '湿度',
+      sky: '天空状况',
+      pop: '降水概率',
     },
     skyEstimated: '根据湿度·降水推算',
-    observed: (p: { time: string; nx: number; ny: number }) => `${p.time}观测 · 网格 nx ${p.nx}，ny ${p.ny}`,
+    observed: (p: { time: string }) => `${p.time}观测`,
     approximate: ' · 区域代表观测值',
     crossTitle: '亲自对比画面和数据',
     crossKma: '气象厅数据：',
@@ -316,16 +307,12 @@ export const zh: Messages = {
     best: '目前天气最好的地方',
     nearest: '最近的可游览地区',
     here: '您所在的地方',
-    basis: '综合推荐还会考虑到达时的预报和车程。车程为估算值。',
+    basis: '依据到达时的预报和估算车程',
     noneClear: '目前没有晴天的区域。',
     noneVisitable: '现在出发，到达时各区域都预报有雨或大风 🌧️ 建议以室内景点为主。',
     now: (p: { cond: string; temp: number }) => `现在${p.cond} ${p.temp}°C`,
     arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
-      `${p.time}到达（估算）· 预报${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 降水概率${p.pop}%`}`,
-    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    better: '{current}{arrow}考虑到达时的天气，开车约{minutes}的{dest}更合适。现在{cond}（{temp}）{emoji}',
-    /** 자리표시자: {current} */
-    hereBest: '{current} — 考虑车程和到达时的天气，目前留在这里最合适。',
+      `约${p.time}到达 · 预报${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 降水概率${p.pop}%`}`,
     reasons: {
       clearNow: '现在天空晴朗',
       clearestNow: '虽然不是晴天，但目前天气最好',
@@ -341,6 +328,25 @@ export const zh: Messages = {
       breezy: (wind: number) => `有点风（${wind}m/s）`,
       rainLater: (p: { hour: number; kind: string }) => `预报${p.hour}点左右有${p.kind}`,
       popLater: (pop: number) => `之后降水概率升至${pop}%`,
+    },
+    /** 추천 카드의 탭 */
+    tabs: { overall: '综合推荐', best: '天气最好', nearest: '距离最近' },
+    /** 추천 이유 뱃지 (AI 가이드는 아래 reasons 문장을 씀) */
+    tags: {
+      clearNow: '现在晴朗',
+      clearestNow: '目前天气最好',
+      clearAtArrival: '到达时晴朗',
+      dryAtArrival: '到达时无雨无强风',
+      dryLater: '3小时内无雨预报',
+      closest: '距离最近',
+      hereOk: '现在无雨无强风',
+      cold: '寒冷',
+      noForecast: '无预报',
+      badAtArrival: '到达时有雨或强风',
+      calm: '风小',
+      breezy: '有点风',
+      rainLater: (p: { hour: number; kind: string }) => `${p.hour}点左右${p.kind}`,
+      popLater: (pop: number) => `降水概率最高${pop}%`,
     },
   },
   /** 날씨 데이터의 시각과 상태 */
@@ -392,7 +398,7 @@ export const zh: Messages = {
 
   spotInfo: {
     hours: '开放时间',
-    duration: '建议游览',
+    duration: '游览时间',
     minutes: (m: number) => (m >= 60 ? `${Math.floor(m / 60)}小时${m % 60 ? `${m % 60}分钟` : ''}` : `${m}分钟`),
     parkingLabel: '停车',
     parking: { free: '免费停车', paid: '收费停车', none: '停车困难' },
@@ -664,7 +670,6 @@ export const zh: Messages = {
     showLess: '收起',
     categoryTitle: '选择类别',
     allCategories: '全部',
-    destTitle: '今日혼저맑음推荐',
     openMap: '在地图上查看',
     photoCredits: '图片来源',
     creditsIntro: '应用中的照片来自维基共享资源的自由授权图片（已缩小）。点击照片可查看原图和授权。',
@@ -714,7 +719,6 @@ export const zh: Messages = {
     regionTitle: (region: string) => `🌙 ${region}夜间景点`,
     regionHint: '在地图上点选区域即可查看该区域的夜间景点',
     regionEmpty: '该区域暂无夜间景点',
-    coords: 'GPS 坐标',
     empty: '此分类暂时没有可显示的地点',
     mapLegend: '夜游景点灯光',
   },

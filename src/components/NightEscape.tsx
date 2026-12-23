@@ -14,6 +14,7 @@ import { formatKstClock, round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import { WeatherIcon } from './WeatherIcon';
+import { Swipe } from './Swipe';
 import { SpotCardFrame, SpotWeather } from './SpotCardFrame';
 import { PHOTOS, nightPhoto } from '../data/photos';
 
@@ -149,13 +150,17 @@ export function NightEscape({ snapshot, currentId, now, regionId, onSelectRegion
           {picks.length === 0 ? t.night.regionEmpty : t.night.empty}
         </p>
       ) : (
-        <ul className={cn('grid gap-4 sm:grid-cols-2', regionId ? 'xl:grid-cols-3' : 'lg:grid-cols-1')}>
+        <Swipe
+          key={`${regionId}-${filter}-${expanded}`}
+          label={regionId ? t.night.regionTitle(place.regionName(regionId)) : t.night.title}
+          itemClass="w-[88%]"
+          bleed="-mx-4 px-4 scroll-px-4"
+          gridClass={cn('sm:grid-cols-2 sm:gap-4', regionId ? 'xl:grid-cols-3' : 'lg:grid-cols-1')}
+        >
           {shown.map((pick) => (
-            <li key={pick.spot.id}>
-              <NightSpotCard pick={pick} />
-            </li>
+            <NightSpotCard key={pick.spot.id} pick={pick} />
           ))}
-        </ul>
+        </Swipe>
       )}
 
       {foldable && (
@@ -226,9 +231,6 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
           ))}
         </ul>
       )}
-      <p className="text-xs text-slate-500 tabular-nums">
-        {t.night.coords} {spot.position[0].toFixed(4)}, {spot.position[1].toFixed(4)}
-      </p>
     </SpotCardFrame>
   );
 }

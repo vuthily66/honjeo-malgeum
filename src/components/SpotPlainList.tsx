@@ -8,6 +8,7 @@ import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoLink } from './KakaoRoute';
 import { CardButtonRow, CctvButton } from './SpotActions';
 import { SpotCardFrame } from './SpotCardFrame';
+import { Swipe } from './Swipe';
 
 interface SpotPlainListProps {
   regionId: RegionId;
@@ -40,13 +41,14 @@ export function SpotPlainList({ regionId, onSelectRegion, onOpenCctv }: SpotPlai
         {place.regionName(regionId)}
       </h2>
       <p className="mt-0.5 text-sm text-slate-600">{t.data.spotsOnly}</p>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-3">
+      <Swipe key={regionId} label={place.regionName(regionId)} itemClass="w-[88%]" bleed="-mx-4 px-4 scroll-px-4" gridClass="sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
         {spotsOf(regionId).map((spot) => {
           const text = place.spot(spot.id);
           const category = CATEGORY_STYLES[spot.category];
           return (
-            <li key={spot.id}>
               <SpotCardFrame
+                key={spot.id}
                 photo={spotPhoto(spot.id, spot.regionId)}
                 category={{ icon: category.icon, label: t.category[spot.category], chip: category.chip }}
                 name={text.name}
@@ -59,10 +61,10 @@ export function SpotPlainList({ regionId, onSelectRegion, onOpenCctv }: SpotPlai
                   </CardButtonRow>
                 }
               />
-            </li>
           );
         })}
-      </ul>
+      </Swipe>
+      </div>
     </section>
   );
 }

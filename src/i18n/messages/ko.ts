@@ -46,11 +46,13 @@ export const ko = {
     refresh: '새로고침',
     current: '현재',
     minutes: (n: number) => `${n}분`,
-    aboutMinutes: (n: number) => `추정 ${n}분`,
-    byCar: (n: number) => `차로 약 ${n}분(추정)`,
+    aboutMinutes: (n: number) => `약 ${n}분`,
+    byCar: (n: number) => `차로 약 ${n}분`,
     arriveAt: (time: string) => `${time} 도착`,
     places: (n: number) => `${n}곳`,
     observedAt: (time: string) => `관측 ${time} 기준`,
+    prev: '이전',
+    next: '다음',
   },
 
   /** 일요일부터 */
@@ -125,26 +127,19 @@ export const ko = {
 
   hero: {
     whereAreYou: '지금 어디 계세요?',
-    locate: '📍 내 위치로 자동 설정',
-    /** 자리표시자: {current} {shelter} */
-    stay: '{current} — 지금 계신 곳이 바로 {shelter}예요!',
-    shelterWord: '맑음 대피소',
-    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    escape: (p: { destName: string; destCond: string; urgent: boolean }) =>
-      `{current}{arrow}차로 약 {minutes} 거리인 {dest}${josa(p.destName, '은/는')} {cond}({temp}) {emoji}${josa(
-        p.destCond,
-        '으로/로',
-      )} ${p.urgent ? '지금 바로 떠나보세요!' : '햇살 찾아 떠나보세요!'}`,
-    dry: (p: { destName: string; destCond: string }) =>
-      `{current}{arrow}맑은 곳은 없지만, 차로 약 {minutes} 거리인 {dest}${josa(p.destName, '은/는')} 비 없이 {cond}({temp}) {emoji}${josa(
-        p.destCond,
-        '이에요/예요',
-      )}. 비를 피해 이동해 보세요!`,
+    locate: '📍 내 위치',
     allRainy: '지금은 섬 전체에 비·강풍이 이어지고 있어요 🌧️ 실내 관광지 위주로 일정을 잡아보세요.',
-    noneHere: '{current} — 지금 맑은 권역은 없지만 이곳은 비 소식이 없어요. 가까운 관광지부터 둘러보세요.',
-    night: '해가 진 시간이에요 · 야간에는 해안·오름 이동을 줄이고 내일 일정 계획에 참고하세요',
-    showSpots: '추천 권역 관광지 보기',
-    checkCctv: '실시간 CCTV로 하늘 확인하기',
+    night: '해가 졌어요 · 해안·오름은 내일 가세요',
+    showSpots: '관광지 보기',
+    checkCctv: '실시간 CCTV',
+    /** 추천 카드 제목. 자리표시자: {dest} */
+    title: {
+      stay: (name: string) => `{dest}${josa(name, '은/는')} 지금 맑아요`,
+      escape: (name: string) => `지금 맑은 {dest}${josa(name, '으로/로')} 가 보세요`,
+      dry: (name: string) => `{dest}${josa(name, '은/는')} 비를 피할 수 있어요`,
+      better: (_name: string) => '{dest} 쪽이 더 나아요',
+      here: (name: string) => `지금은 {dest}${josa(name, '이/가')} 가장 나아요`,
+    },
   },
 
   dashboard: {
@@ -152,8 +147,8 @@ export const ko = {
       `📍 현재 위치: ${p.here} → 종합 추천: ${p.dest} (차로 약 ${p.minutes}분, 추정)`,
     toastLocatedSunny: (here: string) => `📍 현재 위치: ${here} · 이미 맑은 곳이에요 ☀️`,
     locating: '위치 확인 중…',
-    regionsTitle: '권역별 실시간 날씨',
-    regionsHint: '권역을 누르면 관광지를 볼 수 있어요',
+    regionsTitle: '지역별 날씨',
+    regionsHint: '눌러서 자세히',
     toastLocated: (name: string) => `현재 위치를 ${으로(name)} 설정했어요`,
     gpsProblem: {
       outside: '지금 제주도 밖에 계셔서 지도에 내 위치를 표시하지 않아요',
@@ -170,7 +165,7 @@ export const ko = {
     cctvTitle: '실시간 CCTV로 하늘 확인',
     windSr: '풍속',
     precipSr: '강수',
-    recommendedBadge: '☀️ 추천 대피소',
+    recommendedBadge: '☀️ 추천',
   },
 
   festival: {
@@ -180,24 +175,24 @@ export const ko = {
     ongoing: '진행 중',
     endsToday: '오늘까지',
     startsIn: (days: number) => (days === 1 ? '내일 시작' : `${days}일 후`),
-    noneHere: (days: number) => `이 권역에는 ${days}일 안에 열리는 행사가 없어요`,
+    noneHere: (days: number) => `이 지역에는 ${days}일 안에 열리는 행사가 없어요`,
     noneAnywhere: (days: number) => `앞으로 ${days}일 안에 열리는 제주 행사가 없어요`,
-    elsewhere: '다른 권역',
+    elsewhere: '다른 지역',
     source: '자료: 한국관광공사 TourAPI · 일정이 바뀔 수 있으니 가기 전에 확인하세요',
     koreanNames: '',
   },
   map: {
     title: '한눈에 보는 제주 날씨 지도',
-    hint: '권역을 누르면 아래에 날씨와 추천 관광지가 펼쳐져요',
+    hint: '지역을 누르면 날씨가 보여요',
     spotsHere: '추천 관광지',
     normalView: '일반지도',
     satelliteView: '위성지도',
-    aria: '제주 6개 권역 날씨 지도',
+    aria: '제주 6개 지역 날씨 지도',
     showDetail: '관광지 날씨 보기',
     legendRoute: '추천 이동 경로',
     pinLabel: (p: { name: string; cond: string; temp: number; wind: number; precip: string }) =>
       `${p.name}: ${p.cond}, 기온 ${p.temp}도, 풍속 ${p.wind}m/s, ${p.precip}`,
-    pinCurrent: '출발 권역',
+    pinCurrent: '출발 지역',
     pinRecommended: '☀️ 추천',
     me: '📍 내 위치',
     recenter: '내 위치 다시 찾기',
@@ -209,7 +204,7 @@ export const ko = {
     nearestTitle: '내 위치에서 가장 가까운 맑은 곳',
     nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 차로 약 ${p.minutes}분 (추정)`,
     noSunny: '지금은 섬 전체에 맑은 관광지가 없어요',
-    idle: '내 위치를 켜면 지도에 빨간 점과 가장 가까운 맑은 곳까지 가는 길을 보여 드려요',
+    idle: '위치를 켜면 가까운 맑은 곳을 알려 드려요',
     retry: '다시 확인',
     /** 위치 권한 켜는 방법 (기기별) */
     permissionSteps: {
@@ -225,47 +220,26 @@ export const ko = {
   },
 
   detail: {
-    regionGroup: '권역 선택',
-    eyebrow: '관광지별 상세 날씨',
-    grid: (nx: number, ny: number) => `기상청 격자 nx ${nx} · ny ${ny}`,
-    sourceKma: '기상청 실시간',
+    regionGroup: '지역 선택',
     categoryGroup: '카테고리 필터',
-    sortSuitability: '방문 적합도순',
+    sortSuitability: '가기 좋은 순',
     loading: '관광지별 날씨를 불러오는 중이에요',
-    empty: '이 권역에는 해당 카테고리 관광지가 없어요',
+    empty: '이 지역에는 해당 카테고리 관광지가 없어요',
     showAll: '전체 보기',
     footnote:
-      '방문 적합도는 지형별 기준으로 판단해요 · 해변·오름은 풍속 6m/s부터 주의, 9~10m/s부터 대피 권장 · 숲길은 나무가 바람을 막아 8m/s부터 주의 · 실내 관광지는 비가 와도 둘러볼 수 있어요',
-    bannerEscapeLabel: '☀️ 혼저맑음 추천 권역',
-    bannerDryLabel: '🌤️ 비 없는 대피처',
-    /** 자리표시자: {label} {from} {minutes} {time} */
-    bannerRecommended: '{label} — {from}에서 차로 약 {minutes}, 지금 출발하면 {time} 도착 예정이에요.',
-    /** 자리표시자: {name} {cond} {minutes} {dest} */
-    bannerCurrentRainy: (p: { name: string; dest: string }) =>
-      `지금 계신 {name}${josa(p.name, '은/는')} {cond} 상태라 야외 관광지는 피하는 게 좋아요. 실내 관광지를 고르거나 차로 약 {minutes} 거리의 {dest}${josa(
-        p.dest,
-        '으로/로',
-      )} 이동해 보세요.`,
+      '장소의 지형에 따라 판단해요 · 해변·오름은 풍속 6m/s부터 주의, 9~10m/s부터 대피 권장 · 숲길은 나무가 바람을 막아 8m/s부터 주의 · 실내 관광지는 비가 와도 둘러볼 수 있어요',
     viewSpots: (name: string) => `${name} 관광지 보기`,
-    bannerAllRainy: '섬 전체가 비·강풍이에요. 🟡 실내 관광지를 우선으로 둘러보세요.',
-    /** 자리표시자: {shelter} */
-    bannerCurrentSunny: '지금 계신 곳이 바로 {shelter}예요 ☀️ 가까운 관광지부터 둘러보세요!',
-    /** 자리표시자: {name} {cond} */
-    bannerCurrentCloudy: (name: string) => `지금 계신 {name}${josa(name, '은/는')} {cond} · 비 소식은 없어요.`,
-    /** 자리표시자: {name} {cond} {from} {minutes} */
-    bannerOtherRainy: (name: string) =>
-      `{name}${josa(name, '은/는')} 지금 {cond} 상태예요 ({from}에서 차로 약 {minutes}). 실내·숲길 위주로 추천해요.`,
-    /** 자리표시자: {from} {minutes} {time} */
-    bannerOther: '{from}에서 차로 약 {minutes} · 지금 출발하면 {time} 도착 예정이에요.',
+    criteria: '판단 기준',
+    indoorHint: '비·강풍이라 실내를 추천해요',
   },
 
   spotCard: {
-    inRegion: '지금 계신 권역',
+    inRegion: '지금 계신 지역',
     temp: '기온',
     feels: '체감',
     wind: '풍속',
     pop: '강수확률',
-    approximate: '관광지 격자 조회에 실패해 권역 대표 관측값을 보여드려요',
+    approximate: '이 지역의 대표 날씨예요',
     cctv: '📹 실시간 CCTV 확인',
   },
 
@@ -289,25 +263,25 @@ export const ko = {
     loadingIts: '주변 도로 CCTV를 찾는 중…',
     camGroup: '카메라 선택',
     readingsTitle: '기상청 수치',
-    readingsLive: '초단기실황',
+    readingsLive: '실시간 관측',
     labels: {
-      temp: '기온 T1H',
+      temp: '기온',
       feels: '체감온도',
-      wind: '풍속 WSD',
-      rain: '1시간 강수 RN1',
-      pty: '강수형태 PTY',
-      reh: '습도 REH',
-      sky: '하늘상태 SKY',
-      pop: '강수확률 POP',
+      wind: '풍속',
+      rain: '1시간 강수',
+      pty: '강수 형태',
+      reh: '습도',
+      sky: '하늘 상태',
+      pop: '강수확률',
     },
     skyEstimated: '습도·강수로 추정',
-    observed: (p: { time: string; nx: number; ny: number }) => `관측 기준 ${p.time} · 격자 nx ${p.nx}, ny ${p.ny}`,
-    approximate: ' · 권역 대표 관측값',
+    observed: (p: { time: string }) => `관측 기준 ${p.time}`,
+    approximate: ' · 지역 대표 관측값',
     crossTitle: '영상과 수치를 직접 비교하기',
     crossKma: '기상청 수치:',
     crossCctv: 'CCTV 화면:',
     crossCctvLive: '실제 CCTV 영상에서 하늘·노면·파도를 직접 확인하세요',
-    verdict: '기상청 수치로 본 적합도:',
+    verdict: '지금 날씨로 보면:',
     hints: [
       '☀️ 하늘이 밝고 그림자가 또렷하면 → 맑음',
       '🌧️ 노면이 번들거리고 빗줄기·와이퍼가 보이면 → 비',
@@ -362,16 +336,12 @@ export const ko = {
     best: '지금 날씨가 가장 좋은 곳',
     nearest: '가장 가까운 방문 가능 지역',
     here: '지금 계신 곳',
-    basis: '종합 추천은 도착할 때의 예보와 이동 시간까지 봐요. 이동 시간은 추정값이에요.',
-    noneClear: '지금 맑은 권역은 없어요.',
+    basis: '도착할 때 예보와 이동 시간(추정)으로 골랐어요',
+    noneClear: '지금 맑은 지역은 없어요.',
     noneVisitable: '지금 출발해도 도착할 때 비나 강풍이 예보된 곳뿐이에요 🌧️ 실내 관광지 위주로 다녀 보세요.',
     now: (p: { cond: string; temp: number }) => `지금 ${p.cond} ${p.temp}°C`,
     arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
-      `${p.time} 도착(추정) · 예보 ${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 강수확률 ${p.pop}%`}`,
-    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
-    better: '{current}{arrow}도착할 때 날씨까지 보면 차로 약 {minutes} 거리인 {dest} 쪽이 더 나아요. 지금 {cond}({temp}) {emoji}',
-    /** 자리표시자: {current} */
-    hereBest: '{current} — 이동 시간과 도착할 때 날씨까지 보면 지금은 이곳이 가장 나아요.',
+      `${p.time}쯤 도착 · 예보 ${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 강수확률 ${p.pop}%`}`,
     reasons: {
       clearNow: '지금 하늘이 맑아요',
       clearestNow: '맑지는 않지만 지금 날씨가 가장 나아요',
@@ -388,6 +358,25 @@ export const ko = {
       rainLater: (p: { hour: number; kind: string }) => `${p.hour}시쯤 ${p.kind} 예보가 있어요`,
       popLater: (pop: number) => `그 뒤 강수확률이 ${pop}%까지 올라요`,
     },
+    /** 추천 카드의 탭 */
+    tabs: { overall: '종합 추천', best: '날씨 좋은 곳', nearest: '가까운 곳' },
+    /** 추천 이유 뱃지 (AI 가이드는 아래 reasons 문장을 씀) */
+    tags: {
+      clearNow: '지금 맑음',
+      clearestNow: '지금 날씨가 가장 나음',
+      clearAtArrival: '도착할 때 맑음',
+      dryAtArrival: '도착할 때 비·강풍 없음',
+      dryLater: '3시간 비 예보 없음',
+      closest: '가장 가까움',
+      hereOk: '지금 비·강풍 없음',
+      cold: '추움',
+      noForecast: '예보 없음',
+      badAtArrival: '도착할 때 비·강풍',
+      calm: '바람 약함',
+      breezy: '바람 조금',
+      rainLater: (p: { hour: number; kind: string }) => `${p.hour}시쯤 ${p.kind} 예보`,
+      popLater: (pop: number) => `강수확률 ${pop}%까지`,
+    },
   },
   /** 날씨 데이터의 시각과 상태 */
   data: {
@@ -395,7 +384,7 @@ export const ko = {
     stale: '오래된 날씨',
     staleHint: '최신 날씨가 아니에요. 새로고침해 주세요.',
     none: '날씨 정보 없음',
-    spotsOnly: '날씨를 받지 못해 방문 적합도 없이 관광지만 보여 드려요.',
+    spotsOnly: '날씨를 받지 못해 관광지만 보여 드려요.',
     chatUnavailable: '지금은 날씨를 불러오지 못해 답할 수 없어요. CCTV는 볼 수 있어요. 예: “중문 CCTV 보여 줘”',
   },
   status: {
@@ -432,7 +421,7 @@ export const ko = {
     terms: '이용약관',
     usageTitle: '이용 안내',
     usage: [
-      '이동 시간은 권역 대표 지점 사이 평균 자동차 소요 시간이에요.',
+      '이동 시간은 지역 대표 지점 사이 평균 자동차 소요 시간이에요.',
       '산간·해안 날씨는 급변할 수 있으니 출발 전 CCTV로 한 번 더 확인하세요.',
     ],
   },
@@ -440,7 +429,7 @@ export const ko = {
   /** 관광지 카드 요약 · 앱 전용 할인가 */
   spotInfo: {
     hours: '운영',
-    duration: '추천 소요',
+    duration: '소요 시간',
     minutes: (m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}` : `${m}분`),
     parkingLabel: '주차',
     parking: { free: '무료 주차', paid: '유료 주차', none: '주차 어려움' },
@@ -499,7 +488,7 @@ export const ko = {
     couponOff: '조건 미충족',
     couponNone: '쿠폰 안 씀',
     coupon: {
-      escape: { title: '☀️ 혼저맑음 탈출 특가', when: '비 오는 권역에서 맑은 권역 관광지를 예매할 때' },
+      escape: { title: '☀️ 혼저맑음 탈출 특가', when: '비 오는 지역에서 맑은 지역 관광지를 예매할 때' },
       rainIndoor: { title: '☔ 비 오는 날 실내 힐링 특가', when: '비가 올 때 실내 관광지를 예매할 때' },
       nightEarly: { title: '🌙 야간 개장 얼리버드 특가', when: '밤 여행 모드 관광지를 예매할 때' },
       points: { title: '☀️ 맑음 포인트 쿠폰', when: '커뮤니티 제보로 모은 맑음 포인트로 교환한 쿠폰이 있을 때' },
@@ -634,10 +623,10 @@ export const ko = {
     redeemed: '맑음 포인트 쿠폰을 받았어요! 할인 티켓 예매에서 쓸 수 있어요 🎟️',
     subtitleLocal: '지금 내가 본 하늘을 남기면 1시간 동안 내 추천에 바로 반영돼요',
     localNote: '내 제보는 이 기기에만 저장돼요. 다른 여행자와 제보를 나누는 기능은 준비 중이에요.',
-    liveHintLocal: '최근 1시간 내 제보 · 누르면 그 권역 제보만 보여요',
+    liveHintLocal: '최근 1시간 내 제보 · 누르면 그 지역 제보만 보여요',
     postedLocal: '제보 고마워요! 1시간 동안 추천에 반영할게요.',
     formTitle: '지금 하늘 제보하기',
-    region: '권역',
+    region: '지역',
     kindLegend: '지금 날씨',
     kinds: { sunny: '맑아요', cloudy: '흐려요', rain: '비 와요', wind: '바람 강해요' },
     noteLabel: '한 줄 메모 (선택)',
@@ -646,16 +635,16 @@ export const ko = {
     submitNoPoints: '제보하기',
     posted: (points: number) => `제보 고마워요! +${points}P 적립됐어요 ☀️`,
     postedNoPoints: '제보 고마워요! 오늘 제보 포인트는 다 받았어요.',
-    cooldown: (minutes: number) => `같은 권역은 ${minutes}분 뒤에 다시 제보할 수 있어요`,
+    cooldown: (minutes: number) => `같은 지역은 ${minutes}분 뒤에 다시 제보할 수 있어요`,
     helpedToast: (points: number) => `도움돼요! +${points}P`,
-    liveTitle: '권역별 실시간 제보',
-    liveHint: '최근 1시간 여행자 제보 · 누르면 그 권역 제보만 보여요',
+    liveTitle: '지역별 실시간 제보',
+    liveHint: '최근 1시간 여행자 제보 · 누르면 그 지역 제보만 보여요',
     liveCount: (n: number) => `제보 ${n}건`,
     liveNone: '제보 없음',
     official: (condition: string) => `관측 ${condition}`,
     feedTitle: '최근 제보',
     all: '전체',
-    empty: '이 권역에는 아직 제보가 없어요. 첫 제보를 남겨 보세요!',
+    empty: '이 지역에는 아직 제보가 없어요. 첫 제보를 남겨 보세요!',
     justNow: '방금',
     mine: '내 제보',
     sample: '예시',
@@ -690,7 +679,7 @@ export const ko = {
 
   nav: {
     aria: '주요 화면',
-    home: '홈 / 대피소',
+    home: '홈',
     map: '제주 지도',
     cctv: '실시간 CCTV',
     tickets: '내 티켓',
@@ -714,7 +703,6 @@ export const ko = {
     showLess: '접기',
     categoryTitle: '분류 고르기',
     allCategories: '전체',
-    destTitle: '오늘의 혼저맑음 추천',
     openMap: '지도에서 보기',
     photoCredits: '사진 출처',
     creditsIntro: '앱 사진은 위키미디어 공용의 자유 라이선스 사진을 줄여 쓴 것입니다. 사진을 누르면 원본과 라이선스를 볼 수 있어요.',
@@ -762,9 +750,8 @@ export const ko = {
     hoursNote: '운영 시간은 계절·요일·행사에 따라 바뀔 수 있어요. 가기 전에 공식 안내를 확인하세요.',
     hallasanNote: '한라산 탐방로는 야간 입산이 통제돼요. 한라산·산간에는 차로 가는 별 관측지만 보여 드려요.',
     regionTitle: (region: string) => `🌙 ${region} 밤 관광지`,
-    regionHint: '지도에서 권역을 누르면 그 권역의 야간 관광지로 바뀌어요',
-    regionEmpty: '이 권역에는 야간 관광지가 없어요',
-    coords: 'GPS 좌표',
+    regionHint: '지도에서 지역을 누르면 그 지역의 야간 관광지로 바뀌어요',
+    regionEmpty: '이 지역에는 야간 관광지가 없어요',
     empty: '이 분류에는 지금 보여 드릴 곳이 없어요',
     mapLegend: '야간 관광지 불빛',
   },
@@ -783,7 +770,7 @@ export const ko = {
   cctvTab: {
     title: '실시간 CCTV',
     hint: '미리보기는 받은 시각의 한 장면이에요. 누르면 영상이 열려요',
-    regions: '권역 선택',
+    regions: '지역 선택',
     all: '전체',
     near: (from: string) => `${from}에서 가까운 순 · 직선거리`,
     me: '내 위치',
