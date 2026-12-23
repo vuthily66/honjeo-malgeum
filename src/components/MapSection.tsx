@@ -47,6 +47,8 @@ interface MapSectionProps {
   night: boolean;
   onSelect: (id: RegionId) => void;
   onShowDetail: () => void;
+  /** 지도에서 권역을 눌렀을 때: 그 권역 관광지 목록을 보여 줌 */
+  onRegionPicked: (id: RegionId) => void;
   /** 홈(휴대폰)에서는 지도만 보여 줌: 권역 카드·내 위치·행사 목록은 지도 탭에 */
   mapOnly?: boolean;
   /** 지도만 보일 때 축제 핀을 누르면 (목록이 있는 지도 탭으로) */
@@ -75,6 +77,7 @@ export function MapSection({
   night,
   onSelect,
   onShowDetail,
+  onRegionPicked,
   mapOnly = false,
   onFestivalHidden,
   onOpenCctv,
@@ -93,6 +96,7 @@ export function MapSection({
   const pickRegion = (id: RegionId) => {
     onSelect(id);
     setCardOpen(true);
+    onRegionPicked(id);
   };
   const [zoomed, setZoomed] = useState(false);
   const festivalState = useFestivals();
@@ -187,20 +191,23 @@ export function MapSection({
 
       {/* 홈(휴대폰)에서는 날씨 카드·내 위치 버튼과 겹쳐서 숨김 */}
       <div className={cn(mapOnly && 'hidden md:block')}>
-      <RegionMapCard
-        snapshot={snapshot}
-        regionId={selectedId}
-        currentId={currentId}
-        now={now}
-        night={night}
-        nightTrip={nightTrip}
-        open={cardOpen}
-        onToggle={() => setCardOpen(!cardOpen)}
-        outlook={regionOutlook}
-        spotWeather={spotWeather}
-        onShowDetail={onShowDetail}
-        onOpenCctv={onOpenCctv}
-      />
+      {/* 낮 여행은 아래 지역 목록과 내용이 겹쳐서 빼고, 야간 관광지를 추천하는 밤 여행에서만 보여 줌 */}
+      {nightTrip && (
+        <RegionMapCard
+          snapshot={snapshot}
+          regionId={selectedId}
+          currentId={currentId}
+          now={now}
+          night={night}
+          nightTrip={nightTrip}
+          open={cardOpen}
+          onToggle={() => setCardOpen(!cardOpen)}
+          outlook={regionOutlook}
+          spotWeather={spotWeather}
+          onShowDetail={onShowDetail}
+          onOpenCctv={onOpenCctv}
+        />
+      )}
 
       <MyLocationPanel hasWeather={snapshot !== null} location={userLocation} problem={locationProblem} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
       </div>

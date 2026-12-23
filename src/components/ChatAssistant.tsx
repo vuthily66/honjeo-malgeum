@@ -332,10 +332,10 @@ export function ChatAssistant({
           aria-controls={panelId}
           aria-label={t.chat.open}
           title={t.chat.open}
-          className="fixed bottom-6 right-6 z-40 m-0! hidden max-w-[calc(100vw-3rem)] items-center gap-2 rounded-full bg-sky-600 py-3 pl-3.5 pr-4 text-sm font-bold text-white shadow-lg shadow-sky-900/20 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 md:inline-flex"
+          className="fixed bottom-[calc(var(--nav-h)+var(--safe-bottom)+0.75rem)] right-4 z-40 m-0! inline-flex size-14 items-center justify-center gap-2 rounded-full bg-sky-600 md:bottom-6 md:right-6 md:size-auto md:max-w-[calc(100vw-3rem)] md:py-3 md:pl-3.5 md:pr-4 text-sm font-bold text-white shadow-lg shadow-sky-900/20 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
         >
-          <Bot aria-hidden className="size-5 shrink-0" />
-          <span aria-hidden className="truncate">{t.chat.open}</span>
+          <Bot aria-hidden className="size-7 shrink-0 md:size-5" />
+          <span aria-hidden className="hidden truncate md:inline">{t.chat.open}</span>
         </button>
       )}
 
