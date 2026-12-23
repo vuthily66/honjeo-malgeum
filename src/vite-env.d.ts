@@ -14,6 +14,8 @@ interface ImportMetaEnv {
   /** (선택) 커뮤니티 제보 공유: Supabase 프로젝트 주소와 공개 키(publishable/anon). 비밀 키(secret/service_role)는 절대 넣지 마세요 */
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_KEY?: string;
+  /** (선택) 앱을 닫아도 오는 알림: 웹 푸시(VAPID) 공개 키. 짝이 되는 비밀 키는 Supabase 함수에만 넣습니다 */
+  readonly VITE_VAPID_PUBLIC_KEY?: string;
   /** (선택) 카카오맵 위성지도: 카카오 JavaScript 키 (공개 키, 등록한 도메인에서만 동작) */
   readonly VITE_KAKAO_MAP_KEY?: string;
 }

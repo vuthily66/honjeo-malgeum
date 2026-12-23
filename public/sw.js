@@ -41,6 +41,24 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** 앱을 닫아 둔 사이 서버가 보낸 날씨 변동 알림 (supabase/functions/weather-push). 받으면 반드시 띄워야 구독이 유지됨 */
+self.addEventListener('push', (event) => {
+  let message = {};
+  try {
+    message = event.data?.json() ?? {};
+  } catch {
+    // 내용을 읽지 못하면 앱 이름만
+  }
+  event.waitUntil(
+    self.registration.showNotification(message.title || '혼저맑음', {
+      body: message.body || '',
+      icon: at('icons/icon-192.png'),
+      tag: 'weather-change',
+      renotify: true,
+    }),
+  );
+});
+
 /** 날씨 변동 알림을 누르면 열려 있는 앱으로 (없으면 새로 열기) */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
