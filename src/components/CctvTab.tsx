@@ -18,7 +18,7 @@ const GROUPS = [
 ] as const;
 
 interface CctvTabProps {
-  snapshot: WeatherSnapshot;
+  snapshot: WeatherSnapshot | null;
   night: boolean;
   onOpen: (cam: JejuCctv) => void;
 }
@@ -41,11 +41,11 @@ export function CctvTab({ snapshot, night, onOpen }: CctvTabProps) {
           <h3 className="mb-2 flex items-center gap-1.5 text-sm font-extrabold text-slate-700">
             <Icon aria-hidden className="size-4 text-sky-600" />
             {t.cctvTab[key]}
-            <span className="font-semibold text-slate-400">{cams.length}</span>
+            <span className="font-semibold text-slate-500">{cams.length}</span>
           </h3>
           <ul className="grid gap-2 sm:grid-cols-2">
             {cams.map((cam) => {
-              const weather = snapshot.regions[cam.regionId];
+              const weather = snapshot?.regions[cam.regionId];
               const name = place.cctvName(cam.id, cam.name);
               return (
                 <li key={cam.id}>
@@ -55,19 +55,24 @@ export function CctvTab({ snapshot, night, onOpen }: CctvTabProps) {
                     aria-label={t.cctvTab.open(name)}
                     className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-xs ring-1 ring-slate-200 transition active:scale-[0.99] active:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
                   >
-                    <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-slate-900 text-[10px] font-extrabold tracking-wide text-white">
+                    <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-slate-900 text-2xs font-extrabold tracking-wide text-white">
                       LIVE
                       <span aria-hidden className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-red-500 motion-safe:animate-pulse" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">{name}</span>
-                      <span className={cn('block text-xs font-semibold', TONE_STYLES[weather.tone].text)}>
-                        {place.regionName(cam.regionId)} · {conditionLabel(weather, t)} · {round1(weather.windSpeed)}m/s
+                      <span className={cn('block text-xs font-semibold', weather ? TONE_STYLES[weather.tone].text : 'text-slate-500')}>
+                        {place.regionName(cam.regionId)}
+                        {weather && ` · ${conditionLabel(weather, t)} · ${round1(weather.windSpeed)}m/s`}
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold tabular-nums text-slate-800">
-                      <WeatherIcon weather={weather} night={night} className="size-5" />
-                      {Math.round(weather.temp)}°
+                      {weather && (
+                        <>
+                          <WeatherIcon weather={weather} night={night} className="size-5" />
+                          {Math.round(weather.temp)}°
+                        </>
+                      )}
                       <ChevronRight aria-hidden className="size-4 text-slate-300" />
                     </span>
                   </button>

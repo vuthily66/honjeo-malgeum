@@ -1,4 +1,4 @@
-import { Cloud, CloudRain, MapPin, Megaphone, Sun, TriangleAlert, Wind, type LucideIcon } from 'lucide-react';
+import { Cloud, CloudRain, MapPin, Megaphone, Sun, Wind, type LucideIcon } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
 import { REPORT_KINDS, postReport, type Report, type ReportKind } from '../lib/community';
 import { cn } from '../lib/cn';
@@ -8,32 +8,6 @@ import { conditionLabel } from '../i18n/labels';
 import { DEMO } from '../lib/demo';
 
 const KIND_ICON: Record<ReportKind, LucideIcon> = { sunny: Sun, cloudy: Cloud, rain: CloudRain, wind: Wind };
-
-/**
- * ⚠️ 예시(시뮬레이션) 날씨 경고 — 실제 날씨가 아닌데 추천을 믿고 움직이지 않도록 크게 알립니다.
- * (실시간 호출이 실패해 시뮬레이션으로 바뀐 경우는 NoticeBanner가 따로 알립니다)
- */
-export function SimulationBanner({ canGoLive, onGoLive }: { canGoLive: boolean; onGoLive: () => void }) {
-  const { t } = useI18n();
-  return (
-    <div role="status" className="flex flex-col gap-3 rounded-2xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center">
-      <TriangleAlert aria-hidden className="size-6 shrink-0 text-amber-600" />
-      <p className="flex-1">
-        <b className="block text-base font-extrabold">{t.accuracy.simTitle}</b>
-        <span className="text-amber-900/90">{canGoLive ? t.accuracy.simChosen : t.accuracy.simNoKey}</span>
-      </p>
-      {canGoLive && (
-        <button
-          type="button"
-          onClick={onGoLive}
-          className="self-start rounded-full bg-amber-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 sm:self-auto"
-        >
-          {t.accuracy.goLive}
-        </button>
-      )}
-    </div>
-  );
-}
 
 interface AccuracyBarProps {
   snapshot: WeatherSnapshot;
@@ -73,7 +47,7 @@ export function AccuracyBar({ snapshot, regionId, myReports, now, onToast }: Acc
               onClick={() => report(kind)}
               aria-pressed={active}
               className={cn(
-                'flex flex-col items-center gap-0.5 rounded-2xl px-1 py-2 text-[11px] font-bold leading-tight ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
+                'flex flex-col items-center gap-0.5 rounded-2xl px-1 py-2 text-2xs font-bold leading-tight ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
                 active ? 'bg-sky-600 text-white ring-sky-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50',
               )}
             >

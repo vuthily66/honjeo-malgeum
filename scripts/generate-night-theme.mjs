@@ -32,13 +32,19 @@ const value = (family, shade) => {
 
 const lines = [];
 // 본문·배경 회색: 전체 뒤집기
-for (const shade of SHADES) lines.push(`    --color-slate-${shade}: ${value('slate', 1000 - shade)};`);
+// 보조 글(400~600)은 그대로 뒤집으면 남색 바탕에서 흐려서 더 밝은 값을 씀 (500은 대비 4.5:1 이상)
+const SLATE_TEXT = { 400: 'oklch(58% 0.043 257.281)', 500: 'oklch(70.4% 0.04 256.788)', 600: 'oklch(78% 0.032 255)' };
+for (const shade of SHADES) lines.push(`    --color-slate-${shade}: ${SLATE_TEXT[shade] ?? value('slate', 1000 - shade)};`);
+lines.push(`    --color-sunset-ink: var(--color-sunset);`);
 // 그 밖의 색: 연한 쪽 ↔ 진한 쪽
-const ACCENTS = ['sky', 'amber', 'blue', 'emerald', 'rose', 'orange', 'red', 'yellow', 'violet', 'lime', 'cyan', 'indigo', 'green'];
+const ACCENTS = ['sky', 'amber', 'blue', 'emerald', 'rose', 'orange', 'red', 'yellow', 'violet', 'lime', 'cyan', 'indigo', 'green', 'pink', 'teal'];
 const SWAP = { 50: 950, 100: 900, 200: 800, 300: 700, 700: 300, 800: 200, 900: 100, 950: 50 };
 for (const family of ACCENTS) {
   for (const [from, to] of Object.entries(SWAP)) lines.push(`    --color-${family}-${from}: ${value(family, to)};`);
 }
+
+// 400~600은 버튼 바탕용이라 그대로지만, 글자로 쓰일 때는 남색 바탕에서 읽히게 400으로
+const inkRules = ACCENTS.map((family) => `.night-trip .text-${family}-600 {\n  color: ${value(family, 400)};\n}`).join('\n');
 
 const block = `/* NIGHT-THEME:START — scripts/generate-night-theme.mjs 가 만든 구역입니다. 직접 고치지 마세요 */
 @layer base {
@@ -50,6 +56,8 @@ const block = `/* NIGHT-THEME:START — scripts/generate-night-theme.mjs 가 만
 ${lines.join('\n')}
   }
 }
+/* 색 글자(600)는 밤에 밝은 색으로 */
+${inkRules}
 /* 흰 글자·흰 테두리·영상 위 반투명 흰색은 밤에도 진짜 흰색 */
 .night-trip .text-white {
   color: #fff;

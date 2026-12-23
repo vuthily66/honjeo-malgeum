@@ -34,8 +34,8 @@ export const ru: Messages = {
     refresh: 'Обновить',
     current: 'Сейчас',
     minutes: (n: number) => `${n} мин`,
-    aboutMinutes: (n: number) => `около ${n} мин`,
-    byCar: (n: number) => `около ${n} мин на машине`,
+    aboutMinutes: (n: number) => `≈ ${n} мин`,
+    byCar: (n: number) => `около ${n} мин на машине (оценка)`,
     arriveAt: (time: string) => `прибытие в ${time}`,
     places: (n: number) => `${n} ${plural(n, 'место', 'места', 'мест')}`,
     observedAt: (time: string) => `данные на ${time}`,
@@ -99,37 +99,15 @@ export const ru: Messages = {
     afterDark: () => 'Уже темно: место может быть закрыто или не освещено',
   },
 
-  scenario: {
-    A: {
-      tagline: 'Дождь в Чеджу · ясно в Согвипхо',
-      description:
-        'Северо-западный муссон собирает тучи к северу от Халласана, а за горой, на юге, ясно — схема «дождь на севере, солнце на юге»',
-    },
-    B: {
-      tagline: 'Дождь на востоке · ясно на западе',
-      description:
-        'Восточный ветер от циклона, идущего южнее, приносит дождь на восточное побережье, а запад Халласана в дождевой тени остаётся ясным',
-    },
-  },
-
   header: {
-    modeGroup: 'Режим данных · тест сценариев',
-    live: 'Онлайн',
-    liveCaption: 'API метеослужбы',
-    scenario: (id: string) => `Сценарий ${id}`,
-    liveDisabled: 'Добавьте KMA_API_KEY в файл .env, чтобы включить онлайн-режим',
     trustLiveTitle: 'Погода сверяется по текущим наблюдениям Метеослужбы Кореи и камерам CCTV на побережье и дорогах',
-    trustSimTitle:
-      'В онлайн-режиме погода сверяется по текущим наблюдениям Метеослужбы Кореи и камерам CCTV на побережье и дорогах',
     trustShort: 'Метеослужба + CCTV побережья и дорог',
     trustLong: 'Подключено API текущих наблюдений Метеослужбы Кореи + проверка по онлайн-CCTV побережья и дорог Чеджу',
     nowTime: 'Текущее время',
     autoRefresh: (time: string) => `Данные на ${time} · обновление каждые 10 мин`,
     connecting: 'Подключение к онлайн-данным…',
     liveOn: 'Онлайн-данные',
-    apiFallback: 'API не подключён → симуляция',
-    simTitle: 'Тестовые данные, которые работают без ключа API. Это не реальные наблюдения.',
-    simPill: (id: string) => `Симуляция · сценарий ${id}`,
+    apiFallback: 'Погода не подключена',
   },
 
   hero: {
@@ -162,14 +140,11 @@ export const ru: Messages = {
     shelter: 'Солнечное место',
     islandNow: 'Весь остров сейчас',
     overviewTitle: 'Погода по районам',
-    altStay: 'Другие ясные места рядом',
-    altDry: 'Другие варианты',
-    altEscape: 'Другие ясные места',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 Вы здесь: ${p.here} → ближайшее солнечное место: ${p.dest} (около ${p.minutes} мин на машине)`,
+      `📍 Вы здесь: ${p.here} → лучший выбор: ${p.dest} (около ${p.minutes} мин на машине, оценка)`,
     toastLocatedSunny: (here: string) => `📍 Вы здесь: ${here} · здесь уже солнечно ☀️`,
     locating: 'Определяем местоположение…',
     regionsTitle: 'Погода по районам онлайн',
@@ -228,7 +203,7 @@ export const ru: Messages = {
     legendMe: 'Вы здесь',
     legendMyRoute: 'Путь к солнцу',
     nearestTitle: 'Ближайшее к вам солнечное место',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} км · около ${p.minutes} мин на машине`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} км · около ${p.minutes} мин на машине (оценка)`,
     noSunny: 'Сейчас на всём острове нет солнечных мест',
     idle: 'Включите геолокацию — на карте появятся красная точка и путь к ближайшему солнечному месту',
     retry: 'Проверить ещё раз',
@@ -250,7 +225,6 @@ export const ru: Messages = {
     eyebrow: 'Погода по достопримечательностям',
     grid: (nx: number, ny: number) => `Сетка KMA nx ${nx} · ny ${ny}`,
     sourceKma: 'Метеослужба онлайн',
-    sourceSim: 'Симуляция',
     categoryGroup: 'Фильтр по категориям',
     sortSuitability: 'По пригодности',
     loading: 'Загружаем погоду по местам',
@@ -300,12 +274,11 @@ export const ru: Messages = {
 
   cctv: {
     eyebrow: 'Проверка неба по CCTV',
+    weatherFor: (name: string) => `Погода для: ${name}`,
     loadingIts: 'Ищем дорожные CCTV поблизости…',
     camGroup: 'Выбор камеры',
-    simBadge: 'Симуляция · не реальное видео',
     readingsTitle: 'Данные метеослужбы',
     readingsLive: 'Текущие наблюдения',
-    readingsSim: 'Симуляция',
     labels: {
       temp: 'Температура T1H',
       feels: 'Ощущается',
@@ -323,7 +296,6 @@ export const ru: Messages = {
     crossKma: 'Метеослужба:',
     crossCctv: 'Картинка CCTV:',
     crossCctvLive: 'Посмотрите на небо, дорогу и волны в реальном видео CCTV',
-    crossCctvSim: 'Это симуляция, нарисованная по данным наблюдений',
     verdict: 'Вывод:',
     hints: [
       '☀️ Небо светлое, тени чёткие → ясно',
@@ -334,8 +306,6 @@ export const ru: Messages = {
     liveDistance: (km: string) => `около ${km} km от места`,
     liveNote:
       'Это камеры наблюдения — они могут показывать не само место. Используйте их, чтобы оценить небо, море и дорогу вокруг.',
-    simNote:
-      'Это симуляция по данным метеослужбы. Нажмите вкладку с красной точкой впереди, чтобы посмотреть реальное видео CCTV.',
     itsError: (message: string) => `Не удалось загрузить дорожные CCTV ITS (${message})`,
     providerJeju: (kind: string) => `Штаб по ЧС Чеджу · ${kind}`,
     providerIts: 'Дорожные CCTV Национального центра транспортной информации',
@@ -350,16 +320,6 @@ export const ru: Messages = {
     linkBangjae: 'CCTV штаба по ЧС Чеджу',
     linkIts: 'Национальный центр транспортной информации',
     linkJejuIts: 'Транспортный центр Чеджу',
-    sim: {
-      toward: (title: string) => `${title} — направление`,
-      entryRoad: (region: string) => `${region} — въездная дорога`,
-      coast: (region: string) => `${region} — побережье`,
-      town: (region: string) => `${region} — центр`,
-      ridge: 'Горный гребень',
-      forest: 'Вход на лесную тропу',
-      road: (region: string) => `${region} — дорога`,
-      sceneAria: 'Симуляция картинки CCTV',
-    },
   },
 
   player: {
@@ -369,14 +329,60 @@ export const ru: Messages = {
     mixedContent: 'Эта камера работает по http, поэтому её нельзя воспроизвести на защищённой (https) странице',
     imageFailed: 'Не удалось загрузить изображение CCTV',
     videoFailed: 'Не удалось загрузить видео CCTV',
+    connecting: 'Подключаемся к камере. Это может занять больше 10 секунд',
     imageAlt: (name: string) => `Кадр CCTV: ${name}`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: 'Три совета',
+    overall: 'Лучший выбор',
+    best: 'Лучшая погода сейчас',
+    nearest: 'Ближайший доступный район',
+    here: 'Вы здесь',
+    basis: '«Лучший выбор» учитывает и прогноз на время прибытия, и дорогу. Время в пути — оценка.',
+    noneClear: 'Сейчас ясных районов нет.',
+    noneVisitable: 'К моменту прибытия везде прогнозируют дождь или сильный ветер 🌧️ Лучше выбрать крытые места.',
+    now: (p: { cond: string; temp: number }) => `Сейчас: ${p.cond.toLowerCase()}, ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `Прибытие ${p.time} (оценка) · прогноз: ${p.cond.toLowerCase()}, ${p.temp}°C${p.pop === null ? '' : ` · вероятность дождя ${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}с учётом погоды к прибытию лучше {dest}: около {minutes} на машине. Сейчас {cond} ({temp}) {emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — с учётом дороги и погоды к прибытию сейчас лучше остаться здесь.',
+    reasons: {
+      clearNow: 'Сейчас ясно',
+      clearestNow: 'Не солнечно, но погода сейчас лучшая',
+      clearAtArrival: 'К прибытию прогнозируют ясную погоду',
+      dryAtArrival: 'К прибытию дождя и сильного ветра не ожидается',
+      dryLater: 'В следующие 3 часа дождя по прогнозу нет',
+      closest: 'Ближайшее место без дождя и сильного ветра',
+      hereOk: 'Сейчас нет дождя и сильного ветра',
+      cold: 'Холодно, одевайтесь теплее',
+      noForecast: 'Прогноза нет, выбрано только по текущей погоде',
+      badAtArrival: 'К прибытию прогнозируют дождь или сильный ветер',
+      calm: (wind: number) => `Слабый ветер (${wind}m/s)`,
+      breezy: (wind: number) => `Немного ветрено (${wind}m/s)`,
+      rainLater: (p: { hour: number; kind: string }) => `Около ${p.hour}:00 прогнозируют: ${p.kind.toLowerCase()}`,
+      popLater: (pop: number) => `Затем вероятность дождя вырастет до ${pop}%`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `Наблюдение ${p.observed} · обновлено ${p.fetched}`,
+    stale: 'Погода устарела',
+    staleHint: 'Это не самые свежие данные. Обновите страницу.',
+    none: 'Нет данных о погоде',
+    spotsOnly: 'Погоду загрузить не удалось, поэтому места показаны без оценки.',
+    chatUnavailable: 'Сейчас не могу загрузить погоду и ответить. Камеры работают, например: «Покажи камеру Чунмун».',
+  },
   status: {
-    fallbackTitle: 'Не удалось загрузить онлайн-данные — включена симуляция (сценарий A).',
+    fallbackTitle: 'Не удалось загрузить свежую погоду — показываем последние полученные данные.',
     reason: (reason: string) => `Причина: ${reason}`,
     loadingTitle: 'Загружаем онлайн-данные метеослужбы…',
-    loadingHint: 'Если ответа не будет, автоматически включится симуляция',
+    loadingHint: 'Подождите немного',
+    unavailableTitle: 'Сейчас не удалось загрузить погоду',
+    unavailableHint: 'Мы показываем только реальную погоду от Корейской метеослужбы. Попробуйте ещё раз чуть позже.',
   },
 
   apiErrors: {
@@ -403,7 +409,6 @@ export const ru: Messages = {
     terms: 'Условия использования (EN)',
     usageTitle: 'Как пользоваться',
     usage: [
-      'Данные в режиме симуляции — не реальные наблюдения.',
       'Время в пути — среднее время на машине между центрами районов.',
       'Погода в горах и на побережье быстро меняется — перед выездом проверьте CCTV.',
     ],
@@ -606,10 +611,6 @@ export const ru: Messages = {
 
   /** Точность погоды: предупреждение о примере · быстрое сообщение о небе */
   accuracy: {
-    simTitle: 'Сейчас показана примерная, а не реальная погода',
-    simNoKey: 'Живые данные метеослужбы Кореи ещё не подключены, поэтому приложение показывает заранее подготовленную примерную (смоделированную) погоду. Рекомендации могут не совпадать с реальным небом — проверьте перед поездкой.',
-    simChosen: 'Вы выбрали погоду по сценарию (пример). Она может отличаться от реальной.',
-    goLive: 'Показать живую погоду',
     ask: (region: string) => `Небо в районе «${region}» не такое, как в приложении?`,
     askHint: 'Нажмите и сообщите — рекомендации сразу изменятся на 1 час',
     appShows: (condition: string) => `В приложении: ${condition}`,
@@ -755,25 +756,17 @@ export const ru: Messages = {
     },
     greeting:
       '«Хонджо опсоё!» — так на диалекте Чеджу говорят «добро пожаловать»! Honjeo Malgeum сразу подскажет, где на Чеджу сейчас солнечно ☀️ Спрашивайте о погоде, ветре, CCTV или планах на вечер текстом или голосом.',
-    simNote: '(по данным симуляции)',
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `Солнечнее всего сейчас здесь: ${p.name} ☀️ ${p.cond}, ${p.temp}°C, ветер ${p.wind}m/s.${
-          p.minutes
-            ? ` Дорога от: ${p.from} — примерно ${p.minutes} ${plural(p.minutes, 'минута', 'минуты', 'минут')} на машине.`
-            : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `Там, где вы сейчас (${p.name}), уже ${lcFirst(p.cond)} (${p.temp}°C) ☀️ Начните с ближайших мест!`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `Ясных мест сейчас нет. Лучше всего погода здесь: ${p.name} (${lcFirst(p.cond)}, ${p.temp}°C).`,
-      allRainy: 'Сейчас по всему острову дождь или сильный ветер 🌧️ Советую крытые места.',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}: ${lcFirst(p.cond)}, ${p.temp}°C (ощущается как ${p.feels}°C), ветер ${p.wind}m/s, ${lcFirst(p.precip)}.`,
       regionGood: 'Отличная погода для прогулки 👍',
       regionCaution: 'Ветрено — возьмите ветровку.',
       regionCautionWet: 'Идёт или возможен дождь — возьмите зонт.',
       regionAvoid: 'Лучше не гулять под открытым небом и выбрать крытые места.',
+      regionCold: 'Холодно — одевайтесь теплее. Горные дороги и тропы могут обледенеть 🧊',
+      hikeNote: 'Приложение не знает, закрыты ли тропы. Перед выходом проверьте официальные объявления, например национального парка Халласан.',
+      ferryNote: 'Приложение не знает, ходят ли паромы. Перед поездкой уточните у причала или перевозчика.',
+      indoorPicks: (list: string) => `Места с крытыми зонами: ${list}. Местами есть и открытые участки — одевайтесь по погоде.`,
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `Сильнее всего дует на пляже: ${p.spot} — ${p.wind}m/s (${lcFirst(p.verdict)}).`,
       coastCalm: (p: { spot: string; wind: number }) => `Спокойнее всего здесь: ${p.spot} (${p.wind}m/s).`,

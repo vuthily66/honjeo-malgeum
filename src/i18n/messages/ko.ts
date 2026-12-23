@@ -46,8 +46,8 @@ export const ko = {
     refresh: '새로고침',
     current: '현재',
     minutes: (n: number) => `${n}분`,
-    aboutMinutes: (n: number) => `약 ${n}분`,
-    byCar: (n: number) => `차로 약 ${n}분`,
+    aboutMinutes: (n: number) => `추정 ${n}분`,
+    byCar: (n: number) => `차로 약 ${n}분(추정)`,
     arriveAt: (time: string) => `${time} 도착`,
     places: (n: number) => `${n}곳`,
     observedAt: (time: string) => `관측 ${time} 기준`,
@@ -112,34 +112,15 @@ export const ko = {
     afterDark: () => '해가 져서 문을 닫았거나 어두울 수 있어요',
   },
 
-  scenario: {
-    A: {
-      tagline: '제주시 비 · 서귀포 맑음',
-      description: '북서 계절풍이 한라산 북쪽에 비구름을 쌓고, 산 너머 남쪽은 맑게 갠 ‘산북 비 · 산남 맑음’ 패턴',
-    },
-    B: {
-      tagline: '동부 비 · 서부 맑음',
-      description: '남쪽을 지나는 저기압의 동풍이 동부 해안에 비를 뿌리고, 한라산 서쪽은 비그늘이 되어 맑은 패턴',
-    },
-  },
-
   header: {
-    modeGroup: '데이터 모드 · 시나리오 테스트',
-    live: '실시간',
-    liveCaption: '기상청 API',
-    scenario: (id: string) => `시나리오 ${id}`,
-    liveDisabled: '.env 파일에 KMA_API_KEY를 넣으면 실시간 모드를 쓸 수 있어요',
     trustLiveTitle: '기상청 초단기실황 수치와 해안·도로 CCTV 화면으로 날씨를 교차 확인합니다',
-    trustSimTitle: '실시간 모드에서는 기상청 초단기실황 수치와 해안·도로 CCTV 화면으로 날씨를 교차 확인합니다',
     trustShort: '기상청 실황 + 해안·도로 CCTV 검증',
     trustLong: '기상청 초단기실황 API 연동 + 제주 주요 해안·도로 실시간 CCTV 검증됨',
     nowTime: '현재 시각',
     autoRefresh: (time: string) => `관측 ${time} 기준 · 10분마다 자동 갱신`,
     connecting: '실시간 데이터 연결 중…',
     liveOn: '실시간 연동 중',
-    apiFallback: 'API 미연결 → 시뮬레이션',
-    simTitle: 'API 키 없이도 바로 테스트할 수 있는 가상 데이터예요. 실제 관측값이 아닙니다.',
-    simPill: (id: string) => `시뮬레이션 데이터 · 시나리오 ${id}`,
+    apiFallback: '날씨 연결 안 됨',
   },
 
   hero: {
@@ -176,14 +157,11 @@ export const ko = {
     shelter: '추천 대피소',
     islandNow: '섬 전체 지금',
     overviewTitle: '권역별 지금 날씨',
-    altStay: '가까운 다른 맑은 곳',
-    altDry: '다른 후보',
-    altEscape: '다른 맑은 곳',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 현재 위치: ${p.here} → 가장 가까운 맑은 곳은 ${p.dest} (차로 약 ${p.minutes}분)`,
+      `📍 현재 위치: ${p.here} → 종합 추천: ${p.dest} (차로 약 ${p.minutes}분, 추정)`,
     toastLocatedSunny: (here: string) => `📍 현재 위치: ${here} · 이미 맑은 곳이에요 ☀️`,
     locating: '위치 확인 중…',
     regionsTitle: '권역별 실시간 날씨',
@@ -242,7 +220,7 @@ export const ko = {
     legendMe: '내 위치',
     legendMyRoute: '맑은 곳까지 가는 길',
     nearestTitle: '내 위치에서 가장 가까운 맑은 곳',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 차로 약 ${p.minutes}분`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km}km · 차로 약 ${p.minutes}분 (추정)`,
     noSunny: '지금은 섬 전체에 맑은 관광지가 없어요',
     idle: '내 위치를 켜면 지도에 빨간 점과 가장 가까운 맑은 곳까지 가는 길을 보여 드려요',
     retry: '다시 확인',
@@ -264,7 +242,6 @@ export const ko = {
     eyebrow: '관광지별 상세 날씨',
     grid: (nx: number, ny: number) => `기상청 격자 nx ${nx} · ny ${ny}`,
     sourceKma: '기상청 실시간',
-    sourceSim: '시뮬레이션',
     categoryGroup: '카테고리 필터',
     sortSuitability: '방문 적합도순',
     loading: '관광지별 날씨를 불러오는 중이에요',
@@ -317,12 +294,11 @@ export const ko = {
 
   cctv: {
     eyebrow: '실시간 CCTV 하늘 검증',
+    weatherFor: (name: string) => `날씨 기준: ${name}`,
     loadingIts: '주변 도로 CCTV를 찾는 중…',
     camGroup: '카메라 선택',
-    simBadge: '시뮬레이션 화면 · 실제 영상 아님',
     readingsTitle: '기상청 수치',
     readingsLive: '초단기실황',
-    readingsSim: '시뮬레이션',
     labels: {
       temp: '기온 T1H',
       feels: '체감온도',
@@ -340,7 +316,6 @@ export const ko = {
     crossKma: '기상청 수치:',
     crossCctv: 'CCTV 화면:',
     crossCctvLive: '실제 CCTV 영상에서 하늘·노면·파도를 직접 확인하세요',
-    crossCctvSim: '수치를 바탕으로 그린 시뮬레이션 화면이에요',
     verdict: '판정:',
     hints: [
       '☀️ 하늘이 밝고 그림자가 또렷하면 → 맑음',
@@ -351,7 +326,6 @@ export const ko = {
     /** 자리표시자 없이 완성된 문장 */
     liveDistance: (km: string) => `관광지에서 약 ${km}km`,
     liveNote: '감시용 카메라라 관광지 바로 앞 모습은 아닐 수 있어요. 주변 하늘과 바다·노면 상태를 확인하는 용도로 봐 주세요.',
-    simNote: '기상청 수치로 그린 시뮬레이션 화면이에요. 앞쪽의 빨간 점 탭을 누르면 실제 CCTV 영상을 볼 수 있어요.',
     itsError: (message: string) => `ITS 도로 CCTV는 불러오지 못했어요 (${message})`,
     providerJeju: (kind: string) => `제주 재난안전대책본부 · ${kind}`,
     providerIts: '국가교통정보센터 도로 CCTV',
@@ -365,16 +339,6 @@ export const ko = {
     linkBangjae: '제주 재난안전대책본부 CCTV',
     linkIts: '국가교통정보센터',
     linkJejuIts: '제주 교통정보센터',
-    sim: {
-      toward: (title: string) => `${title} 방면`,
-      entryRoad: (region: string) => `${region} 진입 도로`,
-      coast: (region: string) => `${region} 해안`,
-      town: (region: string) => `${region} 시가지`,
-      ridge: '산간 능선',
-      forest: '숲길 입구',
-      road: (region: string) => `${region} 도로`,
-      sceneAria: '시뮬레이션 CCTV 화면',
-    },
   },
 
   player: {
@@ -384,14 +348,60 @@ export const ko = {
     mixedContent: '이 CCTV는 http 주소라 보안(https) 페이지 안에서는 바로 재생할 수 없어요',
     imageFailed: 'CCTV 이미지를 불러오지 못했어요',
     videoFailed: 'CCTV 영상을 불러오지 못했어요',
+    connecting: '영상을 연결하고 있어요. 10초 넘게 걸릴 수 있어요',
     imageAlt: (name: string) => `${name} CCTV 화면`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: '추천 3가지',
+    overall: '종합 추천',
+    best: '지금 날씨가 가장 좋은 곳',
+    nearest: '가장 가까운 방문 가능 지역',
+    here: '지금 계신 곳',
+    basis: '종합 추천은 도착할 때의 예보와 이동 시간까지 봐요. 이동 시간은 추정값이에요.',
+    noneClear: '지금 맑은 권역은 없어요.',
+    noneVisitable: '지금 출발해도 도착할 때 비나 강풍이 예보된 곳뿐이에요 🌧️ 실내 관광지 위주로 다녀 보세요.',
+    now: (p: { cond: string; temp: number }) => `지금 ${p.cond} ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `${p.time} 도착(추정) · 예보 ${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 강수확률 ${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}도착할 때 날씨까지 보면 차로 약 {minutes} 거리인 {dest} 쪽이 더 나아요. 지금 {cond}({temp}) {emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — 이동 시간과 도착할 때 날씨까지 보면 지금은 이곳이 가장 나아요.',
+    reasons: {
+      clearNow: '지금 하늘이 맑아요',
+      clearestNow: '맑지는 않지만 지금 날씨가 가장 나아요',
+      clearAtArrival: '도착할 때 맑음 예보예요',
+      dryAtArrival: '도착할 때 비·강풍 예보가 없어요',
+      dryLater: '이후 3시간은 비 예보가 없어요',
+      closest: '비·강풍이 없는 곳 중 가장 가까워요',
+      hereOk: '지금 비·강풍이 없어요',
+      cold: '추우니 따뜻하게 입으세요',
+      noForecast: '예보를 받지 못해 지금 날씨로만 골랐어요',
+      badAtArrival: '도착할 때는 비나 강풍 예보가 있어요',
+      calm: (wind: number) => `바람이 약해요(${wind}m/s)`,
+      breezy: (wind: number) => `바람이 조금 불어요(${wind}m/s)`,
+      rainLater: (p: { hour: number; kind: string }) => `${p.hour}시쯤 ${p.kind} 예보가 있어요`,
+      popLater: (pop: number) => `그 뒤 강수확률이 ${pop}%까지 올라요`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `관측 ${p.observed} · 업데이트 ${p.fetched}`,
+    stale: '오래된 날씨',
+    staleHint: '최신 날씨가 아니에요. 새로고침해 주세요.',
+    none: '날씨 정보 없음',
+    spotsOnly: '날씨를 받지 못해 방문 적합도 없이 관광지만 보여 드려요.',
+    chatUnavailable: '지금은 날씨를 불러오지 못해 답할 수 없어요. CCTV는 볼 수 있어요. 예: “중문 CCTV 보여 줘”',
+  },
   status: {
-    fallbackTitle: '실시간 데이터를 불러오지 못해 시뮬레이션(시나리오 A)으로 전환했어요.',
+    fallbackTitle: '최신 날씨를 불러오지 못해 마지막으로 받은 날씨를 보여 주고 있어요.',
     reason: (reason: string) => `사유: ${reason}`,
     loadingTitle: '기상청 실시간 데이터를 불러오는 중이에요…',
-    loadingHint: '응답이 없으면 시뮬레이션 데이터로 자동 전환돼요',
+    loadingHint: '잠시만 기다려 주세요',
+    unavailableTitle: '지금은 날씨를 불러오지 못했어요',
+    unavailableHint: '기상청 실제 날씨만 보여 드려요. 잠시 후 다시 시도해 주세요.',
   },
 
   /** API 오류 코드별 안내. 모르는 코드는 원문 메시지를 그대로 보여줍니다 */
@@ -419,7 +429,6 @@ export const ko = {
     terms: '이용약관',
     usageTitle: '이용 안내',
     usage: [
-      '시뮬레이션 모드의 수치는 실제 관측값이 아니에요.',
       '이동 시간은 권역 대표 지점 사이 평균 자동차 소요 시간이에요.',
       '산간·해안 날씨는 급변할 수 있으니 출발 전 CCTV로 한 번 더 확인하세요.',
     ],
@@ -623,12 +632,8 @@ export const ko = {
     },
   },
 
-  /** 날씨 정확도: 예시 날씨 경고 · 지금 하늘 바로 제보 */
+  /** 날씨 정확도: 지금 하늘 바로 제보 */
   accuracy: {
-    simTitle: '지금은 실제 날씨가 아닌 예시 날씨예요',
-    simNoKey: '실시간 기상청 날씨가 아직 연결되지 않아 미리 만든 예시(시뮬레이션) 날씨를 보여 주고 있어요. 추천이 실제 하늘과 다를 수 있으니 이동 전에 꼭 확인하세요.',
-    simChosen: '직접 고른 시나리오(예시) 날씨예요. 실제 날씨와 다를 수 있어요.',
-    goLive: '실시간 날씨로 보기',
     ask: (region: string) => `지금 ${region} 하늘이 앱과 다른가요?`,
     askHint: '눌러서 알려 주시면 1시간 동안 추천에 바로 반영해요',
     appShows: (condition: string) => `앱: ${condition}`,
@@ -774,24 +779,18 @@ export const ko = {
     },
     greeting:
       '혼저옵서예! 지금 제주 어디가 맑은지 혼저맑음이 바로 알려드릴게요 ☀️ 지역별 날씨·바람, CCTV, 오늘 밤 갈 곳까지 글이나 음성으로 물어보세요.',
-    simNote: '(시뮬레이션 데이터 기준이에요)',
     /** 아래 답변 함수의 인자는 모두 이미 번역된 이름·날씨 표현입니다 */
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `지금 가장 맑은 곳은 ${p.name}${josa(p.name, '이에요/예요')} ☀️ ${p.cond}, ${p.temp}°C, 바람 ${p.wind}m/s.${
-          p.minutes ? ` ${p.from}에서 차로 약 ${p.minutes}분이에요.` : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `지금 계신 ${은는(p.name)} 이미 ${p.cond}(${p.temp}°C)이에요 ☀️ 가까운 관광지부터 둘러보세요!`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `지금 맑은 곳은 없어요. 그나마 날씨가 나은 곳은 ${p.name}(${p.cond}, ${p.temp}°C)이에요.`,
-      allRainy: '지금은 섬 전체에 비나 강풍이 있어요 🌧️ 실내 관광지를 추천해요.',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}: ${p.cond}, ${p.temp}°C (체감 ${p.feels}°C), 바람 ${p.wind}m/s, ${p.precip}.`,
       regionGood: '나들이하기 좋은 날씨예요 👍',
       regionCaution: '바람이 있으니 바람막이를 챙기세요.',
       regionCautionWet: '비가 오거나 올 수 있으니 우산을 챙기세요.',
       regionAvoid: '야외 관광은 피하고 실내 위주로 다니세요.',
+      regionCold: '추우니 따뜻하게 입으세요. 산간 도로와 탐방로는 얼어 있을 수 있어요 🧊',
+      hikeNote: '이 앱은 탐방로 통제 여부를 알 수 없어요. 출발 전에 한라산국립공원 등 공식 안내를 꼭 확인하세요.',
+      ferryNote: '배 운항 여부는 이 앱에서 알 수 없어요. 출발 전에 선착장이나 선사에 확인하세요.',
+      indoorPicks: (list: string) => `실내 공간이 있는 관광지예요: ${list}. 야외 구간이 있는 곳도 있으니 옷을 챙기세요.`,
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `해변 중 바람이 가장 센 곳은 ${으로(p.spot)} ${p.wind}m/s예요 (${p.verdict}).`,
       coastCalm: (p: { spot: string; wind: number }) => `가장 잔잔한 해변은 ${p.spot}(${p.wind}m/s)이에요.`,

@@ -40,7 +40,7 @@ const KIND_STYLE: Record<ReportKind, { icon: LucideIcon; chip: string; on: strin
 const HOUR = 3_600_000;
 
 interface CommunityTabProps {
-  snapshot: WeatherSnapshot;
+  snapshot: WeatherSnapshot | null;
   currentId: RegionId;
   now: Date;
   night: boolean;
@@ -62,8 +62,8 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
   const minute = Math.floor(now.getTime() / 60_000);
   // 예시(가짜) 여행자 제보는 데모 모드에서만 — 실제 이용자가 진짜 제보로 오해하지 않도록
   const samples = useMemo(
-    () => (DEMO ? sampleReports(snapshot.regions, new Date(minute * 60_000)) : []),
-    [snapshot.regions, minute],
+    () => (DEMO && snapshot ? sampleReports(snapshot.regions, new Date(minute * 60_000)) : []),
+    [snapshot, minute],
   );
 
   const feed = useMemo(() => {
@@ -165,7 +165,7 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
           {vouchers > 0 && <p className="mt-2 text-xs font-bold">🎟️ {t.community.vouchers(vouchers)}</p>}
         </div>
         )}
-        <p className="mt-3 text-[11px] leading-snug text-[#ffffff]/85">{DEMO ? t.community.demo : SHARING ? t.share.note : t.community.localNote}</p>
+        <p className="mt-3 text-2xs leading-snug text-[#ffffff]/85">{DEMO ? t.community.demo : SHARING ? t.share.note : t.community.localNote}</p>
       </div>
 
       {SHARING && <ShareAccount share={share} onToast={onToast} />}
@@ -180,7 +180,7 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
         <p className="text-xs text-slate-500">{DEMO || SHARING ? t.community.liveHint : t.community.liveHintLocal}</p>
         <ul className="mt-3 grid grid-cols-2 gap-2">
           {REGIONS.map((region) => {
-            const weather = snapshot.regions[region.id];
+            const weather = snapshot?.regions[region.id];
             const info = live[region.id];
             const active = filter === region.id;
             const TopIcon = info.top ? KIND_STYLE[info.top].icon : null;
@@ -197,24 +197,24 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
                 >
                   <span className="flex items-center justify-between gap-1">
                     <span className="truncate text-sm font-extrabold text-slate-900">{place.regionName(region.id)}</span>
-                    <WeatherIcon weather={weather} night={night} className="size-5 shrink-0" />
+                    {weather && <WeatherIcon weather={weather} night={night} className="size-5 shrink-0" />}
                   </span>
-                  <span className="truncate text-[11px] text-slate-500">{t.community.official(conditionLabel(weather, t))}</span>
+                  <span className="truncate text-2xs text-slate-500">{weather ? t.community.official(conditionLabel(weather, t)) : t.data.none}</span>
                   {info.top && TopIcon ? (
                     <span className="flex min-w-0 flex-col items-start gap-0.5">
                       <span
                         className={cn(
-                          'inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ring-1',
+                          'inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-bold ring-1',
                           KIND_STYLE[info.top].chip,
                         )}
                       >
                         <TopIcon aria-hidden className="size-3 shrink-0" />
                         <span className="truncate">{t.community.kinds[info.top]}</span>
                       </span>
-                      <span className="text-[11px] font-semibold text-slate-500">{t.community.liveCount(info.count)}</span>
+                      <span className="text-2xs font-semibold text-slate-500">{t.community.liveCount(info.count)}</span>
                     </span>
                   ) : (
-                    <span className="text-[11px] font-semibold text-slate-400">{t.community.liveNone}</span>
+                    <span className="text-2xs font-semibold text-slate-500">{t.community.liveNone}</span>
                   )}
                 </button>
               </li>
@@ -271,13 +271,13 @@ export function CommunityTab({ snapshot, currentId, now, night, onToast }: Commu
                         <span className="text-slate-400">·</span>
                         <span className="font-semibold text-slate-600">{place.regionName(report.regionId)}</span>
                         {report.mine && (
-                          <span className="rounded-full bg-sky-600 px-1.5 py-px text-[10px] font-bold text-white">{t.community.mine}</span>
+                          <span className="rounded-full bg-sky-600 px-1.5 py-px text-2xs font-bold text-white">{t.community.mine}</span>
                         )}
                         {SHARING && report.mine && !report.shared && (
-                          <span className="rounded-full bg-slate-100 px-1.5 py-px text-[10px] font-bold text-slate-500">{t.share.onlyHere}</span>
+                          <span className="rounded-full bg-slate-100 px-1.5 py-px text-2xs font-bold text-slate-500">{t.share.onlyHere}</span>
                         )}
                         {report.sample && (
-                          <span className="rounded-full bg-slate-100 px-1.5 py-px text-[10px] font-bold text-slate-500">{t.community.sample}</span>
+                          <span className="rounded-full bg-slate-100 px-1.5 py-px text-2xs font-bold text-slate-500">{t.community.sample}</span>
                         )}
                       </p>
                       <p className="text-xs text-slate-500">
@@ -449,7 +449,7 @@ function ReportForm({
       <label className="block">
         <span className="flex justify-between text-xs font-bold text-slate-600">
           {t.community.noteLabel}
-          <span className="font-semibold tabular-nums text-slate-400">
+          <span className="font-semibold tabular-nums text-slate-500">
             {note.length}/{NOTE_MAX}
           </span>
         </span>

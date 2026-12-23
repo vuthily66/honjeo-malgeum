@@ -113,7 +113,7 @@ export function SpotCard({ spot, weather, assessment, minutes, month, night, onO
             </p>
           )}
           {weather.approximate && (
-            <p className="flex items-start gap-1.5 text-slate-400">
+            <p className="flex items-start gap-1.5 text-slate-500">
               <Info aria-hidden className="mt-px size-3.5 shrink-0" />
               {t.spotCard.approximate}
             </p>
@@ -156,14 +156,14 @@ interface MetricProps {
 function Metric({ label, value, unit, sub }: MetricProps) {
   return (
     <div className="rounded-xl bg-slate-50 px-1 py-1.5">
-      <dt className="truncate text-[11px] font-semibold text-slate-500" title={label}>
+      <dt className="truncate text-2xs font-semibold text-slate-500" title={label}>
         {label}
       </dt>
       <dd className="mt-0.5 text-sm font-extrabold tabular-nums text-slate-900">
         {value}
-        {unit && <span className="ml-px text-[10px] font-bold text-slate-500">{unit}</span>}
+        {unit && <span className="ml-px text-2xs font-bold text-slate-500">{unit}</span>}
       </dd>
-      {sub && <dd className="mt-0.5 text-[10px] font-semibold text-slate-500">{sub}</dd>}
+      {sub && <dd className="mt-0.5 text-2xs font-semibold text-slate-500">{sub}</dd>}
     </div>
   );
 }

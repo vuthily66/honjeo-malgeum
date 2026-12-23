@@ -22,7 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleApiRequest, sendNodeResponse } from './server/apiProxy.mjs';
 
-// .env 의 인증키 (Node 20.12+). 파일이 없으면 시뮬레이션 데이터로 동작합니다
+// .env 의 인증키 (Node 20.12+). 파일이 없으면 날씨 대신 오류 안내가 나옵니다
 try {
   process.loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '.env'));
 } catch {

@@ -10,7 +10,7 @@ export interface BookingApi {
   open: (target: BookTarget, tab: BookingTab) => void;
   /** 쿠폰 조건 판단용: 지금 내가 있는 권역과 그 날씨 */
   currentId: RegionId;
-  currentWeather: DerivedWeather;
+  currentWeather: DerivedWeather | null;
   userLocation: UserLocation | null;
 }
 

@@ -9,23 +9,23 @@
  *
  * 2) 국가교통정보센터(ITS) CCTV 오픈API — cctvInfo (ITS_CCTV_API_KEY)
  *
- * 키가 없거나 호출이 실패하면 getJejuWeatherSnapshot()이 시뮬레이션 데이터로 자동 폴백합니다.
+ * 키가 없거나 호출이 실패하면 getJejuWeatherSnapshot()이 오류 이유를 돌려주고, 화면은 날씨 대신 안내를 보여 줍니다.
  * 브라우저는 같은 출처의 중계 주소(/api/kma, /api/its)만 부르고, 인증키는 서버(server/apiProxy.mjs)가 붙입니다.
  * 그래서 키는 빌드 결과(JS)에도, 브라우저가 보내는 주소에도 들어가지 않습니다.
  */
 import type {
-  DataMode,
   DerivedWeather,
+  HourForecast,
   KmaGrid,
   PrecipType,
   RegionId,
   SkyState,
   WeatherReading,
+  WeatherResult,
   WeatherSnapshot,
 } from '../types/weather';
 import { REGIONS, spotsOf } from '../data/jeju';
 import { JEJU_CCTVS, JEJU_CCTV_PAGE, jejuCctvUrl } from '../data/jejuCctv';
-import { buildSimulationSnapshot } from '../data/simulation';
 import { deriveWeather } from '../lib/weatherLogic';
 import { floorToHour, pad2 } from '../lib/format';
 import { apiStatusReady } from './apiStatus';
@@ -312,22 +312,22 @@ async function fetchUltraSrtSky(grid: KmaGrid, now: Date): Promise<SkyState | nu
   return nearest ? (SKY_CODE[String(Math.round(Number(nearest.fcstValue)))] ?? null) : null;
 }
 
-async function fetchVilagePop(grid: KmaGrid, now: Date): Promise<number | null> {
-  const items = await requestKma('getVilageFcst', { ...getVilageFcstBase(now), ...grid, numOfRows: 150 });
-  const nowKey = kstHourKey(now);
-  const pops = items
-    .filter((item) => item.category === 'POP' && item.fcstDate && item.fcstTime)
-    .map((item) => ({ key: `${item.fcstDate}${item.fcstTime}`, value: toNumber(item.fcstValue) }))
-    .sort((a, b) => a.key.localeCompare(b.key));
-  const upcoming = pops.find((pop) => pop.key >= nowKey) ?? pops.at(-1);
-  return upcoming?.value ?? null;
+/** 앞으로 약 12시간의 시간별 단기예보: 강수확률 보강과 도착 시각 날씨에 함께 씁니다 */
+async function fetchVilageHours(grid: KmaGrid, now: Date): Promise<HourForecast[]> {
+  const numOfRows = 150;
+  const items = await requestKma('getVilageFcst', { ...getVilageFcstBase(now), ...grid, numOfRows });
+  const hours = toHourly(items).sort((a, b) => hourKey(a).localeCompare(hourKey(b)));
+  // 줄 수 제한에 걸리면 마지막 시각은 항목이 빠져 있을 수 있어 버립니다
+  return items.length >= numOfRows ? hours.slice(0, -1) : hours;
 }
 
+const hourKey = ({ date, hour }: HourForecast) => `${date}${pad2(hour)}00`;
+
 async function loadGridWeather(grid: KmaGrid, now: Date): Promise<WeatherReading> {
-  const [ncst, sky, pop] = await Promise.allSettled([
+  const [ncst, sky, vilage] = await Promise.allSettled([
     fetchUltraSrtNcst(grid, now),
     fetchUltraSrtSky(grid, now),
-    fetchVilagePop(grid, now),
+    fetchVilageHours(grid, now),
   ]);
   if (ncst.status === 'rejected') throw ncst.reason;
 
@@ -338,6 +338,8 @@ async function loadGridWeather(grid: KmaGrid, now: Date): Promise<WeatherReading
   if (temp == null) throw new WeatherApiError('기온(T1H) 관측값이 비어 있어요', 'NO_DATA');
   const humidity = toNumber(values.REH) ?? 70;
   const precipType = PTY_CODE[String(Math.round(toNumber(values.PTY) ?? 0))] ?? 'none';
+  const hourly = vilage.status === 'fulfilled' && vilage.value.length > 0 ? vilage.value : undefined;
+  const nowKey = kstHourKey(now);
   const skyFromApi = sky.status === 'fulfilled' ? sky.value : null;
 
   return {
@@ -349,7 +351,8 @@ async function loadGridWeather(grid: KmaGrid, now: Date): Promise<WeatherReading
     precipType,
     sky: skyFromApi ?? estimateSky(precipType, humidity),
     skyEstimated: skyFromApi == null,
-    pop: pop.status === 'fulfilled' ? pop.value : null,
+    pop: (hourly?.find((hour) => hourKey(hour) >= nowKey) ?? hourly?.at(-1))?.pop ?? null,
+    hourly,
     observedAt: kmaBaseToIso(ncst.value.base),
     source: 'kma',
     grid,
@@ -373,18 +376,6 @@ export async function fetchJejuWeatherByGrid(nx: number, ny: number, options: { 
   gridCache.set(key, { at: Date.now(), promise });
   promise.catch(() => gridCache.delete(key)); // 실패한 응답은 캐시하지 않습니다
   return promise;
-}
-
-/** 단기예보의 한 시간치 */
-export interface HourForecast {
-  /** YYYYMMDD (KST) */
-  date: string;
-  hour: number;
-  temp: number | null;
-  sky: SkyState | null;
-  precipType: PrecipType;
-  pop: number;
-  windSpeed: number;
 }
 
 const forecastCache = new Map<string, { at: number; promise: Promise<HourForecast[]> }>();
@@ -436,19 +427,16 @@ async function withRetry<T>(task: () => Promise<T>, retries = 1): Promise<T> {
   }
 }
 
-/* ───────────────────────── 화면용 스냅샷 (자동 폴백) ───────────────────────── */
+/* ───────────────────────── 화면용 스냅샷 ───────────────────────── */
 
 /**
- * 화면 전체에 쓰는 6개 권역 날씨.
- * - scenarioA / scenarioB: 시뮬레이션
- * - live: 기상청 API. 키가 없거나 한 권역이라도 실패하면 시나리오 A 시뮬레이션으로 폴백(fallbackReason 포함)
+ * 화면 전체에 쓰는 6개 권역 날씨 (기상청 API).
+ * 키가 없거나 한 권역이라도 실패하면 예시 날씨로 바꾸지 않고 { ok: false, error }를 돌려줍니다.
  * 이 함수는 예외를 던지지 않습니다.
  */
-export async function getJejuWeatherSnapshot(mode: DataMode, now: Date = new Date()): Promise<WeatherSnapshot> {
-  if (mode === 'scenarioA') return buildSimulationSnapshot('A', now);
-  if (mode === 'scenarioB') return buildSimulationSnapshot('B', now);
+export async function getJejuWeatherSnapshot(now: Date = new Date()): Promise<WeatherResult> {
   if (!(await apiStatusReady).kma) {
-    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: '서버에 KMA_API_KEY가 설정되지 않았어요', fallbackCode: 'NO_KEY' };
+    return { ok: false, error: { code: 'NO_KEY', reason: '서버에 KMA_API_KEY가 설정되지 않았어요' } };
   }
 
   try {
@@ -463,17 +451,16 @@ export async function getJejuWeatherSnapshot(mode: DataMode, now: Date = new Dat
     const observedAt =
       entries
         .map(([, weather]) => weather.observedAt)
-        .sort()
-        .at(-1) ?? floorToHour(now).toISOString();
-    return { mode: 'live', source: 'kma', scenario: null, regions, spots: null, observedAt, fetchedAt: now.toISOString() };
+        .sort()[0] ?? floorToHour(now).toISOString();
+    return { ok: true, snapshot: { source: 'kma', regions, spots: null, observedAt, fetchedAt: now.toISOString() } };
   } catch (error) {
-    return { ...buildSimulationSnapshot('A', now, 'live'), fallbackReason: describeApiError(error), fallbackCode: apiErrorCode(error) };
+    return { ok: false, error: { code: apiErrorCode(error), reason: describeApiError(error) } };
   }
 }
 
 /**
  * 선택한 권역의 관광지별 날씨.
- * 실시간 모드에서는 관광지마다 자기 격자를 조회하고(같은 격자는 캐시 공유),
+ * 관광지마다 자기 격자를 조회하고(같은 격자는 캐시 공유),
  * 실패한 관광지는 권역 대표 관측값으로 대신 표시합니다(approximate: true). 예외를 던지지 않습니다.
  */
 export async function fetchSpotsWeather(
@@ -482,14 +469,6 @@ export async function fetchSpotsWeather(
 ): Promise<Record<string, DerivedWeather>> {
   const spots = spotsOf(regionId);
   const result: Record<string, DerivedWeather> = {};
-
-  if (snapshot.source === 'simulation') {
-    for (const spot of spots) {
-      const weather = snapshot.spots?.[spot.id];
-      result[spot.id] = weather ?? { ...snapshot.regions[regionId], approximate: true };
-    }
-    return result;
-  }
 
   const settled = await Promise.allSettled(
     spots.map((spot) => {

@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type Hls from 'hls.js';
-import { ExternalLink, VideoOff } from 'lucide-react';
+import { ExternalLink, LoaderCircle, RefreshCw, VideoOff } from 'lucide-react';
 import type { CctvInfo } from '../services/weatherApi';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
 import type { Messages } from '../i18n/messages';
 
-type PlayerError = Exclude<keyof Messages['player'], 'imageAlt' | 'mixedContent'>;
+type PlayerError = Exclude<keyof Messages['player'], 'imageAlt' | 'mixedContent' | 'connecting'>;
+
+/** 영상 서버는 쉬던 카메라의 첫 요청에 10초쯤 뒤 오류를 주고, 다시 부르면 열리는 일이 많아 몇 번 더 붙어 봅니다 */
+const MAX_RETRIES = 3;
+const RETRY_DELAY_MS = 1_000;
 
 type MediaKind = 'hls' | 'video' | 'image';
 
@@ -32,6 +36,9 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { t, place } = useI18n();
   const [error, setError] = useState<PlayerError | null>(null);
+  const [playing, setPlaying] = useState(false);
+  // ‘다시 시도’를 누르면 올라가 처음부터 다시 연결
+  const [attempt, setAttempt] = useState(0);
   const kind = mediaKindOf(cctv);
   const blockedByMixedContent = window.location.protocol === 'https:' && cctv.url.startsWith('http://');
 
@@ -41,8 +48,34 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
     if (!video) return;
     let hls: Hls | null = null;
     let cancelled = false;
+    let retries = 0;
+    let retryTimer: number | undefined;
+    const retry = (reconnect: () => void) => {
+      if (cancelled) return;
+      if (retries >= MAX_RETRIES) {
+        setError('streamFailed');
+        return;
+      }
+      retries += 1;
+      window.clearTimeout(retryTimer);
+      retryTimer = window.setTimeout(reconnect, RETRY_DELAY_MS);
+    };
+    // 한 번 재생되면 다음 끊김 때 다시 처음부터 셉니다
+    const onPlaying = () => {
+      retries = 0;
+    };
+    video.addEventListener('playing', onPlaying);
+    let onNativeError: (() => void) | null = null;
 
     if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      // Safari 기본 재생
+      onNativeError = () =>
+        retry(() => {
+          video.src = cctv.url;
+          video.load();
+          video.play().catch(() => undefined);
+        });
+      video.addEventListener('error', onNativeError);
       video.src = cctv.url;
     } else {
       import('hls.js')
@@ -53,35 +86,31 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
             return;
           }
           hls = new HlsPlayer({ enableWorker: true, lowLatencyMode: true });
-          let recovered = false;
           hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
             if (!data.fatal) return;
-            // 실시간 스트림은 일시적인 끊김이 잦아 한 번은 다시 붙어 봅니다
-            if (!recovered && data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR) {
-              recovered = true;
-              hls?.startLoad();
-              return;
-            }
-            if (!recovered && data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR) {
-              recovered = true;
-              hls?.recoverMediaError();
-              return;
-            }
-            setError('streamFailed');
+            // 재생목록부터 다시 받습니다 (startLoad만으로는 첫 재생목록 실패가 풀리지 않음)
+            if (data.type === HlsPlayer.ErrorTypes.NETWORK_ERROR) retry(() => hls?.loadSource(cctv.url));
+            else if (data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR) retry(() => hls?.recoverMediaError());
+            else setError('streamFailed');
           });
           hls.loadSource(cctv.url);
           hls.attachMedia(video);
         })
-        .catch(() => setError('playerFailed'));
+        .catch(() => {
+          if (!cancelled) setError('playerFailed');
+        });
     }
 
     return () => {
       cancelled = true;
+      window.clearTimeout(retryTimer);
+      video.removeEventListener('playing', onPlaying);
+      if (onNativeError) video.removeEventListener('error', onNativeError);
       hls?.destroy();
       video.removeAttribute('src');
       video.load();
     };
-  }, [cctv.url, kind, blockedByMixedContent]);
+  }, [cctv.url, kind, blockedByMixedContent, attempt]);
 
   const fallbackUrl = cctv.pageUrl ?? cctv.url;
   if (blockedByMixedContent) {
@@ -93,7 +122,14 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
       />
     );
   }
-  if (error) return <PlayerFallback className={className} message={t.player[error]} url={fallbackUrl} />;
+  if (error) {
+    const retryNow = () => {
+      setError(null);
+      setPlaying(false);
+      setAttempt((count) => count + 1);
+    };
+    return <PlayerFallback className={className} message={t.player[error]} url={fallbackUrl} onRetry={retryNow} />;
+  }
 
   if (kind === 'image') {
     return (
@@ -107,26 +143,54 @@ export function LiveCctvPlayer({ cctv, className }: LiveCctvPlayerProps) {
   }
 
   return (
-    <video
-      ref={videoRef}
-      src={kind === 'video' ? cctv.url : undefined}
-      className={cn('bg-black object-cover', className)}
-      muted
-      autoPlay
-      playsInline
-      controls
-      onError={kind === 'video' ? () => setError('videoFailed') : undefined}
-    />
+    <div className={cn('relative', className)}>
+      <video
+        ref={videoRef}
+        src={kind === 'video' ? cctv.url : undefined}
+        className="size-full bg-black object-cover"
+        muted
+        autoPlay
+        playsInline
+        controls={playing}
+        onLoadedMetadata={() => setPlaying(true)}
+        onError={kind === 'video' ? () => setError('videoFailed') : undefined}
+      />
+      {!playing && (
+        <div role="status" className="absolute inset-0 grid place-items-center bg-slate-900 p-6 text-center text-slate-200">
+          <div>
+            <LoaderCircle aria-hidden className="mx-auto size-7 animate-spin text-slate-400" />
+            <p className="mt-3 text-sm font-semibold">{t.player.connecting}</p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-function PlayerFallback({ message, url, className }: { message: string; url: string; className?: string }) {
+interface PlayerFallbackProps {
+  message: string;
+  url: string;
+  className?: string;
+  onRetry?: () => void;
+}
+
+function PlayerFallback({ message, url, className, onRetry }: PlayerFallbackProps) {
   const { t } = useI18n();
   return (
     <div className={cn('grid place-items-center bg-slate-900 p-6 text-center text-slate-200', className)}>
       <div>
         <VideoOff aria-hidden className="mx-auto size-8 text-slate-400" />
         <p className="mt-3 text-sm font-semibold">{message}</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mr-2 mt-3 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-900 transition hover:bg-slate-200"
+          >
+            <RefreshCw aria-hidden className="size-3.5" />
+            {t.common.retry}
+          </button>
+        )}
         <a
           href={url}
           target="_blank"

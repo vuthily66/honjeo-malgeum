@@ -11,7 +11,7 @@ const MAP_GLASS_DAY =
   'bg-linear-to-b from-[#ffffff]/90 to-[#e6f2ff]/65 text-[#1e293b] ring-1 ring-[#ffffff]/90 shadow-[0_6px_16px_-4px_rgba(6,47,79,0.55),inset_0_1px_0_rgba(255,255,255,0.95)]';
 const MAP_GLASS_NIGHT =
   'bg-linear-to-b from-[#1e293b]/90 to-[#0f172a]/75 text-[#f1f5f9] ring-1 ring-[#ffffff]/25 shadow-[0_6px_16px_-4px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.18)]';
-import { formatObservedAt, round1 } from '../lib/format';
+import { round1 } from '../lib/format';
 import { cn } from '../lib/cn';
 import { ROUGH_M, type SunnyRoute } from '../lib/userLocation';
 import { installPlatform } from '../lib/pwa';
@@ -22,6 +22,7 @@ import { useKakaoMaps } from '../lib/kakaoMap';
 import { DirectionsMenu } from './DirectionsMenu';
 import { KakaoRoute } from './KakaoRoute';
 import { REGIONS, SPOT_BY_ID } from '../data/jeju';
+import { DataTimes } from './DataTimes';
 import { WeatherIcon } from './WeatherIcon';
 import { NIGHT_CATEGORY_LIGHT } from '../lib/nightColors';
 import {
@@ -35,7 +36,9 @@ import {
 import { useFormat } from '../i18n/formatters';
 
 interface MapSectionProps {
-  snapshot: WeatherSnapshot;
+  /** 날씨를 받지 못했으면 null */
+  snapshot: WeatherSnapshot | null;
+  now: Date;
   selectedId: RegionId;
   currentId: RegionId;
   recommendedId: RegionId | null;
@@ -55,6 +58,7 @@ interface MapSectionProps {
 
 export function MapSection({
   snapshot,
+  now,
   selectedId,
   currentId,
   recommendedId,
@@ -70,7 +74,7 @@ export function MapSection({
   nightTrip = false,
 }: MapSectionProps) {
   const { t, place } = useI18n();
-  const selectedWeather = snapshot.regions[selectedId];
+  const selectedWeather = snapshot?.regions[selectedId];
   const [zoomed, setZoomed] = useState(false);
   const festivalState = useFestivals();
   const [festivalId, setFestivalId] = useState<string | null>(null);
@@ -108,16 +112,18 @@ export function MapSection({
           </h2>
           <p className="text-sm text-slate-500">{t.map.hint}</p>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-          {t.common.observedAt(formatObservedAt(snapshot.observedAt))}
-        </span>
+        {snapshot ? (
+          <DataTimes snapshot={snapshot} now={now} />
+        ) : (
+          <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-800 ring-1 ring-orange-200">{t.data.none}</span>
+        )}
       </header>
 
       {/* 지도 위 조작 버튼은 잘리지 않게 지도(overflow-hidden) 바깥 틀에 얹습니다 */}
       <div className="@container relative mt-4">
         <div className="overflow-hidden rounded-3xl shadow-[0_10px_30px_-12px_rgba(6,47,79,0.55)] ring-1 ring-[#0d5aa6]/20">
           <WeatherMap
-            regions={snapshot.regions}
+            regions={snapshot?.regions ?? null}
             selectedId={selectedId}
             currentId={currentId}
             recommendedId={recommendedId}
@@ -156,23 +162,29 @@ export function MapSection({
         </div>
       </div>
 
-      <MyLocationPanel location={userLocation} problem={locationProblem} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
+      <MyLocationPanel hasWeather={snapshot !== null} location={userLocation} problem={locationProblem} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
 
       <MapLegend showMe={userLocation !== null} nightTrip={nightTrip} showFestivals={festivalPins.length > 0} />
 
       <div
         className={cn(
           'mt-4 flex flex-col gap-3 rounded-2xl border px-4 py-3 sm:flex-row sm:items-center',
-          TONE_STYLES[selectedWeather.tone].surface,
+          selectedWeather ? TONE_STYLES[selectedWeather.tone].surface : 'border-slate-200 bg-slate-50',
         )}
       >
-        <SelectedSummary name={place.regionName(selectedId)} weather={selectedWeather} night={night} />
+        {selectedWeather ? (
+          <SelectedSummary name={place.regionName(selectedId)} weather={selectedWeather} night={night} />
+        ) : (
+          <p className="min-w-0 flex-1 font-extrabold text-slate-900">
+            {place.regionName(selectedId)} <span className="text-sm font-semibold text-slate-500">{t.data.none}</span>
+          </p>
+        )}
         <button
           type="button"
           onClick={onShowDetail}
           className="inline-flex items-center justify-center gap-1.5 rounded-full bg-sky-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-sky-200 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
         >
-          {t.map.showDetail}
+          {snapshot ? t.map.showDetail : t.detail.viewSpots(place.regionName(selectedId))}
           <ArrowDown aria-hidden className="size-4" />
         </button>
       </div>
@@ -243,9 +255,11 @@ function MyLocationPanel({
   location,
   problem,
   sunnyRoute,
+  hasWeather,
   locating,
   onLocate,
 }: {
+  hasWeather: boolean;
   location: UserLocation | null;
   problem: LocationProblem | null;
   sunnyRoute: SunnyRoute | null;
@@ -313,7 +327,9 @@ function MyLocationPanel({
                   km: round1(sunnyRoute.km),
                   minutes: sunnyRoute.minutes,
                 })
-              : t.map.noSunny}
+              : hasWeather
+                ? t.map.noSunny
+                : t.data.none}
           </p>
           {sunnyRoute?.dark && (
             <p className="mt-0.5 text-xs font-semibold text-indigo-800">
@@ -444,7 +460,7 @@ function FestivalList({
         </div>
       )}
 
-      <p className="mt-2 text-[11px] leading-snug text-slate-500">
+      <p className="mt-2 text-2xs leading-snug text-slate-500">
         {t.festival.source}
         {lang !== 'ko' && !none && <> {t.festival.koreanNames}</>}
       </p>

@@ -150,7 +150,7 @@ export function PhoneShell({ onDesktopView }: { onDesktopView: () => void }) {
                     )}
                   >
                     {item.name}
-                    <span className={cn('text-xs tabular-nums', active ? 'text-slate-300' : 'text-slate-400')}>
+                    <span className={cn('text-xs tabular-nums', active ? 'text-slate-300' : 'text-slate-500')}>
                       {item.w}×{item.h}
                     </span>
                   </button>
@@ -247,7 +247,7 @@ export function PhoneShell({ onDesktopView }: { onDesktopView: () => void }) {
 function ShellSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">{title}</h2>
+      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">{title}</h2>
       {children}
     </section>
   );

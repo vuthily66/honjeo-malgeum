@@ -86,7 +86,7 @@ export function NightEscape({ snapshot, currentId, now, regionId, onSelectRegion
             <p className="shrink-0 text-right text-sm font-bold tabular-nums">
               <WeatherIcon weather={regionWeather} night colored={false} className="ml-auto block size-6 text-[#fde68a]" />
               {round1(regionWeather.temp)}°
-              <span className="block text-[11px] font-medium text-white/80">{t.night.feelsLike(round1(regionWeather.feelsLike))}</span>
+              <span className="block text-2xs font-medium text-white/80">{t.night.feelsLike(round1(regionWeather.feelsLike))}</span>
             </p>
           )}
         </div>
@@ -104,7 +104,7 @@ export function NightEscape({ snapshot, currentId, now, regionId, onSelectRegion
                   onClick={() => onSelectRegion(region.id)}
                   className={cn(
                     'inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fde68a]',
-                    active ? 'bg-white text-[#1e1b4b]' : 'bg-white/10 text-white hover:bg-white/20',
+                    active ? 'bg-[#ffffff] text-[#1e1b4b]' : 'bg-white/10 text-white hover:bg-white/20',
                   )}
                 >
                   {region.id === currentId && <Crosshair aria-hidden className="size-3" />}
@@ -190,11 +190,11 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
           )}
         />
         <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
-          <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ring-1', category.chip)}>
+          <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-bold ring-1', category.chip)}>
             <CategoryIcon aria-hidden className="size-3.5" />
             {t.night.categories[spot.category]}
           </span>
-          <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-bold ring-1', STATUS_STYLES[open.status])}>
+          <span className={cn('rounded-full px-2 py-0.5 text-2xs font-bold ring-1', STATUS_STYLES[open.status])}>
             {openStatusText(open, t)}
           </span>
         </div>
@@ -207,7 +207,7 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
           {place.regionName(spot.regionId)} · <span className="tabular-nums">{hoursText(spot.hours, t)}</span>
         </p>
         <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{spot.note[lang]}</p>
-        <p className="mt-1 text-[11px] font-medium text-slate-400 tabular-nums">
+        <p className="mt-1 text-2xs font-medium text-slate-500 tabular-nums">
           {t.night.coords} {spot.position[0].toFixed(4)}, {spot.position[1].toFixed(4)}
         </p>
       </div>
@@ -247,7 +247,7 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
       {tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
-            <li key={tag} className={cn('rounded-full px-2 py-0.5 text-[11px] font-bold ring-1', TAG_STYLES[tag])}>
+            <li key={tag} className={cn('rounded-full px-2 py-0.5 text-2xs font-bold ring-1', TAG_STYLES[tag])}>
               {t.night.tags[tag]}
             </li>
           ))}

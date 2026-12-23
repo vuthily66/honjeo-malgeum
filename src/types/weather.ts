@@ -29,14 +29,27 @@ export type WeatherCondition = 'clear' | 'partlyCloudy' | 'overcast' | 'rain' | 
 /** 3단계 컬러 톤 — 맑음(amber) / 구름·흐림(slate) / 비·강풍(blue) */
 export type WeatherTone = 'sunny' | 'cloudy' | 'rainy';
 
-export type DataSource = 'kma' | 'simulation';
+/** 날씨 출처 — 기상청 실측만 씁니다 (예시·시뮬레이션 날씨는 없앴어요) */
+export type DataSource = 'kma';
+
+/** 단기예보의 한 시간치 */
+export interface HourForecast {
+  /** YYYYMMDD (KST) */
+  date: string;
+  hour: number;
+  temp: number | null;
+  sky: SkyState | null;
+  precipType: PrecipType;
+  pop: number;
+  windSpeed: number;
+}
 
 export interface KmaGrid {
   nx: number;
   ny: number;
 }
 
-/** 기상청 API 또는 시뮬레이션에서 받은 원본 관측값 */
+/** 기상청 API에서 받은 원본 관측값 */
 export interface WeatherReading {
   /** T1H 기온(°C) */
   temp: number;
@@ -56,6 +69,8 @@ export interface WeatherReading {
   skyEstimated: boolean;
   /** POP 강수확률(%) — 단기예보로 보강, 없으면 null */
   pop: number | null;
+  /** 앞으로 약 12시간의 시간별 단기예보 (받지 못했으면 없음) */
+  hourly?: HourForecast[];
   /** 관측 기준 시각(ISO 8601) */
   observedAt: string;
   source: DataSource;
@@ -104,24 +119,22 @@ export interface SpotAssessment {
   pop: number;
 }
 
-export type DataMode = 'live' | 'scenarioA' | 'scenarioB';
-export type ScenarioId = 'A' | 'B';
-
 export interface WeatherSnapshot {
-  /** 사용자가 고른 모드 */
-  mode: DataMode;
-  /** 실제로 화면에 쓰인 데이터 출처 */
+  /** 데이터 출처 (기상청 실측) */
   source: DataSource;
-  /** 시뮬레이션일 때 사용한 시나리오 */
-  scenario: ScenarioId | null;
   regions: Record<RegionId, DerivedWeather>;
-  /** 시뮬레이션은 전 관광지 값을 함께 생성하고, 실시간은 권역을 고를 때 지연 로딩합니다 */
+  /** 관광지별 날씨는 권역을 고를 때 따로 불러옵니다 */
   spots: Record<string, DerivedWeather> | null;
-  /** 관측 기준(정시) */
+  /** 관측 기준(정시). 권역마다 다르면 가장 오래된 시각 */
   observedAt: string;
+  /** 앱이 날씨를 받아 온 시각 */
   fetchedAt: string;
-  /** 실시간 → 시뮬레이션으로 폴백한 사유 (원문) */
-  fallbackReason?: string;
-  /** 폴백 사유 코드 — 화면 언어로 안내할 때 씁니다 */
-  fallbackCode?: string;
 }
+
+/** 기상청 날씨를 불러오지 못한 이유 — code는 화면 언어로 안내할 때, reason은 원문 */
+export interface WeatherLoadError {
+  code: string;
+  reason: string;
+}
+
+export type WeatherResult = { ok: true; snapshot: WeatherSnapshot } | { ok: false; error: WeatherLoadError };

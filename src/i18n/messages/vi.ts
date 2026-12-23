@@ -22,8 +22,8 @@ export const vi: Messages = {
     refresh: 'Làm mới',
     current: 'Hiện tại',
     minutes: (n: number) => `${n} phút`,
-    aboutMinutes: (n: number) => `khoảng ${n} phút`,
-    byCar: (n: number) => `khoảng ${n} phút lái xe`,
+    aboutMinutes: (n: number) => `ước tính ${n} phút`,
+    byCar: (n: number) => `khoảng ${n} phút lái xe (ước tính)`,
     arriveAt: (time: string) => `đến lúc ${time}`,
     places: (n: number) => `${n} điểm`,
     observedAt: (time: string) => `Quan trắc lúc ${time}`,
@@ -104,36 +104,15 @@ export const vi: Messages = {
     afterDark: () => 'Trời đã tối, có thể đã đóng cửa hoặc thiếu sáng',
   },
 
-  scenario: {
-    A: {
-      tagline: 'TP Jeju mưa · Seogwipo nắng',
-      description:
-        'Gió mùa Tây Bắc dồn mây mưa vào sườn bắc Hallasan, còn phía nam bên kia núi thì quang đãng – kiểu “Bắc núi mưa · Nam núi nắng”',
-    },
-    B: {
-      tagline: 'Phía Đông mưa · Phía Tây nắng',
-      description:
-        'Gió đông từ vùng áp thấp đi qua phía nam gây mưa ở bờ biển phía đông, còn phía tây Hallasan nằm trong vùng khuất mưa nên trời nắng',
-    },
-  },
-
   header: {
-    modeGroup: 'Chế độ dữ liệu · Thử kịch bản',
-    live: 'Trực tiếp',
-    liveCaption: 'API KMA',
-    scenario: (id: string) => `Kịch bản ${id}`,
-    liveDisabled: 'Thêm KMA_API_KEY vào file .env để dùng chế độ trực tiếp',
     trustLiveTitle: 'Đối chiếu thời tiết bằng số liệu quan trắc tức thời của KMA và CCTV ven biển·đường bộ',
-    trustSimTitle: 'Ở chế độ trực tiếp, thời tiết được đối chiếu bằng số liệu quan trắc tức thời của KMA và CCTV ven biển·đường bộ',
     trustShort: 'Số liệu KMA + CCTV ven biển·đường bộ',
     trustLong: 'Kết nối API quan trắc tức thời KMA + xác minh bằng CCTV trực tiếp ven biển·đường bộ Jeju',
     nowTime: 'Giờ hiện tại',
     autoRefresh: (time: string) => `Quan trắc lúc ${time} · Tự cập nhật mỗi 10 phút`,
     connecting: 'Đang kết nối dữ liệu trực tiếp…',
     liveOn: 'Đang cập nhật trực tiếp',
-    apiFallback: 'Chưa kết nối API → Mô phỏng',
-    simTitle: 'Dữ liệu giả lập để thử ngay mà không cần API key. Không phải số liệu quan trắc thực.',
-    simPill: (id: string) => `Dữ liệu mô phỏng · Kịch bản ${id}`,
+    apiFallback: 'Chưa kết nối thời tiết',
   },
 
   hero: {
@@ -166,14 +145,11 @@ export const vi: Messages = {
     shelter: 'Điểm trốn mưa',
     islandNow: 'Toàn đảo lúc này',
     overviewTitle: 'Thời tiết từng vùng',
-    altStay: 'Nơi nắng khác gần đây',
-    altDry: 'Lựa chọn khác',
-    altEscape: 'Nơi nắng khác',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 Bạn đang ở ${p.here} → nơi nắng gần nhất: ${p.dest} (khoảng ${p.minutes} phút lái xe)`,
+      `📍 Bạn đang ở ${p.here} → gợi ý tổng hợp: ${p.dest} (khoảng ${p.minutes} phút lái xe, ước tính)`,
     toastLocatedSunny: (here: string) => `📍 Bạn đang ở ${here} · ở đây đang nắng ☀️`,
     locating: 'Đang xác định vị trí…',
     regionsTitle: 'Thời tiết trực tiếp theo vùng',
@@ -232,7 +208,7 @@ export const vi: Messages = {
     legendMe: 'Vị trí của bạn',
     legendMyRoute: 'Đường tới nơi nắng',
     nearestTitle: 'Nơi nắng gần bạn nhất',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} km · khoảng ${p.minutes} phút lái xe`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} km · khoảng ${p.minutes} phút lái xe (ước tính)`,
     noSunny: 'Hiện chưa có điểm du lịch nào nắng trên toàn đảo',
     idle: 'Bật vị trí để thấy chấm đỏ và đường tới nơi nắng gần nhất trên bản đồ',
     retry: 'Kiểm tra lại',
@@ -254,7 +230,6 @@ export const vi: Messages = {
     eyebrow: 'Thời tiết từng điểm tham quan',
     grid: (nx: number, ny: number) => `Lưới KMA nx ${nx} · ny ${ny}`,
     sourceKma: 'KMA trực tiếp',
-    sourceSim: 'Mô phỏng',
     categoryGroup: 'Lọc theo loại',
     sortSuitability: 'Theo mức phù hợp',
     loading: 'Đang tải thời tiết các điểm tham quan',
@@ -304,12 +279,11 @@ export const vi: Messages = {
 
   cctv: {
     eyebrow: 'Kiểm tra bầu trời qua CCTV',
+    weatherFor: (name: string) => `Thời tiết tại: ${name}`,
     loadingIts: 'Đang tìm CCTV đường bộ gần đó…',
     camGroup: 'Chọn camera',
-    simBadge: 'Hình mô phỏng · Không phải video thật',
     readingsTitle: 'Số liệu KMA',
     readingsLive: 'Quan trắc tức thời',
-    readingsSim: 'Mô phỏng',
     labels: {
       temp: 'Nhiệt độ T1H',
       feels: 'Cảm giác',
@@ -327,7 +301,6 @@ export const vi: Messages = {
     crossKma: 'Số liệu KMA:',
     crossCctv: 'Hình CCTV:',
     crossCctvLive: 'Tự kiểm tra bầu trời, mặt đường và sóng biển trên video CCTV thật',
-    crossCctvSim: 'Hình mô phỏng được vẽ từ số liệu',
     verdict: 'Kết luận:',
     hints: [
       '☀️ Trời sáng, bóng đổ rõ → Nắng',
@@ -338,7 +311,6 @@ export const vi: Messages = {
     liveDistance: (km: string) => `Cách điểm tham quan khoảng ${km}km`,
     liveNote:
       'Đây là camera giám sát nên có thể không quay đúng điểm tham quan. Hãy dùng để xem bầu trời, biển và mặt đường xung quanh.',
-    simNote: 'Hình mô phỏng vẽ từ số liệu KMA. Chạm vào tab có chấm đỏ phía trước để xem video CCTV thật.',
     itsError: (message: string) => `Không tải được CCTV đường bộ ITS (${message})`,
     providerJeju: (kind: string) => `Trụ sở Phòng chống Thiên tai Jeju · ${kind}`,
     providerIts: 'CCTV đường bộ – Trung tâm Thông tin Giao thông Quốc gia',
@@ -352,16 +324,6 @@ export const vi: Messages = {
     linkBangjae: 'CCTV Phòng chống Thiên tai Jeju',
     linkIts: 'Trung tâm Thông tin Giao thông Quốc gia',
     linkJejuIts: 'Trung tâm Thông tin Giao thông Jeju',
-    sim: {
-      toward: (title: string) => `Hướng ${title}`,
-      entryRoad: (region: string) => `Đường vào ${region}`,
-      coast: (region: string) => `Bờ biển ${region}`,
-      town: (region: string) => `Phố ${region}`,
-      ridge: 'Sườn núi',
-      forest: 'Lối vào đường rừng',
-      road: (region: string) => `Đường ${region}`,
-      sceneAria: 'Hình CCTV mô phỏng',
-    },
   },
 
   player: {
@@ -371,14 +333,60 @@ export const vi: Messages = {
     mixedContent: 'CCTV này dùng địa chỉ http nên không phát được trong trang bảo mật (https)',
     imageFailed: 'Không tải được ảnh CCTV',
     videoFailed: 'Không tải được video CCTV',
+    connecting: 'Đang kết nối camera. Có thể mất hơn 10 giây',
     imageAlt: (name: string) => `Hình CCTV ${name}`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: 'Ba gợi ý',
+    overall: 'Gợi ý tổng hợp',
+    best: 'Thời tiết đẹp nhất lúc này',
+    nearest: 'Nơi gần nhất có thể đi',
+    here: 'Nơi bạn đang ở',
+    basis: 'Gợi ý tổng hợp tính cả dự báo lúc đến nơi và thời gian đi. Thời gian đi là ước tính.',
+    noneClear: 'Hiện không có khu vực nào trời quang.',
+    noneVisitable: 'Khi bạn đến nơi, khu vực nào cũng có dự báo mưa hoặc gió mạnh 🌧️ Nên chọn các điểm trong nhà.',
+    now: (p: { cond: string; temp: number }) => `Hiện tại ${p.cond}, ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `Đến lúc ${p.time} (ước tính) · dự báo ${p.cond}, ${p.temp}°C${p.pop === null ? '' : ` · khả năng mưa ${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}Tính cả thời tiết lúc đến nơi thì {dest}, cách khoảng {minutes} lái xe, tốt hơn. Hiện tại {cond} ({temp}) {emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — Tính cả thời gian đi và thời tiết lúc đến nơi thì ở lại đây là tốt nhất.',
+    reasons: {
+      clearNow: 'Trời đang quang đãng',
+      clearestNow: 'Trời không quang nhưng thời tiết tốt nhất lúc này',
+      clearAtArrival: 'Dự báo trời quang khi bạn đến',
+      dryAtArrival: 'Không có dự báo mưa hay gió mạnh khi bạn đến',
+      dryLater: 'Không có dự báo mưa trong 3 giờ tiếp theo',
+      closest: 'Gần nhất trong các nơi không mưa, không gió mạnh',
+      hereOk: 'Hiện không mưa, không gió mạnh',
+      cold: 'Trời lạnh, hãy mặc ấm',
+      noForecast: 'Không nhận được dự báo nên chỉ dựa vào thời tiết hiện tại',
+      badAtArrival: 'Có dự báo mưa hoặc gió mạnh lúc bạn đến',
+      calm: (wind: number) => `Gió nhẹ (${wind}m/s)`,
+      breezy: (wind: number) => `Hơi có gió (${wind}m/s)`,
+      rainLater: (p: { hour: number; kind: string }) => `Dự báo có ${p.kind.toLowerCase()} vào khoảng ${p.hour} giờ`,
+      popLater: (pop: number) => `Sau đó khả năng mưa lên tới ${pop}%`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `Quan trắc ${p.observed} · cập nhật ${p.fetched}`,
+    stale: 'Thời tiết đã cũ',
+    staleHint: 'Đây không phải thời tiết mới nhất. Vui lòng làm mới.',
+    none: 'Không có dữ liệu thời tiết',
+    spotsOnly: 'Chưa tải được thời tiết nên chỉ hiển thị điểm du lịch, chưa có đánh giá phù hợp.',
+    chatUnavailable: 'Hiện mình chưa tải được thời tiết nên không thể trả lời. Bạn vẫn xem được CCTV, ví dụ: “Cho xem CCTV Jungmun”.',
+  },
   status: {
-    fallbackTitle: 'Không tải được dữ liệu trực tiếp, đã chuyển sang mô phỏng (Kịch bản A).',
+    fallbackTitle: 'Không tải được thời tiết mới nhất, đang hiển thị bản cập nhật gần nhất.',
     reason: (reason: string) => `Lý do: ${reason}`,
     loadingTitle: 'Đang tải dữ liệu trực tiếp từ KMA…',
-    loadingHint: 'Nếu không có phản hồi, ứng dụng sẽ tự chuyển sang dữ liệu mô phỏng',
+    loadingHint: 'Vui lòng chờ trong giây lát',
+    unavailableTitle: 'Hiện chưa tải được thời tiết',
+    unavailableHint: 'Ứng dụng chỉ hiển thị thời tiết thực từ Cục Khí tượng Hàn Quốc. Vui lòng thử lại sau ít phút.',
   },
 
   apiErrors: {
@@ -405,7 +413,6 @@ export const vi: Messages = {
     terms: 'Điều khoản sử dụng (EN)',
     usageTitle: 'Lưu ý',
     usage: [
-      'Số liệu ở chế độ mô phỏng không phải quan trắc thực.',
       'Thời gian di chuyển là thời gian lái xe trung bình giữa các điểm đại diện của vùng.',
       'Thời tiết vùng núi·ven biển thay đổi nhanh, hãy kiểm tra lại qua CCTV trước khi đi.',
     ],
@@ -449,8 +456,8 @@ export const vi: Messages = {
     points: {
       rainIndoor: 'Trời mưa nhưng có mái che nên vẫn tham quan thoải mái',
       rainOutdoor: 'Trời đang mưa — hãy mang ô hoặc kết hợp với điểm trong nhà gần đó',
-      windStrong: (wind: number) => `Gió mạnh (${wind} m/s) — cẩn thận ở ven biển và vùng cao`,
-      calmOutdoor: (wind: number) => `Gió đang nhẹ (${wind} m/s) — rất hợp để dạo ngoài trời`,
+      windStrong: (wind: number) => `Gió mạnh (${wind}m/s) — cẩn thận ở ven biển và vùng cao`,
+      calmOutdoor: (wind: number) => `Gió đang nhẹ (${wind}m/s) — rất hợp để dạo ngoài trời`,
       cold: (feels: number) => `Cảm giác như ${feels}° — nhớ mang áo ấm`,
       clearStars: 'Trời quang — đêm nay rất hợp để ngắm sao',
       mild: 'Thời tiết đang ổn — chúc bạn đi chơi vui',
@@ -608,10 +615,6 @@ export const vi: Messages = {
 
   /** Độ chính xác thời tiết: cảnh báo thời tiết ví dụ · báo nhanh bầu trời */
   accuracy: {
-    simTitle: 'Đây là thời tiết ví dụ, không phải thời tiết thật',
-    simNoKey: 'Chưa kết nối thời tiết trực tiếp của Cục Khí tượng Hàn Quốc nên ứng dụng đang hiển thị thời tiết ví dụ (mô phỏng). Gợi ý có thể khác bầu trời thật — hãy kiểm tra trước khi đi.',
-    simChosen: 'Bạn đã chọn thời tiết theo kịch bản (ví dụ). Có thể khác thời tiết thật.',
-    goLive: 'Xem thời tiết trực tiếp',
     ask: (region: string) => `Bầu trời ở ${region} có khác với ứng dụng không?`,
     askHint: 'Chạm để báo — gợi ý sẽ cập nhật ngay trong 1 giờ',
     appShows: (condition: string) => `Ứng dụng: ${condition}`,
@@ -757,23 +760,17 @@ export const vi: Messages = {
     },
     greeting:
       '“Honjeo opseoye!” — tiếng địa phương Jeju nghĩa là “chào mừng”! Honjeo Malgeum sẽ cho bạn biết ngay nơi nào ở Jeju đang nắng ☀️ Hãy hỏi về thời tiết, gió, CCTV hay chỗ chơi tối nay bằng chữ hoặc giọng nói.',
-    simNote: '(Theo dữ liệu mô phỏng)',
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `Nơi nắng nhất lúc này là ${p.name} ☀️ ${p.cond}, ${p.temp}°C, gió ${p.wind}m/s.${
-          p.minutes ? ` Cách ${p.from} khoảng ${p.minutes} phút lái xe.` : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `Nơi bạn đang ở (${p.name}) đã đẹp trời rồi: ${p.cond}, ${p.temp}°C ☀️ Hãy tham quan các điểm gần nhất!`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `Hiện không có nơi nào nắng. Nơi thời tiết khá nhất là ${p.name} (${p.cond}, ${p.temp}°C).`,
-      allRainy: 'Toàn đảo đang có mưa hoặc gió mạnh 🌧️ Nên đến các điểm trong nhà.',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}: ${p.cond}, ${p.temp}°C (cảm giác ${p.feels}°C), gió ${p.wind}m/s, ${p.precip}.`,
       regionGood: 'Thời tiết đẹp để đi chơi 👍',
       regionCaution: 'Có gió, nhớ mang áo gió nhé.',
       regionCautionWet: 'Trời mưa hoặc có thể mưa, nhớ mang ô nhé.',
       regionAvoid: 'Nên tránh ngoài trời, ưu tiên các điểm trong nhà.',
+      regionCold: 'Trời lạnh, nhớ mặc ấm. Đường núi và lối đi bộ có thể đóng băng 🧊',
+      hikeNote: 'Ứng dụng không biết đường leo núi có bị đóng hay không. Hãy xem thông báo chính thức, chẳng hạn của Vườn quốc gia Hallasan, trước khi đi.',
+      ferryNote: 'Ứng dụng không biết tàu phà có chạy hay không. Hãy hỏi bến tàu hoặc hãng tàu trước khi đi.',
+      indoorPicks: (list: string) => `Các điểm có khu vực trong nhà: ${list}. Một số nơi có cả khu ngoài trời, nhớ mặc phù hợp.`,
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `Bãi biển gió mạnh nhất là ${p.spot}: ${p.wind}m/s (${p.verdict}).`,
       coastCalm: (p: { spot: string; wind: number }) => `Bãi biển lặng gió nhất là ${p.spot} (${p.wind}m/s).`,

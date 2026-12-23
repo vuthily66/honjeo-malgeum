@@ -27,7 +27,7 @@ export interface BookTarget {
 export interface CouponContext {
   target: Pick<BookTarget, 'kind' | 'regionId' | 'indoor' | 'weather'>;
   currentId: RegionId;
-  currentWeather: DerivedWeather;
+  currentWeather: DerivedWeather | null;
   /** 커뮤니티 맑음 포인트로 교환한 쿠폰이 남아 있는지 */
   hasPointsVoucher?: boolean;
 }
@@ -38,7 +38,7 @@ const wet = (weather: DerivedWeather) => weather.precipType !== 'none';
 export function eligibleCoupons({ target, currentId, currentWeather, hasPointsVoucher = false }: CouponContext): CouponId[] {
   const result: CouponId[] = [];
   // ☀️ 비 오는 권역(내 위치)에서 비 안 오는 다른 권역 관광지로 피할 때
-  if (wet(currentWeather) && !wet(target.weather) && target.regionId !== currentId) result.push('escape');
+  if (currentWeather && wet(currentWeather) && !wet(target.weather) && target.regionId !== currentId) result.push('escape');
   // ☔ 관광지에 비가 올 때 실내 관광지
   if (wet(target.weather) && target.indoor) result.push('rainIndoor');
   // 🌙 밤 여행 모드 관광지

@@ -22,8 +22,8 @@ export const zh: Messages = {
     refresh: '刷新',
     current: '当前',
     minutes: (n: number) => `${n}分钟`,
-    aboutMinutes: (n: number) => `约${n}分钟`,
-    byCar: (n: number) => `开车约${n}分钟`,
+    aboutMinutes: (n: number) => `估算${n}分钟`,
+    byCar: (n: number) => `开车约${n}分钟（估算）`,
     arriveAt: (time: string) => `${time}到达`,
     places: (n: number) => `${n}处`,
     observedAt: (time: string) => `${time}观测`,
@@ -85,34 +85,15 @@ export const zh: Messages = {
     afterDark: () => '天已黑，可能已关门或照明不足',
   },
 
-  scenario: {
-    A: {
-      tagline: '济州市下雨 · 西归浦晴',
-      description: '西北季风在汉拿山北侧堆积雨云，而山南侧放晴，即“山北雨 · 山南晴”的天气模式',
-    },
-    B: {
-      tagline: '东部下雨 · 西部晴',
-      description: '经过南方的低气压带来东风，在东部海岸降雨，而汉拿山西侧处于雨影区，天气晴朗',
-    },
-  },
-
   header: {
-    modeGroup: '数据模式 · 情景测试',
-    live: '实时',
-    liveCaption: '韩国气象厅 API',
-    scenario: (id: string) => `情景 ${id}`,
-    liveDisabled: '在 .env 文件中填入 KMA_API_KEY 即可使用实时模式',
     trustLiveTitle: '结合气象厅超短期实况数据与海岸·道路 CCTV 画面交叉核实天气',
-    trustSimTitle: '实时模式下，结合气象厅超短期实况数据与海岸·道路 CCTV 画面交叉核实天气',
     trustShort: '气象厅实况 + 海岸·道路 CCTV 核实',
     trustLong: '已接入气象厅超短期实况 API + 济州主要海岸·道路实时 CCTV 核实',
     nowTime: '当前时间',
     autoRefresh: (time: string) => `${time}观测 · 每10分钟自动更新`,
     connecting: '正在连接实时数据…',
     liveOn: '实时数据已连接',
-    apiFallback: 'API 未连接 → 模拟数据',
-    simTitle: '无需 API 密钥即可测试的模拟数据，并非真实观测值。',
-    simPill: (id: string) => `模拟数据 · 情景 ${id}`,
+    apiFallback: '天气未连接',
   },
 
   hero: {
@@ -139,14 +120,11 @@ export const zh: Messages = {
     shelter: '推荐避难所',
     islandNow: '全岛实况',
     overviewTitle: '各区域实时天气',
-    altStay: '附近其他晴天去处',
-    altDry: '其他备选',
-    altEscape: '其他晴天去处',
   },
 
   dashboard: {
     toastLocatedPlan: (p: { here: string; dest: string; minutes: number }) =>
-      `📍 您在${p.here} → 最近的晴天地点：${p.dest}（开车约${p.minutes}分钟）`,
+      `📍 您在${p.here} → 综合推荐：${p.dest}（开车约${p.minutes}分钟，估算）`,
     toastLocatedSunny: (here: string) => `📍 您在${here} · 这里已经是晴天 ☀️`,
     locating: '正在定位…',
     regionsTitle: '各区域实时天气',
@@ -205,7 +183,7 @@ export const zh: Messages = {
     legendMe: '我的位置',
     legendMyRoute: '前往晴天的路线',
     nearestTitle: '离你最近的晴天地点',
-    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} 公里 · 驾车约 ${p.minutes} 分钟`,
+    nearestLine: (p: { spot: string; km: number; minutes: number }) => `☀️ ${p.spot} · ${p.km} 公里 · 驾车约 ${p.minutes} 分钟 (估算)`,
     noSunny: '目前全岛没有晴天的景点',
     idle: '开启定位后，地图上会显示红点和前往最近晴天地点的路线',
     retry: '重新检查',
@@ -227,7 +205,6 @@ export const zh: Messages = {
     eyebrow: '各景点详细天气',
     grid: (nx: number, ny: number) => `气象厅网格 nx ${nx} · ny ${ny}`,
     sourceKma: '气象厅实时',
-    sourceSim: '模拟数据',
     categoryGroup: '类别筛选',
     sortSuitability: '按适宜度排序',
     loading: '正在加载各景点天气',
@@ -271,12 +248,11 @@ export const zh: Messages = {
 
   cctv: {
     eyebrow: '实时 CCTV 天空核实',
+    weatherFor: (name: string) => `天气参考地点：${name}`,
     loadingIts: '正在查找附近的道路 CCTV…',
     camGroup: '选择摄像头',
-    simBadge: '模拟画面 · 非真实影像',
     readingsTitle: '气象厅数据',
     readingsLive: '超短期实况',
-    readingsSim: '模拟数据',
     labels: {
       temp: '气温 T1H',
       feels: '体感温度',
@@ -294,7 +270,6 @@ export const zh: Messages = {
     crossKma: '气象厅数据：',
     crossCctv: 'CCTV 画面：',
     crossCctvLive: '请在真实 CCTV 画面中亲自查看天空、路面和海浪',
-    crossCctvSim: '这是根据数据绘制的模拟画面',
     verdict: '判断：',
     hints: [
       '☀️ 天空明亮、影子清晰 → 晴',
@@ -304,7 +279,6 @@ export const zh: Messages = {
     liveTag: '真实影像',
     liveDistance: (km: string) => `距景点约 ${km}km`,
     liveNote: '这是监控摄像头，画面可能不是景点正前方。请用来查看周边的天空和海面、路面状况。',
-    simNote: '这是根据气象厅数据绘制的模拟画面。点击前面带红点的标签即可观看真实 CCTV 影像。',
     itsError: (message: string) => `无法加载 ITS 道路 CCTV（${message}）`,
     providerJeju: (kind: string) => `济州灾难安全对策本部 · ${kind}`,
     providerIts: '国家交通信息中心 道路 CCTV',
@@ -317,16 +291,6 @@ export const zh: Messages = {
     linkBangjae: '济州灾难安全对策本部 CCTV',
     linkIts: '国家交通信息中心',
     linkJejuIts: '济州交通信息中心',
-    sim: {
-      toward: (title: string) => `${title}方向`,
-      entryRoad: (region: string) => `${region}进入道路`,
-      coast: (region: string) => `${region}海岸`,
-      town: (region: string) => `${region}市区`,
-      ridge: '山间山脊',
-      forest: '森林步道入口',
-      road: (region: string) => `${region}道路`,
-      sceneAria: '模拟 CCTV 画面',
-    },
   },
 
   player: {
@@ -336,14 +300,60 @@ export const zh: Messages = {
     mixedContent: '此 CCTV 为 http 地址，无法在安全（https）页面中直接播放',
     imageFailed: '无法加载 CCTV 图像',
     videoFailed: '无法加载 CCTV 视频',
+    connecting: '正在连接摄像头，可能需要 10 秒以上',
     imageAlt: (name: string) => `${name} CCTV 画面`,
   },
 
+  /** 추천 3가지 (홈과 AI 가이드가 함께 씀) */
+  rec: {
+    title: '三种推荐',
+    overall: '综合推荐',
+    best: '目前天气最好的地方',
+    nearest: '最近的可游览地区',
+    here: '您所在的地方',
+    basis: '综合推荐还会考虑到达时的预报和车程。车程为估算值。',
+    noneClear: '目前没有晴天的区域。',
+    noneVisitable: '现在出发，到达时各区域都预报有雨或大风 🌧️ 建议以室内景点为主。',
+    now: (p: { cond: string; temp: number }) => `现在${p.cond} ${p.temp}°C`,
+    arrival: (p: { time: string; cond: string; temp: number; pop: number | null }) =>
+      `${p.time}到达（估算）· 预报${p.cond} ${p.temp}°C${p.pop === null ? '' : ` · 降水概率${p.pop}%`}`,
+    /** 자리표시자: {current} {arrow} {minutes} {dest} {cond} {temp} {emoji} */
+    better: '{current}{arrow}考虑到达时的天气，开车约{minutes}的{dest}更合适。现在{cond}（{temp}）{emoji}',
+    /** 자리표시자: {current} */
+    hereBest: '{current} — 考虑车程和到达时的天气，目前留在这里最合适。',
+    reasons: {
+      clearNow: '现在天空晴朗',
+      clearestNow: '虽然不是晴天，但目前天气最好',
+      clearAtArrival: '预报到达时为晴天',
+      dryAtArrival: '预报到达时无雨、无大风',
+      dryLater: '随后3小时没有降雨预报',
+      closest: '无雨、无大风的地区中最近',
+      hereOk: '现在无雨、无大风',
+      cold: '天气寒冷，请注意保暖',
+      noForecast: '未能获取预报，仅根据当前天气选择',
+      badAtArrival: '预报到达时有雨或大风',
+      calm: (wind: number) => `风较小（${wind}m/s）`,
+      breezy: (wind: number) => `有点风（${wind}m/s）`,
+      rainLater: (p: { hour: number; kind: string }) => `预报${p.hour}点左右有${p.kind}`,
+      popLater: (pop: number) => `之后降水概率升至${pop}%`,
+    },
+  },
+  /** 날씨 데이터의 시각과 상태 */
+  data: {
+    times: (p: { observed: string; fetched: string }) => `观测 ${p.observed} · 更新 ${p.fetched}`,
+    stale: '天气数据已过时',
+    staleHint: '这不是最新天气，请刷新。',
+    none: '暂无天气数据',
+    spotsOnly: '未能加载天气，因此只显示景点，不显示适合度。',
+    chatUnavailable: '目前无法加载天气，暂时不能回答。您仍可查看CCTV，例如：“打开中文CCTV”。',
+  },
   status: {
-    fallbackTitle: '无法加载实时数据，已切换为模拟数据（情景 A）。',
+    fallbackTitle: '无法加载最新天气，正在显示最后一次收到的天气。',
     reason: (reason: string) => `原因：${reason}`,
     loadingTitle: '正在加载气象厅实时数据…',
-    loadingHint: '如无响应，将自动切换为模拟数据',
+    loadingHint: '请稍候',
+    unavailableTitle: '暂时无法加载天气',
+    unavailableHint: '我们只显示韩国气象厅的真实天气。请稍后再试。',
   },
 
   apiErrors: {
@@ -370,7 +380,6 @@ export const zh: Messages = {
     terms: '使用条款（英文）',
     usageTitle: '使用说明',
     usage: [
-      '模拟模式中的数据并非真实观测值。',
       '行车时间为各区域代表地点之间的平均驾车时间。',
       '山区和海岸天气变化快，出发前请再用 CCTV 确认一下。',
     ],
@@ -573,10 +582,6 @@ export const zh: Messages = {
 
   /** 天气准确度：示例天气提醒 · 快速报告天空 */
   accuracy: {
-    simTitle: '现在显示的是示例天气，不是实际天气',
-    simNoKey: '尚未连接韩国气象厅的实时天气，因此应用正在显示预设的示例（模拟）天气。推荐可能与实际天空不符，出发前请务必确认。',
-    simChosen: '这是你选择的情景（示例）天气，可能与实际天气不同。',
-    goLive: '查看实时天气',
     ask: (region: string) => `${region}的天空和应用显示的不一样吗？`,
     askHint: '点一下告诉我们，1 小时内推荐会立即调整',
     appShows: (condition: string) => `应用：${condition}`,
@@ -722,23 +727,17 @@ export const zh: Messages = {
     },
     greeting:
       '“혼저옵서예！”这是济州方言的“欢迎光临”😊 혼저맑음马上告诉你现在济州哪里是晴天 ☀️ 各地区天气、风力、CCTV和今晚去处，都可以用文字或语音问我。',
-    simNote: '（基于模拟数据）',
     answers: {
-      sunniest: (p: { name: string; cond: string; temp: number; wind: number; minutes: number | null; from: string }) =>
-        `现在最晴朗的地方是${p.name} ☀️ ${p.cond}，${p.temp}°C，风 ${p.wind}m/s。${
-          p.minutes ? `从${p.from}开车约${p.minutes}分钟。` : ''
-        }`,
-      stayHere: (p: { name: string; cond: string; temp: number }) =>
-        `您所在的${p.name}已经是${p.cond}（${p.temp}°C）了 ☀️ 先逛逛附近的景点吧！`,
-      noSunny: (p: { name: string; cond: string; temp: number }) =>
-        `现在没有晴天的地方。天气相对较好的是${p.name}（${p.cond}，${p.temp}°C）。`,
-      allRainy: '现在全岛都有雨或大风 🌧️ 推荐去室内景点。',
       regionWeather: (p: { name: string; cond: string; temp: number; feels: number; wind: number; precip: string }) =>
         `${p.name}：${p.cond}，${p.temp}°C（体感 ${p.feels}°C），风 ${p.wind}m/s，${p.precip}。`,
       regionGood: '很适合出游的天气 👍',
       regionCaution: '有风，记得带件防风外套。',
       regionCautionWet: '正在下雨或可能下雨，请带好雨伞。',
       regionAvoid: '建议避开户外景点，以室内为主。',
+      regionCold: '天气寒冷，请穿暖和些。山区道路和步道可能结冰 🧊',
+      hikeNote: '本应用无法得知步道是否封闭。出发前请务必查看汉拿山国立公园等官方通知。',
+      ferryNote: '本应用无法得知船班是否运行。出发前请向码头或船运公司确认。',
+      indoorPicks: (list: string) => `有室内空间的景点：${list}。部分景点也有户外区域，请注意着装。`,
       coastWind: (p: { spot: string; wind: number; verdict: string }) =>
         `海滩中风最大的是${p.spot}，风速 ${p.wind}m/s（${p.verdict}）。`,
       coastCalm: (p: { spot: string; wind: number }) => `风最小的海滩是${p.spot}（${p.wind}m/s）。`,
