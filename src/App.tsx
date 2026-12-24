@@ -33,6 +33,9 @@ export default function App({ onPhoneView }: { onPhoneView?: () => void }) {
   useEffect(() => setStartRegion(null), []);
   // Dashboard가 새로 그려져도 GPS 추적·테스트 위치는 그대로 유지
   const userLocation = useUserLocation();
+  // 앱을 열면 내 위치의 제주 권역 날씨를 보여 줌. 거절·제주 밖·부정확하면 조용히 그대로 둠
+  const { locate } = userLocation;
+  useEffect(() => void locate(), [locate]);
   // ☀️ 낮 여행 / 🌙 밤 여행 (저녁 18~05시에는 밤 여행을 제안)
   const trip = useTripMode();
   useEffect(() => postToConsole({ type: 'theme', night: trip.mode === 'night' }), [trip.mode]);
