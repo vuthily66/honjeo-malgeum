@@ -110,7 +110,7 @@ export async function refreshFeed() {
 }
 
 /** DB 함수 호출. 실패하면 오류 코드(COOLDOWN 등)를 message로 던집니다 */
-async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {
+export async function callDb<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await (await client()).rpc(name, args);
   if (error) throw new Error(error.message);
   return data as T;
@@ -144,7 +144,8 @@ function setProgress(next: LoginProgress) {
   }
   listeners.forEach((listener) => listener());
 }
-window.addEventListener('storage', (event) => {
+// 테스트(Node)에는 window가 없음
+if (typeof window !== 'undefined') window.addEventListener('storage', (event) => {
   if (event.storageArea !== window.localStorage && event.key === PROGRESS_KEY) {
     progress = readProgress();
     listeners.forEach((listener) => listener());
@@ -218,30 +219,30 @@ export async function logout() {
 }
 
 export async function deleteAccount() {
-  await call('delete_my_account');
+  await callDb('delete_my_account');
   setProgress('left');
   await logout();
 }
 
 export async function saveNickname(name: string) {
-  set({ nickname: await call<string>('set_nickname', { p_nickname: name }) });
+  set({ nickname: await callDb<string>('set_nickname', { p_nickname: name }) });
   await refreshFeed();
 }
 
 /** 올린 제보의 id */
 export async function shareReport(input: { regionId: RegionId; kind: ReportKind; note: string }): Promise<string> {
-  const id = await call<string>('post_report', { p_region: input.regionId, p_kind: input.kind, p_note: input.note });
+  const id = await callDb<string>('post_report', { p_region: input.regionId, p_kind: input.kind, p_note: input.note });
   await refreshFeed();
   return id;
 }
 
 export async function unshareReport(id: string) {
-  await call('delete_report', { p_id: id });
+  await callDb('delete_report', { p_id: id });
   set({ feed: state.feed.filter((report) => report.id !== id) });
 }
 
 export async function flagReport(id: string) {
-  await call('flag_report', { p_id: id });
+  await callDb('flag_report', { p_id: id });
   set({ feed: state.feed.filter((report) => report.id !== id) });
 }
 
@@ -285,6 +286,15 @@ export function useLogin(): { status: LoginStatus; notice: 'failed' | 'left' | n
     return () => window.clearTimeout(timer);
   }, [status]);
   return { status, notice: current === 'pending' ? null : current };
+}
+
+/** 로그인·닉네임만 필요한 화면용 (제보를 1분마다 받지 않음) */
+export function useAccount(): Pick<ShareState, 'user' | 'nickname'> {
+  useEffect(() => {
+    // 로그인 서버에 닿지 못하면 로그인하지 않은 것으로 보고 읽기는 되게 함
+    if (SHARING) client().catch(() => state.user === undefined && set({ user: null, nickname: null }));
+  }, []);
+  return useSyncExternalStore(subscribe, () => state);
 }
 
 /** 커뮤니티 화면용. 화면이 보이는 동안 1분마다 새 제보를 받습니다 */

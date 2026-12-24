@@ -7,7 +7,7 @@ const LINK =
   'rounded font-semibold text-slate-500 underline underline-offset-2 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-50';
 
 /** 커뮤니티: 카카오 로그인 · 닉네임 · 로그아웃 · 탈퇴 */
-export function ShareAccount({ share, onToast }: { share: ShareState; onToast: (message: string) => void }) {
+export function ShareAccount({ share, onToast, prompt }: { share: Pick<ShareState, 'user' | 'nickname'>; onToast: (message: string) => void; prompt?: string }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -34,7 +34,7 @@ export function ShareAccount({ share, onToast }: { share: ShareState; onToast: (
     <section aria-label={t.share.account} className="rounded-3xl bg-white p-4 ring-1 ring-slate-200">
       {!user ? (
         <>
-          <p className="text-sm font-semibold text-slate-700">{t.share.prompt}</p>
+          <p className="text-sm font-semibold text-slate-700">{prompt ?? t.share.prompt}</p>
           {/* 카카오 로그인 버튼 색(#FEE500)은 카카오 디자인 가이드 */}
           <button
             type="button"

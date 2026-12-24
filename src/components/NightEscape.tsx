@@ -18,7 +18,7 @@ import { useI18n } from '../i18n/context';
 import { WeatherIcon } from './WeatherIcon';
 import { Swipe } from './Swipe';
 import { SpotCardFrame, SpotWeather } from './SpotCardFrame';
-import { PHOTOS, nightPhoto } from '../data/photos';
+import { isNightShot, nightPhoto } from '../data/photos';
 
 /* Tailwind가 찾을 수 있게 클래스는 통째로 적습니다 */
 export const NIGHT_CATEGORY_STYLES: Record<NightCategory, { icon: LucideIcon; chip: string }> = {
@@ -199,10 +199,10 @@ function NightSpotCard({ pick }: { pick: NightPick }) {
   return (
     <SpotCardFrame
       photo={nightPhoto(spot.id, spot.regionId)}
-      // 밤 사진이 없으면 권역 낮 사진을 더 어둡게 덮어 씀
+      // 밤에 찍은 사진이 아니면 더 어둡게 덮어 씀
       photoShade={cn(
         'bg-linear-to-t from-[#0b1224]/85',
-        PHOTOS[`night:${spot.id}`] ? 'to-[#0b1224]/10' : 'to-[#0b1224]/55 mix-blend-multiply',
+        isNightShot(spot.id) ? 'to-[#0b1224]/10' : 'to-[#0b1224]/55 mix-blend-multiply',
       )}
       category={{ icon: category.icon, label: t.night.categories[spot.category], chip: category.chip }}
       badge={{ label: openStatusText(open, t), chip: STATUS_STYLES[open.status] }}

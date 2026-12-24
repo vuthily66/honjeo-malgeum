@@ -31,6 +31,7 @@ import { nightPhoto, spotPhoto } from '../data/photos';
 import { ArrivalPanel } from './ArrivalInfo';
 import { FavoriteButton } from './FavoriteButton';
 import { PhotoImg } from './PhotoImg';
+import { PlaceReviews } from './PlaceReviews';
 import { WeatherIcon } from './WeatherIcon';
 import { DistanceText, KakaoLink } from './KakaoRoute';
 import { SpotFacts, targetText } from './SpotActions';
@@ -290,6 +291,8 @@ function InfoPanel({ target, text, night, userLocation, onOpenCctv, onBook }: In
         <DistanceText position={target.position} from={userLocation} />
       </div>
       <OriginBar />
+
+      <PlaceReviews placeKey={`${target.kind}:${target.id}`} />
 
       {DEMO && info.price && (
         <button

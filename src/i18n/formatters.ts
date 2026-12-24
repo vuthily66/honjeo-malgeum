@@ -15,11 +15,14 @@ export function useFormat() {
       minute: '2-digit',
       timeZone: 'Asia/Seoul',
     });
+    const date = new Intl.DateTimeFormat(bcp47, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' });
     const relative = new Intl.RelativeTimeFormat(bcp47, { numeric: 'always', style: 'short' });
     return {
       won: (amount: number) => t.spotInfo.won(number.format(amount)),
       /** 'YYYY-MM-DD' → 12월 12일 (토) */
       day: (key: string) => day.format(dateFromKey(key)),
+      /** 2026년 12월 12일 */
+      date: (iso: string) => date.format(new Date(iso)),
       dateTime: (iso: string) => dateTime.format(new Date(iso)),
       /** 5분 전 · 2시간 전 (1분 안이면 null → 화면에서 ‘방금’) */
       ago: (iso: string, now: Date): string | null => {

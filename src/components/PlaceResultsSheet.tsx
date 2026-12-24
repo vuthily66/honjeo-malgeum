@@ -9,6 +9,7 @@ import { round1 } from '../lib/format';
 import { Sheet } from './FavoritesSheet';
 import { KakaoLink } from './KakaoRoute';
 import { PhotoImg } from './PhotoImg';
+import { PlaceReviews } from './PlaceReviews';
 import { WeatherIcon } from './WeatherIcon';
 
 interface Props {
@@ -118,6 +119,9 @@ export function PlaceResultsSheet({ keyword, night, regionWeather, onOpenCctv, o
                 {t.find.page}
               </a>
             )}
+          </div>
+          <div className="mt-4">
+            <PlaceReviews placeKey={picked.id} />
           </div>
           <p className="mt-3 text-xs text-slate-500">{picked.source === 'tour' ? t.find.sourceTour : t.find.sourceKakao}</p>
         </div>
