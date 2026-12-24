@@ -709,6 +709,8 @@ export const ru: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
+    goNow: 'Куда сейчас',
+    others: 'Другие места',
     headline1: 'Найдём солнечный',
     headline2: 'Чеджу !',
     headlineNight1: 'Чеджу вечером —',

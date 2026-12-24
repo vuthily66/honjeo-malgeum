@@ -692,6 +692,8 @@ export const zh: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
+    goNow: '现在去这里',
+    others: '其他地点',
     headline1: '一起去找',
     headline2: '晴朗的济州 !',
     headlineNight1: '今晚的济州，',
