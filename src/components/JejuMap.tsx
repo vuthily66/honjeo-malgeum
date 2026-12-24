@@ -18,7 +18,7 @@ import { WeatherIcon } from './WeatherIcon';
 import { NIGHT_SPOTS } from '../data/nightSpots';
 import { NIGHT_CATEGORY_LIGHT } from '../lib/nightColors';
 import type { Festival } from '../services/festivals';
-import type { JejuCctv } from '../data/jejuCctv';
+import type { CctvGroup, JejuCctv } from '../data/jejuCctv';
 
 export interface MapRoute {
   from: RegionId;
@@ -49,6 +49,9 @@ export interface JejuMapProps {
   onFestivalSelect?: (festival: Festival) => void;
   /** 위성지도의 CCTV 표시에서 영상 카메라를 눌렀을 때 */
   onOpenCamera?: (cam: JejuCctv) => void;
+  /** CCTV 점을 보일 지역. null이면 끔 */
+  cameraGroup?: CctvGroup | 'all' | null;
+  onToggleCameras?: () => void;
 }
 
 /* ───────── 지도 그림과 좌표 ─────────

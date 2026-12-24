@@ -5,7 +5,7 @@ import type { DerivedWeather, RegionId } from '../types/weather';
 import { REGIONS, type LatLng } from '../data/jeju';
 import { locateRegion } from '../data/jejuGeo';
 import { NIGHT_SPOTS } from '../data/nightSpots';
-import { JEJU_CCTVS, isLiveCctv, jejuCctvPage } from '../data/jejuCctv';
+import { JEJU_CCTVS, isLiveCctv } from '../data/jejuCctv';
 import { useI18n } from '../i18n/context';
 import { pinLabel } from '../i18n/labels';
 import { cn } from '../lib/cn';
@@ -66,13 +66,13 @@ export function SatelliteMap({
   selectedFestivalId = null,
   onFestivalSelect,
   onOpenCamera,
+  cameraGroup = null,
+  onToggleCameras,
 }: JejuMapProps) {
   const { t, place, lang } = useI18n();
   const boxRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<KakaoMap | null>(null);
   const [satellite, setSatellite] = useState(savedSatellite);
-  // CCTV 점은 지도가 복잡해지지 않게 켰을 때만
-  const [showCameras, setShowCameras] = useState(false);
   const me = userLocation?.position ?? null;
   const focus = zoomed ? me : null;
   const focusRef = useRef<LatLng | null>(focus);
@@ -182,28 +182,28 @@ export function SatelliteMap({
                 ),
             )}
 
-          {showCameras &&
-            JEJU_CCTVS.map((cam) => {
-              const name = place.cctvName(cam.id, cam.name);
-              const dot = (
-                <span className={cn('grid size-5 place-items-center rounded-full text-[#ffffff] shadow-md ring-[1.5px] ring-[#ffffff]', isLiveCctv(cam) ? 'bg-[#e11d48]' : 'bg-[#64748b]')}>
-                  <Cctv aria-hidden className="size-3" />
-                </span>
-              );
-              return (
-                <Pin key={cam.id} map={map} position={cam.position} zIndex={2}>
-                  {isLiveCctv(cam) ? (
-                    <button type="button" data-tap="off" title={name} aria-label={t.cctvTab.open(name)} onClick={() => onOpenCamera?.(cam)} className="block">
-                      {dot}
+          {/* 영상이 있는 카메라만. 누르기 쉽게 점보다 넓은 영역을 받고, 권역 표에 가리지 않게 위에 둠 */}
+          {cameraGroup &&
+            JEJU_CCTVS.filter(isLiveCctv)
+              .filter((cam) => cameraGroup === 'all' || cam.group === cameraGroup)
+              .map((cam) => {
+                const name = place.cctvName(cam.id, cam.name);
+                return (
+                  <Pin key={cam.id} map={map} position={cam.position} zIndex={5}>
+                    <button
+                      type="button"
+                      data-tap="off"
+                      title={name}
+                      aria-label={t.cctvTab.open(name)}
+                      onClick={() => onOpenCamera?.(cam)}
+                      className="relative block size-3 rounded-full before:absolute before:-inset-2 before:rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffffff]"
+                    >
+                      <span aria-hidden className="absolute inset-0 rounded-full bg-[#f43f5e] opacity-60 motion-safe:animate-ping" />
+                      <span aria-hidden className="relative block size-3 rounded-full border-2 border-[#ffffff] bg-[#e11d48] shadow-md" />
                     </button>
-                  ) : (
-                    <a href={jejuCctvPage(cam)} target="_blank" rel="noreferrer" title={`${name} · ${t.cctvTab.noStream}`} aria-label={`${name} · ${t.cctvTab.openPage}`} className="block">
-                      {dot}
-                    </a>
-                  )}
-                </Pin>
-              );
-            })}
+                  </Pin>
+                );
+              })}
 
           {REGIONS.map((region) => {
             const weather = regions?.[region.id] ?? null;
@@ -288,15 +288,15 @@ export function SatelliteMap({
             <Layers aria-hidden className="size-4" />
             {satellite ? t.map.normalView : t.map.satelliteView}
           </button>
-          {onOpenCamera && (
+          {onToggleCameras && (
             <button
               type="button"
               data-tap="off"
-              aria-pressed={showCameras}
-              onClick={() => setShowCameras(!showCameras)}
+              aria-pressed={cameraGroup !== null}
+              onClick={onToggleCameras}
               className={cn(
                 'absolute bottom-7 left-2 z-10 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0ea5e9]',
-                showCameras ? 'bg-[#e11d48] text-[#ffffff]' : 'bg-[#ffffff]/95 text-[#0f172a]',
+                cameraGroup ? 'bg-[#e11d48] text-[#ffffff]' : 'bg-[#ffffff]/95 text-[#0f172a]',
               )}
             >
               <Cctv aria-hidden className="size-4" />

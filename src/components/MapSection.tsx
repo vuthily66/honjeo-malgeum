@@ -2,7 +2,7 @@ import { OriginBar } from './OriginBar';
 import { useState, type ReactNode } from 'react';
 import { LoaderCircle, LocateFixed, MapPin, Minimize2, PartyPopper, Star } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
-import type { JejuCctv } from '../data/jejuCctv';
+import { CCTV_GROUPS, type CctvGroup, type JejuCctv } from '../data/jejuCctv';
 import { locateRegion } from '../data/jejuGeo';
 import { useI18n } from '../i18n/context';
 import { TONE_ORDER, mapToneGradient } from '../lib/styles';
@@ -96,6 +96,8 @@ export function MapSection({
     onRegionPicked(id);
   };
   const [zoomed, setZoomed] = useState(false);
+  // CCTV 점은 지도가 복잡해지지 않게 켰을 때만
+  const [cameraGroup, setCameraGroup] = useState<CctvGroup | 'all' | null>(null);
   const festivalState = useFestivals();
   const [festivalId, setFestivalId] = useState<string | null>(null);
   // 지도 핀: 진행 중이거나 2주 안에 시작하는 행사 (목록에서 고른 행사는 늘 표시)
@@ -159,6 +161,8 @@ export function MapSection({
             selectedFestivalId={festivalId}
             onFestivalSelect={pickFestival}
             onOpenCamera={onOpenCamera}
+            cameraGroup={cameraGroup}
+            onToggleCameras={() => setCameraGroup(cameraGroup ? null : 'all')}
           />
         </div>
 
@@ -183,6 +187,25 @@ export function MapSection({
           </MapButton>
         </div>
       </div>
+
+      {cameraGroup && (
+        <div role="group" aria-label={t.cctvTab.regions} className="mt-3 flex flex-wrap gap-1.5">
+          {(['all', ...CCTV_GROUPS] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === cameraGroup}
+              onClick={() => setCameraGroup(id)}
+              className={cn(
+                'rounded-full px-3 py-1.5 text-xs font-bold ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
+                id === cameraGroup ? 'bg-sky-600 text-white ring-sky-600' : 'bg-white text-slate-700 ring-slate-200',
+              )}
+            >
+              {id === 'all' ? t.cctvTab.all : t.cctvTab.groups[id]}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* 낮 여행은 아래 지역 목록과 내용이 겹쳐서 빼고, 야간 관광지를 추천하는 밤 여행에서만 보여 줌 */}
       {nightTrip && (
