@@ -696,8 +696,6 @@ export const ja: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
-    goNow: '今行くなら',
-    others: 'ほかの場所',
     headline1: '晴れの済州を',
     headline2: '探しに行こう !',
     headlineNight1: '今夜の済州、',

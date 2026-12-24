@@ -713,8 +713,6 @@ export const vi: Messages = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
-    goNow: 'Nên đến ngay',
-    others: 'Nơi khác',
     headline1: 'Đi tìm nắng',
     headline2: 'ở Jeju nào !',
     headlineNight1: 'Jeju tối nay,',

@@ -15,7 +15,6 @@ import { useNow } from '../hooks/useNow';
 import type { TripMode } from '../hooks/useTripMode';
 import { NightEscape } from './NightEscape';
 import { HomeGreeting } from './HomeIntro';
-import { HomeFirst } from './HomeFirst';
 import { PlaceSearch, favoriteName } from './PlaceSearch';
 import { AlertAsk } from './AlertAsk';
 import { AlertToast, CHANGE_EMOJI, ChangesModal, FavoritesSheet } from './FavoritesSheet';
@@ -106,8 +105,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
   // 홈 검색창 → AI 도우미 질문
   const [question, setQuestion] = useState<{ id: number; text: string } | null>(null);
   const detailRef = useRef<HTMLDivElement>(null);
-  // 휴대폰 홈에서 접어 둔 자세한 추천·관광지
-  const [homeMore, setHomeMore] = useState(false);
   const walletRef = useRef<HTMLDivElement>(null);
   // 관광지 상세·할인 티켓 예매 시트
   const [booking, setBooking] = useState<{ target: BookTarget; tab: BookingTab; key: number } | null>(null);
@@ -335,10 +332,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
     return true;
   };
 
-  /** 낮 여행의 휴대폰 홈은 짧은 첫 화면, 나머지는 ‘더 보기’ 안에 (넓은 화면은 그대로) */
-  const compactHome = tripMode !== 'night' && snapshot !== null && plan !== null;
-  const folded = compactHome && !homeMore && 'hidden md:block';
-
   const regionList = (
     <RegionList
       snapshot={snapshot}
@@ -361,21 +354,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
 
       {/* 홈 순서: ① 지금 날씨 ② 추천 3가지 ③ 6개 권역 ④ 관광지 3곳 ⑤ 날씨 제보 */}
       <div className={cn(onTab('home'), 'space-y-3')}>
-        {compactHome && (
-          <HomeFirst
-            snapshot={snapshot}
-            plan={plan}
-            currentId={currentId}
-            night={night}
-            now={now}
-            spotWeather={(spot) => spotWeather(spot)!}
-            onShowRegion={showRegion}
-            onOpenCctv={openRegionCctv}
-            more={homeMore}
-            onToggleMore={() => setHomeMore(!homeMore)}
-          />
-        )}
-        <div className={cn(folded, 'space-y-3')}>
         <HomeGreeting nightTrip={tripMode === 'night'} />
         {!snapshot || !plan ? (
           <>
@@ -399,7 +377,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             <div className="hidden md:block">{regionList}</div>
           </HeroEscape>
         )}
-        </div>
       </div>
 
       <div className={cn('gap-6 lg:grid-cols-12', tab === 'cctv' || tab === 'tickets' || tab === 'community' ? 'hidden md:grid' : 'grid')}>
@@ -432,9 +409,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             (tripMode === 'night' ? (
               <NightEscape snapshot={snapshot} currentId={currentId} now={now} />
             ) : (
-              <div className={cn(folded)}>
-                <SpotShowcase currentId={currentId} night={night} now={now} spotWeather={(spot) => spotWeather(spot)!} onShowRegion={showRegion} />
-              </div>
+              <SpotShowcase currentId={currentId} night={night} now={now} spotWeather={(spot) => spotWeather(spot)!} onShowRegion={showRegion} />
             ))}
           {/* 날씨가 실제와 다를 때: 지금 하늘을 제보해 추천을 바로잡기 · 보정 중인 내용 */}
           {snapshot && <AccuracyBar snapshot={snapshot} regionId={currentId} myReports={myReports} now={now} onToast={setToast} />}

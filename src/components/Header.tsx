@@ -47,7 +47,7 @@ export function Header({ snapshot, error, isLoading, onRefresh, onPhoneView, tri
             </button>
           )}
           {/* 휴대폰: ‘낮 여행 / 밤 여행’ 글자가 다 보이게 둘째 줄 전체로 */}
-          <TripModeToggle mode={tripMode} onChange={onTripModeChange} compact />
+          <TripModeToggle mode={tripMode} onChange={onTripModeChange} className="max-sm:order-last max-sm:w-full" />
           <LanguageSwitcher iconOnMobile />
       </div>
         <div className="hidden flex-col gap-3 md:flex xl:flex-row xl:items-center">
