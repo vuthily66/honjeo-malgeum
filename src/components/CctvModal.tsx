@@ -423,7 +423,9 @@ function CamSourceNote({ current, its }: { current: CctvInfo; its: ItsState }) {
   const provider =
     current.providerKind === 'its'
       ? t.cctv.providerIts
-      : t.cctv.providerJeju(t.cctv.kinds[current.providerKind === 'jeju-mountain' ? 'mountain' : 'coast']);
+      : current.providerKind === 'halla'
+        ? t.cctv.providerHalla
+        : t.cctv.providerJeju(t.cctv.kinds[current.providerKind === 'jeju-mountain' ? 'mountain' : 'coast']);
   return (
     <>
       <p className="mt-2 text-xs leading-relaxed text-slate-500">

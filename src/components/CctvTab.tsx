@@ -75,7 +75,7 @@ export function CctvTab({ snapshot, night, currentId, position, onOpen }: CctvTa
                     <PlaceName name={place.plain.cctv(cam.id, cam.name)} korean={place.korean.cctv(cam.id, cam.name)} />
                   </span>
                   <span className="block text-xs leading-snug text-slate-600">
-                    {cam.kind === '산간 적설감시' ? t.cctvTab.mountain : t.cctvTab.coast} · {km < 1 ? '<1' : Math.round(km)}km
+                    {cam.kind === '한라산 국립공원' ? t.cctv.providerHalla : cam.kind === '산간 적설감시' ? t.cctvTab.mountain : t.cctvTab.coast} · {km < 1 ? '<1' : Math.round(km)}km
                   </span>
                   {weather && (
                     <span className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-slate-700">
