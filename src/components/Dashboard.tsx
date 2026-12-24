@@ -392,6 +392,7 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             onSelect={setPickedSelected}
             onRegionPicked={showRegion}
             onShowDetail={() => showRegion(selectedId)}
+            onOpenCamera={openCamera}
             onOpenCctv={openRegionCctv}
             regionOutlook={plan?.options.find((option) => option.regionId === selectedId) ?? null}
             spotWeather={spotWeather}

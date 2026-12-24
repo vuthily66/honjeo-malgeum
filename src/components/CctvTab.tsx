@@ -1,9 +1,10 @@
-import { PlaceName, RegionLabel } from './PlaceName';
+import { PlaceName } from './PlaceName';
 import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { Cctv, ChevronRight, ExternalLink, Search } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
-import { REGIONS, REGION_BY_ID, type LatLng } from '../data/jeju';
-import { jejuCctvUrl, type JejuCctv } from '../data/jejuCctv';
+import { REGION_BY_ID, type LatLng } from '../data/jeju';
+import { CCTV_GROUPS, isLiveCctv, jejuCctvPage, jejuCctvUrl, type CctvGroup, type JejuCctv } from '../data/jejuCctv';
+import { normalizePlaceText } from '../i18n/placeAliases';
 import { camerasNear } from '../lib/cctvList';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/context';
@@ -20,11 +21,23 @@ interface CctvTabProps {
   onOpen: (cam: JejuCctv) => void;
 }
 
-/** 모바일 ‘실시간 CCTV’ 탭 — 제주 재난안전대책본부 카메라 19곳을 가까운 순으로. 권역별로 골라 볼 수 있음 */
+/** 모바일 ‘실시간 CCTV’ 탭 — 제주 재난안전대책본부 카메라를 가까운 순으로. 지역별로 고르고 이름으로 찾을 수 있음 */
 export function CctvTab({ snapshot, night, currentId, position, onOpen }: CctvTabProps) {
   const { t, place } = useI18n();
-  const [regionId, setRegionId] = useState<RegionId | 'all'>('all');
-  const cams = camerasNear(position ?? REGION_BY_ID[currentId].anchor, regionId);
+  const [group, setGroup] = useState<CctvGroup | 'all'>('all');
+  const [query, setQuery] = useState('');
+  const needle = normalizePlaceText(query);
+  // 영상이 있는 카메라를 먼저, 그 안에서는 가까운 순 (정렬은 순서를 보존)
+  const cams = camerasNear(position ?? REGION_BY_ID[currentId].anchor, 'all')
+    .filter(({ cam }) => group === 'all' || cam.group === group)
+    .filter(
+      ({ cam }) =>
+        !needle ||
+        [cam.name, place.plain.cctv(cam.id, cam.name), t.cctvTab.groups[cam.group], place.regionName(cam.regionId)].some((text) =>
+          normalizePlaceText(text).includes(needle),
+        ),
+    )
+    .sort((a, b) => Number(isLiveCctv(b.cam)) - Number(isLiveCctv(a.cam)));
 
   return (
     <section aria-labelledby="cctv-tab-title" className="space-y-3">
@@ -35,21 +48,33 @@ export function CctvTab({ snapshot, night, currentId, position, onOpen }: CctvTa
         <p className="mt-0.5 text-sm text-slate-500">{t.cctvTab.hint}</p>
       </div>
 
+      <label className="flex items-center gap-2 rounded-full bg-white px-3.5 py-2 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-sky-500">
+        <Search aria-hidden className="size-4 shrink-0 text-slate-400" />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t.cctvTab.search}
+          aria-label={t.cctvTab.search}
+          className="w-full bg-transparent text-base text-slate-900 outline-none"
+        />
+      </label>
+
       <div role="group" aria-label={t.cctvTab.regions} className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-        {(['all', ...REGIONS.map((region) => region.id)] as const).map((id) => {
-          const active = id === regionId;
+        {(['all', ...CCTV_GROUPS] as const).map((id) => {
+          const active = id === group;
           return (
             <button
               key={id}
               type="button"
               aria-pressed={active}
-              onClick={() => setRegionId(id)}
+              onClick={() => setGroup(id)}
               className={cn(
                 'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold ring-1 transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500',
                 active ? 'bg-sky-600 text-white ring-sky-600' : 'bg-white text-slate-700 ring-slate-200',
               )}
             >
-              {id === 'all' ? t.cctvTab.all : <RegionLabel id={id} className="text-2xs text-inherit! opacity-80" />}
+              {id === 'all' ? t.cctvTab.all : t.cctvTab.groups[id]}
             </button>
           );
         })}
@@ -57,10 +82,38 @@ export function CctvTab({ snapshot, night, currentId, position, onOpen }: CctvTa
 
       <p className="text-xs font-semibold text-slate-600">{t.cctvTab.near(position ? t.cctvTab.me : place.regionName(currentId))}</p>
 
+      {cams.length === 0 && <p role="status" className="text-sm text-slate-600">{t.cctvTab.none}</p>}
+
       <ul className="grid gap-2 sm:grid-cols-2">
         {cams.map(({ cam, km }) => {
           const weather = snapshot?.regions[cam.regionId];
           const name = place.cctvName(cam.id, cam.name);
+          if (!isLiveCctv(cam)) {
+            return (
+              <li key={cam.id}>
+                <a
+                  href={jejuCctvPage(cam)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-full items-center gap-3 rounded-2xl bg-white p-2.5 shadow-xs ring-1 ring-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+                >
+                  <span className="grid aspect-video w-28 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-500">
+                    <Cctv aria-hidden className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">
+                      <PlaceName name={place.plain.cctv(cam.id, cam.name)} korean={place.korean.cctv(cam.id, cam.name)} />
+                    </span>
+                    <span className="block text-xs leading-snug text-slate-600">
+                      {t.cctvTab.noStream} · {km < 1 ? '<1' : Math.round(km)}km
+                    </span>
+                    <span className="block text-xs font-bold text-sky-700">{t.cctvTab.openPage}</span>
+                  </span>
+                  <ExternalLink aria-hidden className="size-4 shrink-0 text-slate-400" />
+                </a>
+              </li>
+            );
+          }
           return (
             <li key={cam.id}>
               <button

@@ -25,7 +25,7 @@ import type {
   WeatherSnapshot,
 } from '../types/weather';
 import { REGIONS, spotsOf } from '../data/jeju';
-import { JEJU_CCTVS, JEJU_CCTV_PAGE, jejuCctvUrl } from '../data/jejuCctv';
+import { JEJU_CCTVS, JEJU_CCTV_PAGE, isLiveCctv, jejuCctvUrl } from '../data/jejuCctv';
 import { deriveWeather } from '../lib/weatherLogic';
 import { floorToHour, pad2 } from '../lib/format';
 import { apiStatusReady } from './apiStatus';
@@ -597,7 +597,7 @@ export async function fetchNearbyCCTV(lat: number, lng: number, options: NearbyC
  * 인증키가 필요 없어 항상 쓸 수 있습니다. 재생은 개발 서버의 `/media/api` 프록시를 거칩니다.
  */
 export function findNearbyJejuCctvs(lat: number, lng: number, { radiusKm = 30, limit = 3 } = {}): CctvInfo[] {
-  return JEJU_CCTVS.map(
+  return JEJU_CCTVS.filter(isLiveCctv).map(
     (cctv): CctvInfo => ({
       id: `jeju:${cctv.id}`,
       name: cctv.name,

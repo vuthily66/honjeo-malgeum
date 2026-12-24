@@ -2,6 +2,7 @@ import { OriginBar } from './OriginBar';
 import { useState, type ReactNode } from 'react';
 import { LoaderCircle, LocateFixed, MapPin, Minimize2, PartyPopper, Star } from 'lucide-react';
 import type { DerivedWeather, RegionId, WeatherSnapshot } from '../types/weather';
+import type { JejuCctv } from '../data/jejuCctv';
 import { locateRegion } from '../data/jejuGeo';
 import { useI18n } from '../i18n/context';
 import { TONE_ORDER, mapToneGradient } from '../lib/styles';
@@ -50,6 +51,7 @@ interface MapSectionProps {
   /** 지도에서 권역을 눌렀을 때: 그 권역 관광지 목록을 보여 줌 */
   onRegionPicked: (id: RegionId) => void;
   onOpenCctv: (id: RegionId) => void;
+  onOpenCamera: (cam: JejuCctv) => void;
   /** 고른 권역에 도착할 때의 날씨 */
   regionOutlook: RegionOption | null;
   spotWeather: (spot: Spot) => DerivedWeather | null;
@@ -75,6 +77,7 @@ export function MapSection({
   onShowDetail,
   onRegionPicked,
   onOpenCctv,
+  onOpenCamera,
   regionOutlook,
   spotWeather,
   userLocation,
@@ -155,6 +158,7 @@ export function MapSection({
             festivals={festivalPins}
             selectedFestivalId={festivalId}
             onFestivalSelect={pickFestival}
+            onOpenCamera={onOpenCamera}
           />
         </div>
 
