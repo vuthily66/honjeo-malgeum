@@ -724,6 +724,8 @@ export const ko = {
 
   /** 홈 화면 (TravelSafe 느낌의 인사·검색·사진 카드) */
   home: {
+    goNow: '지금 갈 곳',
+    others: '다른 곳',
     headline1: '맑은 제주를',
     headline2: '찾아 떠나요 !',
     headlineNight1: '오늘 밤 제주,',
