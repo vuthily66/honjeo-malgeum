@@ -347,7 +347,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
 
   return (
     <BookingContext value={bookingApi}>
-      {/* 휴대폰 홈에서는 아래 grid를 풀어(contents) 날씨 지도를 맨 위로 올림. 지도는 다시 만들지 않고 순서만 바꿈 */}
       <div className="flex flex-col gap-6">
       <div className={cn(tab === 'home' || tab === 'map' ? '' : 'hidden md:block')}>
         <PlaceSearch night={night} weatherOf={hitWeather} onOpen={openHit} onAsk={askAssistant} onOpenFavorites={() => setFavoritesOpen(true)} regionWeather={(id) => snapshot?.regions[id] ?? null} onOpenCctv={openRegionCctv} />
@@ -374,15 +373,14 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             onShowSpots={showRegion}
             onOpenCctv={openRegionCctv}
           >
-            {/* 지역 날씨는 휴대폰에서는 위 지도와 겹침 */}
+            {/* 지역 날씨는 휴대폰에서는 '제주 지도' 탭에 */}
             <div className="hidden md:block">{regionList}</div>
           </HeroEscape>
         )}
       </div>
 
-      <div className={cn('gap-6 lg:grid-cols-12', tab === 'cctv' || tab === 'tickets' || tab === 'community' ? 'hidden md:grid' : 'grid', tab === 'home' && 'max-md:contents')}>
-        {/* 날씨 지도는 지도 탭과 홈에 모두 */}
-        <div className={cn('lg:col-span-7', tab === 'home' ? 'max-md:-order-1' : onTab('map'))}>
+      <div className={cn('gap-6 lg:grid-cols-12', tab === 'cctv' || tab === 'tickets' || tab === 'community' ? 'hidden md:grid' : 'grid')}>
+        <div className={cn('lg:col-span-7', onTab('map'))}>
           <MapSection
             snapshot={snapshot}
             now={now}
@@ -394,8 +392,6 @@ export function Dashboard({ snapshot: baseSnapshot, tab, onTabChange, chatOpen, 
             onSelect={setPickedSelected}
             onRegionPicked={showRegion}
             onShowDetail={() => showRegion(selectedId)}
-            mapOnly={tab === 'home'}
-            onFestivalHidden={() => onTabChange('map')}
             onOpenCctv={openRegionCctv}
             regionOutlook={plan?.options.find((option) => option.regionId === selectedId) ?? null}
             spotWeather={spotWeather}

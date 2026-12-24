@@ -49,10 +49,6 @@ interface MapSectionProps {
   onShowDetail: () => void;
   /** 지도에서 권역을 눌렀을 때: 그 권역 관광지 목록을 보여 줌 */
   onRegionPicked: (id: RegionId) => void;
-  /** 홈(휴대폰)에서는 지도만 보여 줌: 권역 카드·내 위치·행사 목록은 지도 탭에 */
-  mapOnly?: boolean;
-  /** 지도만 보일 때 축제 핀을 누르면 (목록이 있는 지도 탭으로) */
-  onFestivalHidden?: () => void;
   onOpenCctv: (id: RegionId) => void;
   /** 고른 권역에 도착할 때의 날씨 */
   regionOutlook: RegionOption | null;
@@ -78,8 +74,6 @@ export function MapSection({
   onSelect,
   onShowDetail,
   onRegionPicked,
-  mapOnly = false,
-  onFestivalHidden,
   onOpenCctv,
   regionOutlook,
   spotWeather,
@@ -160,10 +154,7 @@ export function MapSection({
             nightTrip={nightTrip}
             festivals={festivalPins}
             selectedFestivalId={festivalId}
-            onFestivalSelect={(id) => {
-              pickFestival(id);
-              if (mapOnly) onFestivalHidden?.();
-            }}
+            onFestivalSelect={pickFestival}
           />
         </div>
 
@@ -189,8 +180,6 @@ export function MapSection({
         </div>
       </div>
 
-      {/* 홈(휴대폰)에서는 날씨 카드·내 위치 버튼과 겹쳐서 숨김 */}
-      <div className={cn(mapOnly && 'hidden md:block')}>
       {/* 낮 여행은 아래 지역 목록과 내용이 겹쳐서 빼고, 야간 관광지를 추천하는 밤 여행에서만 보여 줌 */}
       {nightTrip && (
         <RegionMapCard
@@ -210,13 +199,11 @@ export function MapSection({
       )}
 
       <MyLocationPanel hasWeather={snapshot !== null} location={userLocation} problem={locationProblem} sunnyRoute={sunnyRoute} locating={locating} onLocate={recenter} />
-      </div>
 
       <MapLegend showMe={userLocation !== null} showRoute={route !== null} nightTrip={nightTrip} showFestivals={festivalPins.length > 0} />
     </section>
 
       {/* 행사·축제: 지도와 따로 */}
-      <div className={cn(mapOnly && 'hidden md:block')}>
       <FestivalList
         state={festivalState}
         regionId={selectedId}
@@ -224,7 +211,6 @@ export function MapSection({
         onPick={pickFestival}
         onSelectRegion={onSelect}
       />
-      </div>
     </div>
   );
 }
