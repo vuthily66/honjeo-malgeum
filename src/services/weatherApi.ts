@@ -502,7 +502,7 @@ export interface CctvInfo {
   /** 영상 제공처 (화면 표시용, 한국어) */
   provider: string;
   /** 제공처 종류 — 화면 언어로 바꿔 보여줄 때 씁니다 */
-  providerKind: 'jeju-coast' | 'jeju-mountain' | 'its';
+  providerKind: 'jeju-coast' | 'jeju-mountain' | 'halla' | 'its';
   /** 재생이 안 될 때 열어 줄 원본 페이지 (없으면 url) */
   pageUrl?: string;
 }
@@ -608,8 +608,8 @@ export function findNearbyJejuCctvs(lat: number, lng: number, { radiusKm = 30, l
       distanceKm: haversineKm(lat, lng, cctv.position[0], cctv.position[1]),
       resolution: null,
       updatedAt: null,
-      provider: `제주 재난안전대책본부 · ${cctv.kind}`,
-      providerKind: cctv.kind === '산간 적설감시' ? 'jeju-mountain' : 'jeju-coast',
+      provider: cctv.kind === '한라산 국립공원' ? cctv.kind : `제주 재난안전대책본부 · ${cctv.kind}`,
+      providerKind: cctv.kind === '한라산 국립공원' ? 'halla' : cctv.kind === '산간 적설감시' ? 'jeju-mountain' : 'jeju-coast',
       pageUrl: JEJU_CCTV_PAGE[cctv.kind],
     }),
   )

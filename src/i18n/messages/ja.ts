@@ -303,12 +303,13 @@ export const ja: Messages = {
     liveDistance: (km: string) => `観光地から約${km}km`,
     liveNote: '監視用カメラのため、観光地の目の前の様子ではないことがあります。周辺の空や海・路面の状態を確認する目的でご覧ください。',
     itsError: (message: string) => `ITSの道路CCTVを読み込めませんでした（${message}）`,
+    providerHalla: '漢拏山国立公園',
     providerJeju: (kind: string) => `済州災難安全対策本部 · ${kind}`,
     providerIts: '国家交通情報センター 道路CCTV',
     kinds: { coast: '海岸災害危険地区', mountain: '山間部積雪監視' },
     guideTitle: '実際のCCTV映像の出典・ほかのCCTVを見る方法',
     guide1:
-      '基本の映像は、済州特別自治道 災難安全対策本部が公開しているリアルタイムCCTV（海岸災害危険地区12か所・山間部積雪監視7か所）のうち、観光地に近いカメラです。認証キーなしですぐに再生できます。',
+      '基本の映像は、済州特別自治道 災難安全対策本部が公開しているリアルタイムCCTV（海岸災害危険地区12か所・山間部積雪監視7か所）のうち、観光地に近いカメラです。認証キーなしですぐに再生できます。 漢拏山国立公園の5か所（白鹿潭・ウィッセオルムなど）も見られます。',
     /** プレースホルダー: {env} {key}（コード書体で表示） */
     guide2: '国家交通情報センター（ITS）のCCTV認証キーを{env}の{key}に設定すると、半径5km以内の道路CCTVも表示されます。',
     guide3: '済州市内や海岸道路の交通CCTVは、済州特別自治道 交通情報センターのウェブサイトでさらに見られます。',
@@ -1176,6 +1177,11 @@ export const ja: Messages = {
       },
     },
     cctvs: {
+      baengnokdam: '白鹿潭',
+      wanggwanneung: '王冠陵',
+      witseoreum: 'ウィッセオルム',
+      eoseungsaengak: '御乗生岳',
+      road1100: '1100道路',
       tapdong: '塔洞',
       'gujwa-office': '旧左邑事務所（細花）',
       sinchang: '新昌里浦口',

@@ -296,12 +296,13 @@ export const en: Messages = {
     liveNote:
       'These are monitoring cameras, so they may not show the spot itself. Use them to check the sky, sea and road conditions nearby.',
     itsError: (message: string) => `Couldn’t load ITS road CCTV (${message})`,
+    providerHalla: 'Hallasan National Park',
     providerJeju: (kind: string) => `Jeju Disaster & Safety HQ · ${kind}`,
     providerIts: 'National Transport Information Center road CCTV',
     kinds: { coast: 'Coastal hazard zone', mountain: 'Mountain snow watch' },
     guideTitle: 'Where the CCTV feeds come from · how to see more',
     guide1:
-      'The default feeds are the cameras closest to each spot from the live CCTV published by Jeju’s Disaster & Safety HQ (12 coastal hazard zones · 7 mountain snow-watch points). They play right away, no key needed.',
+      'The default feeds are the cameras closest to each spot from the live CCTV published by Jeju’s Disaster & Safety HQ (12 coastal hazard zones · 7 mountain snow-watch points). They play right away, no key needed. Five Hallasan National Park cameras (Baengnokdam, Witse Oreum and more) are included too.',
     guide2:
       'Put a National Transport Information Center (ITS) CCTV key in {key} in {env} to also show road CCTV within 5km.',
     guide3: 'More traffic CCTV for Jeju city streets and coastal roads is on the Jeju Traffic Information Center website.',
@@ -1171,6 +1172,11 @@ export const en: Messages = {
       },
     },
     cctvs: {
+      baengnokdam: 'Baengnokdam crater lake',
+      wanggwanneung: 'Wanggwanneung ridge',
+      witseoreum: 'Witse Oreum',
+      eoseungsaengak: 'Eoseungsaengak',
+      road1100: '1100 Road',
       tapdong: 'Tapdong',
       'gujwa-office': 'Gujwa-eup Office (Sehwa)',
       sinchang: 'Sinchang-ri Port',

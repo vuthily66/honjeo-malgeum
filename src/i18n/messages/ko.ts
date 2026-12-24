@@ -327,12 +327,13 @@ export const ko = {
     liveDistance: (km: string) => `관광지에서 약 ${km}km`,
     liveNote: '감시용 카메라라 관광지 바로 앞 모습은 아닐 수 있어요. 주변 하늘과 바다·노면 상태를 확인하는 용도로 봐 주세요.',
     itsError: (message: string) => `ITS 도로 CCTV는 불러오지 못했어요 (${message})`,
+    providerHalla: '한라산 국립공원',
     providerJeju: (kind: string) => `제주 재난안전대책본부 · ${kind}`,
     providerIts: '국가교통정보센터 도로 CCTV',
     kinds: { coast: '해안 재해위험지구', mountain: '산간 적설감시' },
     guideTitle: '실제 CCTV 영상 출처 · 더 많은 CCTV 보는 법',
     guide1:
-      '기본 영상은 제주특별자치도 재난안전대책본부가 공개하는 실시간 CCTV(해안 재해위험지구 12곳 · 산간 적설감시 7곳) 중 관광지에서 가까운 카메라예요. 인증키 없이 바로 재생돼요.',
+      '기본 영상은 제주특별자치도 재난안전대책본부가 공개하는 실시간 CCTV(해안 재해위험지구 12곳 · 산간 적설감시 7곳) 중 관광지에서 가까운 카메라예요. 인증키 없이 바로 재생돼요. 한라산 국립공원 CCTV 5곳(백록담·윗세오름 등)도 볼 수 있어요.',
     /** 자리표시자: {env} {key} (코드 글씨로 표시) */
     guide2: '국가교통정보센터(ITS) CCTV 인증키를 {env}의 {key}에 넣으면 반경 5km 안의 도로 CCTV도 함께 나와요.',
     guide3: '제주 시내·해안도로 교통 CCTV는 제주특별자치도 교통정보센터 누리집에서 더 볼 수 있어요.',

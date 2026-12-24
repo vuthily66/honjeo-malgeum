@@ -320,12 +320,13 @@ export const vi: Messages = {
     liveNote:
       'Đây là camera giám sát nên có thể không quay đúng điểm tham quan. Hãy dùng để xem bầu trời, biển và mặt đường xung quanh.',
     itsError: (message: string) => `Không tải được CCTV đường bộ ITS (${message})`,
+    providerHalla: 'Vườn quốc gia Hallasan',
     providerJeju: (kind: string) => `Trụ sở Phòng chống Thiên tai Jeju · ${kind}`,
     providerIts: 'CCTV đường bộ – Trung tâm Thông tin Giao thông Quốc gia',
     kinds: { coast: 'Vùng nguy cơ thiên tai ven biển', mountain: 'Giám sát tuyết vùng núi' },
     guideTitle: 'Nguồn video CCTV · Cách xem thêm CCTV',
     guide1:
-      'Video mặc định là camera gần điểm tham quan nhất trong số CCTV trực tiếp do Trụ sở Phòng chống Thiên tai tỉnh Jeju công khai (12 điểm ven biển nguy cơ thiên tai · 7 điểm giám sát tuyết vùng núi). Phát ngay, không cần khóa xác thực.',
+      'Video mặc định là camera gần điểm tham quan nhất trong số CCTV trực tiếp do Trụ sở Phòng chống Thiên tai tỉnh Jeju công khai (12 điểm ven biển nguy cơ thiên tai · 7 điểm giám sát tuyết vùng núi). Phát ngay, không cần khóa xác thực. Có thêm 5 camera của Vườn quốc gia Hallasan (Baengnokdam, Witse Oreum…).',
     guide2:
       'Thêm khóa CCTV của Trung tâm Thông tin Giao thông Quốc gia (ITS) vào {key} trong {env} để xem thêm CCTV đường bộ trong bán kính 5km.',
     guide3: 'Xem thêm CCTV giao thông nội thành·đường ven biển Jeju trên trang của Trung tâm Thông tin Giao thông Jeju.',
@@ -1216,6 +1217,11 @@ export const vi: Messages = {
       },
     },
     cctvs: {
+      baengnokdam: 'Hồ Baengnokdam',
+      wanggwanneung: 'Đỉnh Wanggwanneung',
+      witseoreum: 'Witse Oreum',
+      eoseungsaengak: 'Eoseungsaengak',
+      road1100: 'Đường 1100',
       tapdong: 'Tapdong',
       'gujwa-office': 'UBND Gujwa (Sehwa)',
       sinchang: 'Cảng Sinchang-ri',
