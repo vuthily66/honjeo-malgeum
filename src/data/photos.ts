@@ -286,7 +286,7 @@ export const PHOTOS: Record<string, Photo> = {
   'spot:suwolbong': tour('spot-suwolbong', '수월봉', '/cms/resource_photo/64/2820564_image2_1.jpg'),
   'spot:ttarabi': tour('spot-ttarabi', '따라비오름', '05/3535905_image2_1.jpg'),
   'spot:udo': tour('spot-udo', '우도산호해변 홍조단괴 서빈백사', '74/3011874_image2_1.jpg'),
-  'spot:wimi-camellia': tour('spot-wimi-camellia', '위미동백나무군락', '76/3557976_image2_1.jpg'),
+  'spot:wimi-camellia': tour('spot-wimi-camellia-2', '위미동백나무군락', '14/4267614_image2_1.jpg'),
   'spot:wollyeong': tour('spot-wollyeong', '월령 선인장군락지', '65/4150765_image2_1.jpg'),
   'spot:yongduam': tour('spot-yongduam', '용두암', '/cms/resource_photo/22/4127222_image2_1.jpg'),
   'night:arboretum-night-market': tour('night-arboretum-night-market', '수목원길 야시장', '75/4145975_image2_1.jpg'),
