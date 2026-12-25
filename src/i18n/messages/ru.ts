@@ -632,6 +632,14 @@ export const ru: Messages = {
     signedIn: (name: string) => `Вы вошли как ${name}`,
   },
 
+  parking: {
+    title: 'Парковка рядом',
+    away: (d: string) => `${d} от места`,
+    go: 'Маршрут',
+    note: 'Расстояние по прямой. Цену и свободные места уточняйте на месте. Источник: поиск мест Kakao',
+    search: 'Найти парковку в KakaoMap',
+  },
+
   reviews: {
     remove: 'Удалить',
     title: 'Отзывы',

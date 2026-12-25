@@ -619,6 +619,14 @@ export const ja: Messages = {
     signedIn: (name: string) => `${name} さんとしてログイン中`,
   },
 
+  parking: {
+    title: '近くの駐車場',
+    away: (d: string) => `${d}先`,
+    go: 'ルート案内',
+    note: '距離は直線距離です。料金と空きは現地でご確認ください。出典：カカオ場所検索',
+    search: 'カカオマップで駐車場を探す',
+  },
+
   reviews: {
     remove: '削除',
     title: '口コミ',

@@ -647,6 +647,14 @@ export const ko = {
     signedIn: (name: string) => `${name} 님으로 로그인했어요`,
   },
 
+  parking: {
+    title: '가까운 주차장',
+    away: (d: string) => `${d} 거리`,
+    go: '길찾기',
+    note: '거리는 직선거리예요. 요금과 빈자리는 현장에서 확인해 주세요. 자료: 카카오 장소 검색',
+    search: '카카오맵에서 주차장 찾기',
+  },
+
   reviews: {
     remove: '지우기',
     title: '후기',

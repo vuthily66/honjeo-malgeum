@@ -636,6 +636,14 @@ export const vi: Messages = {
     signedIn: (name: string) => `Đã đăng nhập với tên ${name}`,
   },
 
+  parking: {
+    title: 'Bãi đỗ xe gần đây',
+    away: (d: string) => `Cách ${d}`,
+    go: 'Chỉ đường',
+    note: 'Khoảng cách tính theo đường thẳng. Hãy xem phí và chỗ trống tại nơi. Nguồn: tìm kiếm địa điểm Kakao',
+    search: 'Tìm bãi đỗ xe trên KakaoMap',
+  },
+
   reviews: {
     remove: 'Xóa',
     title: 'Đánh giá',

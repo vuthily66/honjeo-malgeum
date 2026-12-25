@@ -612,6 +612,14 @@ export const en: Messages = {
     signedIn: (name: string) => `Signed in as ${name}`,
   },
 
+  parking: {
+    title: 'Nearby parking',
+    away: (d: string) => `${d} away`,
+    go: 'Directions',
+    note: 'Distances are in a straight line. Check fees and free spaces on site. Source: Kakao place search',
+    search: 'Find parking on KakaoMap',
+  },
+
   reviews: {
     remove: 'Delete',
     title: 'Reviews',

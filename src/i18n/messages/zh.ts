@@ -615,6 +615,14 @@ export const zh: Messages = {
     signedIn: (name: string) => `已登录：${name}`,
   },
 
+  parking: {
+    title: '附近停车场',
+    away: (d: string) => `距离${d}`,
+    go: '导航',
+    note: '距离为直线距离。收费和空位请以现场为准。资料：Kakao地点搜索',
+    search: '在KakaoMap查找停车场',
+  },
+
   reviews: {
     remove: '删除',
     title: '评价',

@@ -30,6 +30,7 @@ import { conditionLabel } from '../i18n/labels';
 import { nightPhoto, spotPhoto } from '../data/photos';
 import { ArrivalPanel } from './ArrivalInfo';
 import { FavoriteButton } from './FavoriteButton';
+import { NearbyParking } from './NearbyParking';
 import { PhotoImg } from './PhotoImg';
 import { PlaceReviews } from './PlaceReviews';
 import { WeatherIcon } from './WeatherIcon';
@@ -243,6 +244,8 @@ function InfoPanel({ target, text, night, userLocation, onOpenCctv, onBook }: In
           </p>
         )}
       </section>
+
+      <NearbyParking name={target.koName} position={target.position} />
 
       <section className="rounded-2xl bg-sky-50 p-3.5 ring-1 ring-sky-100">
         <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-sky-800">

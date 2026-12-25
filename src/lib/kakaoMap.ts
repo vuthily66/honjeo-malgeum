@@ -47,9 +47,11 @@ export interface KakaoMaps {
   /** 장소 검색 (libraries=services) */
   services?: {
     Places: new () => {
-      keywordSearch(keyword: string, callback: (data: Record<string, unknown>[], status: string) => void, options?: { rect?: string; size?: number }): void;
+      keywordSearch(keyword: string, callback: (data: Record<string, unknown>[], status: string) => void, options?: { rect?: string; size?: number; location?: KakaoLatLng; radius?: number }): void;
+      categorySearch(code: string, callback: (data: Record<string, unknown>[], status: string) => void, options: { location: KakaoLatLng; radius: number; sort?: string }): void;
     };
     Status: { OK: string; ZERO_RESULT: string };
+    SortBy: { DISTANCE: string };
   };
   event: {
     addListener(target: KakaoMap, type: string, handler: (event: { latLng: KakaoLatLng }) => void): void;

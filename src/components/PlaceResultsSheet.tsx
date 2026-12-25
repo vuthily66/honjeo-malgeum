@@ -8,6 +8,7 @@ import { conditionLabel } from '../i18n/labels';
 import { round1 } from '../lib/format';
 import { Sheet } from './FavoritesSheet';
 import { KakaoLink } from './KakaoRoute';
+import { NearbyParking } from './NearbyParking';
 import { PhotoImg } from './PhotoImg';
 import { PlaceReviews } from './PlaceReviews';
 import { WeatherIcon } from './WeatherIcon';
@@ -120,7 +121,8 @@ export function PlaceResultsSheet({ keyword, night, regionWeather, onOpenCctv, o
               </a>
             )}
           </div>
-          <div className="mt-4">
+          <div className="mt-4 space-y-5">
+            <NearbyParking name={picked.name} position={picked.position} />
             <PlaceReviews placeKey={picked.id} />
           </div>
           <p className="mt-3 text-xs text-slate-500">{picked.source === 'tour' ? t.find.sourceTour : t.find.sourceKakao}</p>
