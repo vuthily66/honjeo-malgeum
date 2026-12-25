@@ -454,6 +454,7 @@ export const ko = {
     sourceKma: '기상청 단기예보 조회서비스 — 초단기실황 · 초단기예보 · 단기예보',
     sourceJejuCctv: '한라산 국립공원 CCTV · 제주 재난안전대책본부 CCTV(공식 페이지 연결)',
     sourceIts: '국가교통정보센터(ITS) CCTV 오픈API',
+    sourceOsm: '일부 장소의 위치:',
     connected: '(연결됨)',
     notSet: '(키 미설정)',
     privacy: '개인정보처리방침',

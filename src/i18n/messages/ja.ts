@@ -429,6 +429,7 @@ export const ja: Messages = {
     sourceKma: '韓国気象庁 短期予報照会サービス — 超短期実況・超短期予報・短期予報',
     sourceJejuCctv: '漢拏山国立公園CCTV・済州 災難安全対策本部CCTV（公式ページへのリンク）',
     sourceIts: '国家交通情報センター（ITS）CCTV オープンAPI',
+    sourceOsm: '一部の場所の位置：',
     connected: '（接続済み）',
     notSet: '（キー未設定）',
     privacy: 'プライバシーポリシー（英語）',

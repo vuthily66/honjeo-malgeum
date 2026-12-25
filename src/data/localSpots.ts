@@ -272,7 +272,7 @@ const ROWS: readonly Row[] = [
     zh: ['正房瀑布', '直接泻向大海的壮观瀑布'],
     ja: ['正房滝', '海へ直接落ちる豪快な滝'],
     ru: ['Водопад Чонбан', 'Водопад, падающий прямо к морю'] } },
-  { id: 'eongtto', regionId: SOUTH, category: '숲길', at: [33.2685, 126.5], elevation: 240, art: 'forest', tip: 'afterRain', text: {
+  { id: 'eongtto', regionId: SOUTH, category: '숲길', at: [33.26843, 126.49996], elevation: 240, art: 'forest', tip: 'afterRain', text: {
     ko: ['엉또폭포', '큰비가 온 뒤에만 나타나는 높이 50m의 폭포'],
     en: ['Eongtto Falls', 'A 50m waterfall that appears only after heavy rain'],
     vi: ['Thác Eongtto', 'Thác cao 50m chỉ xuất hiện sau khi mưa lớn'],

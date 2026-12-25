@@ -422,6 +422,7 @@ export const en: Messages = {
     sourceKma: 'KMA short-range forecast service — real-time observations · nowcast · short-range forecast',
     sourceJejuCctv: 'Hallasan National Park CCTV · Jeju Disaster & Safety HQ CCTV (link to official page)',
     sourceIts: 'National Transport Information Center (ITS) CCTV open API',
+    sourceOsm: 'Some place locations:',
     connected: '(connected)',
     notSet: '(no key set)',
     privacy: 'Privacy Policy',

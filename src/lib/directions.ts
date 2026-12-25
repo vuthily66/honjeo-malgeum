@@ -24,15 +24,16 @@ export interface Stop {
 }
 
 /**
- * 좌표가 정상·산속이라 카카오맵이 ‘길이 없어요’라고 하는 곳의 주차장 (카카오맵 장소 검색에서 확인).
+ * 좌표가 정상·산속이라 카카오맵이 ‘길이 없어요’라고 하는 곳의 주차장이나 입구 도로 (OpenStreetMap에서 확인).
+ * 카카오 검색 결과의 좌표는 저장하면 안 되므로 여기에 옮겨 적지 마세요.
  * 길찾기 링크에만 씀 — 날씨·지도 표시는 원래 좌표 그대로
  */
 export const PARKING: ReadonlyArray<{ id: string; spot: LatLng; parking: LatLng }> = [
-  { id: 'seongsan-ilchulbong', spot: [33.4589, 126.9425], parking: [33.46136, 126.93494] },
-  { id: 'yeongsil', spot: [33.356, 126.496], parking: [33.34633, 126.49595] },
-  { id: 'yeongjusan', spot: [33.4046, 126.7963], parking: [33.40296, 126.8047] },
-  { id: 'eongtto', spot: [33.2685, 126.5], parking: [33.26707, 126.49774] },
-  { id: 'eoseungsaengak', spot: [33.3966, 126.4893], parking: [33.39208, 126.49461] },
+  { id: 'seongsan-ilchulbong', spot: [33.4589, 126.9425], parking: [33.4613, 126.93495] },
+  { id: 'yeongsil', spot: [33.356, 126.496], parking: [33.34633, 126.49597] },
+  { id: 'yeongjusan', spot: [33.4046, 126.7963], parking: [33.40293, 126.80475] },
+  { id: 'eongtto', spot: [33.26843, 126.49996], parking: [33.26696, 126.49711] },
+  { id: 'eoseungsaengak', spot: [33.3966, 126.4893], parking: [33.39212, 126.49469] },
 ];
 
 /** 차로 갈 수 있는 지점 */

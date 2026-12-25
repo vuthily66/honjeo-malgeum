@@ -446,6 +446,7 @@ export const vi: Messages = {
     sourceKma: 'Dịch vụ dự báo ngắn hạn KMA — quan trắc tức thời · dự báo cực ngắn · dự báo ngắn hạn',
     sourceJejuCctv: 'CCTV Vườn quốc gia Hallasan · CCTV Trụ sở Phòng chống Thiên tai Jeju (liên kết đến trang chính thức)',
     sourceIts: 'Open API CCTV – Trung tâm Thông tin Giao thông Quốc gia (ITS)',
+    sourceOsm: 'Vị trí một số địa điểm:',
     connected: '(đã kết nối)',
     notSet: '(chưa có khóa)',
     privacy: 'Chính sách quyền riêng tư (EN)',

@@ -32,6 +32,12 @@ export function Footer() {
             <li>
               {t.footer.sourceIts} {keyState(status.its)}
             </li>
+            <li>
+              {t.footer.sourceOsm}{' '}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-sky-500">
+                © OpenStreetMap contributors (ODbL)
+              </a>
+            </li>
           </ul>
         </div>
         <div>

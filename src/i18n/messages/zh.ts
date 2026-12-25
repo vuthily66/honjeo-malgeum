@@ -425,6 +425,7 @@ export const zh: Messages = {
     sourceKma: '韩国气象厅短期预报查询服务 — 超短期实况 · 超短期预报 · 短期预报',
     sourceJejuCctv: '汉拿山国立公园 CCTV · 济州灾难安全对策本部 CCTV（链接至官方页面）',
     sourceIts: '国家交通信息中心（ITS）CCTV 开放 API',
+    sourceOsm: '部分地点的位置：',
     connected: '（已连接）',
     notSet: '（未设置密钥）',
     privacy: '隐私政策（英文）',
