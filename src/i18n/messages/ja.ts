@@ -239,6 +239,8 @@ export const ja: Messages = {
     noFee: '料金情報がありません。訪問前にご確認ください。',
     page: 'カカオマップで見る',
     sourceTour: '出典：韓国観光公社 TourAPI · 内容は変わることがあります',
+    photoBy: '写真：韓国観光公社',
+    photoType: (type: string) => `公共ヌリ第${type}類型`,
     sourceKakao: '出典：カカオ場所検索',
     koreanOnly: '場所の名前と情報は韓国語で表示されます。',
     weather: (area: string) => `${area}の天気`,
@@ -436,6 +438,7 @@ export const ja: Messages = {
     notSet: '（キー未設定）',
     privacy: 'プライバシーポリシー（英語）',
     terms: '利用規約（英語）',
+    licenses: 'オープンソースライセンス',
     usageTitle: 'ご利用にあたって',
     usage: [
       '移動時間は、各地域の代表地点間の平均的な車での所要時間です。',

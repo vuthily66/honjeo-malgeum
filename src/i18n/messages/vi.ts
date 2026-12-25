@@ -255,6 +255,8 @@ export const vi: Messages = {
     noFee: 'Chưa có thông tin giá. Vui lòng kiểm tra trước khi đi.',
     page: 'Xem trên Kakao Map',
     sourceTour: 'Nguồn: TourAPI của Tổng cục Du lịch Hàn Quốc · có thể thay đổi',
+    photoBy: 'Ảnh: Tổng cục Du lịch Hàn Quốc',
+    photoType: (type: string) => `Giấy phép KOGL loại ${type}`,
     sourceKakao: 'Nguồn: tìm kiếm địa điểm Kakao',
     koreanOnly: 'Tên và thông tin địa điểm hiện bằng tiếng Hàn.',
     weather: (area: string) => `Thời tiết ${area}`,
@@ -453,6 +455,7 @@ export const vi: Messages = {
     notSet: '(chưa có khóa)',
     privacy: 'Chính sách quyền riêng tư (EN)',
     terms: 'Điều khoản sử dụng (EN)',
+    licenses: 'Giấy phép mã nguồn mở',
     usageTitle: 'Lưu ý',
     usage: [
       'Thời gian di chuyển là thời gian lái xe trung bình giữa các điểm đại diện của vùng.',

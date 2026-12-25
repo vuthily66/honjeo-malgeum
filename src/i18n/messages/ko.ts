@@ -262,6 +262,8 @@ export const ko = {
     noFee: '요금 정보가 없어요. 방문 전에 확인해 주세요.',
     page: '카카오맵에서 보기',
     sourceTour: '자료: 한국관광공사 TourAPI · 정보가 바뀔 수 있어요',
+    photoBy: '사진: 한국관광공사',
+    photoType: (type: string) => `공공누리 제${type}유형`,
     sourceKakao: '자료: 카카오 장소 검색',
     koreanOnly: '장소 이름과 정보는 한국어로 나와요.',
     weather: (area: string) => `${area} 날씨`,
@@ -461,6 +463,7 @@ export const ko = {
     notSet: '(키 미설정)',
     privacy: '개인정보처리방침',
     terms: '이용약관',
+    licenses: '오픈소스 라이선스',
     usageTitle: '이용 안내',
     usage: [
       '이동 시간은 지역 대표 지점 사이 평균 자동차 소요 시간이에요.',

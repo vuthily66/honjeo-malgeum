@@ -231,6 +231,8 @@ export const en: Messages = {
     noFee: 'No fee information. Please check before you visit.',
     page: 'Open in Kakao Map',
     sourceTour: 'Source: Korea Tourism Organization TourAPI · details may change',
+    photoBy: 'Photo: Korea Tourism Organization',
+    photoType: (type: string) => `KOGL Type ${type}`,
     sourceKakao: 'Source: Kakao place search',
     koreanOnly: 'Place names and details are shown in Korean.',
     weather: (area: string) => `Weather in ${area}`,
@@ -429,6 +431,7 @@ export const en: Messages = {
     notSet: '(no key set)',
     privacy: 'Privacy Policy',
     terms: 'Terms of Use',
+    licenses: 'Open-source licences',
     usageTitle: 'Good to know',
     usage: [
       'Travel times are average driving times between each area’s reference points.',

@@ -9,7 +9,7 @@ import { round1 } from '../lib/format';
 import { Sheet } from './FavoritesSheet';
 import { KakaoLink } from './KakaoRoute';
 import { NearbyParking } from './NearbyParking';
-import { PhotoImg } from './PhotoImg';
+import { TourPhoto } from './TourPhoto';
 import { PlaceReviews } from './PlaceReviews';
 import { WeatherIcon } from './WeatherIcon';
 
@@ -81,7 +81,7 @@ export function PlaceResultsSheet({ keyword, night, regionWeather, onOpenCctv, o
             <ArrowLeft aria-hidden className="size-4" />
             {t.find.back}
           </button>
-          {picked.image && <PhotoImg photo={{ src: picked.image }} className="mt-1 h-44 w-full rounded-2xl" />}
+          {picked.image && <TourPhoto key={picked.image} src={picked.image} type={picked.imageType} />}
           {picked.region && (
             <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700">
               {temperature(picked)}

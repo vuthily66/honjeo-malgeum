@@ -236,6 +236,8 @@ export const zh: Messages = {
     noFee: '暂无费用信息，请出行前确认。',
     page: '在 Kakao 地图中查看',
     sourceTour: '来源：韩国观光公社 TourAPI · 信息可能变动',
+    photoBy: '图片：韩国观光公社',
+    photoType: (type: string) => `公共Nuri第${type}类型`,
     sourceKakao: '来源：Kakao 地点搜索',
     koreanOnly: '地点名称和信息以韩语显示。',
     weather: (area: string) => `${area}天气`,
@@ -432,6 +434,7 @@ export const zh: Messages = {
     notSet: '（未设置密钥）',
     privacy: '隐私政策（英文）',
     terms: '使用条款（英文）',
+    licenses: '开源许可',
     usageTitle: '使用说明',
     usage: [
       '行车时间为各区域代表地点之间的平均驾车时间。',

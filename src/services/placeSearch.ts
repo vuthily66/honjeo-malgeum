@@ -16,6 +16,8 @@ export interface Place {
   region: RegionId | null;
   phone: string;
   image: string;
+  /** 관광공사 사진의 공공누리 유형 번호 (1 = 출처 표시, 3 = 출처 표시 + 변경 금지). 모르면 없음 */
+  imageType?: string;
   source: 'tour' | 'kakao';
   /** 관광공사: 상세 조회에 쓰는 콘텐츠 종류 번호 */
   typeId?: string;
@@ -58,6 +60,7 @@ export function tourPlace(item: Raw): Place | null {
     address: [text(item.addr1), text(item.addr2)].filter(Boolean).join(' '),
     phone: text(item.tel),
     image: text(item.firstimage).replace(/^http:/, 'https:'),
+    imageType: text(item.cpyrhtDivCd).match(/^Type([1-4])$/)?.[1],
     source: 'tour',
     typeId: text(item.contenttypeid),
   });

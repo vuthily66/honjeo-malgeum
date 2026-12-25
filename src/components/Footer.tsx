@@ -57,6 +57,9 @@ export function Footer() {
         <a href={withBase('terms.html') + docHash} target="_blank" rel="noopener" className="text-slate-600 underline-offset-2 hover:text-sky-700 hover:underline focus-visible:outline-2 focus-visible:outline-sky-500">
           {t.footer.terms}
         </a>
+        <a href={withBase('licenses.html')} target="_blank" rel="noopener" className="text-slate-600 underline-offset-2 hover:text-sky-700 hover:underline focus-visible:outline-2 focus-visible:outline-sky-500">
+          {t.footer.licenses}
+        </a>
       </nav>
       <PhotoCredits />
     </footer>
