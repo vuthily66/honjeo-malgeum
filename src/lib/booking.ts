@@ -124,16 +124,17 @@ export function nightTarget(spot: NightSpot, weather: DerivedWeather): BookTarge
 
 /** ‘지금 날씨 추천 포인트’ (최대 2개) */
 export type WeatherPoint =
-  | { key: 'rainIndoor' | 'rainOutdoor' | 'clearStars' | 'mild' }
+  | { key: 'rainIndoor' | 'rainOutdoor' | 'clearStars' | 'needsRain' | 'mild' }
   | { key: 'windStrong' | 'calmOutdoor'; wind: number }
   | { key: 'cold'; feels: number };
 
-export function weatherPoints(target: Pick<BookTarget, 'indoor' | 'stars' | 'weather'>): WeatherPoint[] {
+export function weatherPoints(target: Pick<BookTarget, 'id' | 'indoor' | 'stars' | 'weather'>): WeatherPoint[] {
   const { weather, indoor, stars } = target;
   const points: WeatherPoint[] = [];
   const wind = Math.round(weather.windSpeed * 10) / 10;
   if (wet(weather)) points.push({ key: indoor ? 'rainIndoor' : 'rainOutdoor' });
   else if (!indoor && weather.windSpeed >= 9) points.push({ key: 'windStrong', wind });
+  else if (spotInfo(target.id).afterRain) points.push({ key: 'needsRain' });
   else if (stars && weather.sky === 'clear') points.push({ key: 'clearStars' });
   else if (!indoor && weather.windSpeed < 4) points.push({ key: 'calmOutdoor', wind });
   if (wet(weather) && !indoor && weather.windSpeed >= 9) points.push({ key: 'windStrong', wind });

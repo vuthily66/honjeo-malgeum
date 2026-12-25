@@ -108,7 +108,8 @@ export type AssessReasonCode =
   | 'highPop'
   | 'clearCalm'
   | 'cloudyOk'
-  | 'afterDark';
+  | 'afterDark'
+  | 'needsRain';
 
 export interface SpotAssessment {
   level: Suitability;

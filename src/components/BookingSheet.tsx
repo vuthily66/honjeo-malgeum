@@ -219,6 +219,8 @@ function InfoPanel({ target, text, night, userLocation, onOpenCctv, onBook }: In
         return t.booking.points[point.key](point.wind);
       case 'cold':
         return t.booking.points.cold(point.feels);
+      case 'needsRain':
+        return t.assess.needsRain();
       default:
         return t.booking.points[point.key];
     }

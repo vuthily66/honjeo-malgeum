@@ -79,7 +79,7 @@ function candidates({ snapshot, currentId, spotWeather, now = new Date() }: Assi
     // 도착하면 해가 진 뒤인 곳도 뺌
     if (assessVisit(spot, weather, arriveAt(minutes)).level === 'dark') return [];
     const assessment = assessVisit(spot, weather, now);
-    if (assessment.level === 'avoid' || assessment.level === 'dark') return [];
+    if (assessment.level === 'avoid' || assessment.level === 'dark' || assessment.reason === 'needsRain') return [];
     return [{ kind: 'day' as const, id: spot.id, regionId: spot.regionId, minutes, assessment, open, target, weather, outdoor: !target.indoor }];
   });
 }

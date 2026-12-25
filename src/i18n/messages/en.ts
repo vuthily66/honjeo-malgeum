@@ -62,6 +62,7 @@ export const en: Messages = {
     dark: 'Better after sunrise',
     /** 비 때문에 ‘주의’일 때 caution 대신 */
     wet: 'Rain/snow possible (bring an umbrella)',
+    afterRain: 'Best after heavy rain',
   },
 
   assess: {
@@ -81,6 +82,7 @@ export const en: Messages = {
     clearCalm: () => 'Sunny and calm · now’s your chance',
     cloudyOk: () => 'A few clouds, but no rain or wind to worry about',
     afterDark: () => 'It’s dark out, so it may be closed or unlit',
+    needsRain: () => 'The waterfall appears only after heavy rain',
   },
 
   header: {

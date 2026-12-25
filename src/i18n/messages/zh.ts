@@ -67,6 +67,7 @@ export const zh: Messages = {
     dark: '建议天亮后再去',
     /** 비 때문에 ‘주의’일 때 caution 대신 */
     wet: '注意雨雪（请带伞）',
+    afterRain: '建议大雨过后再去',
   },
 
   assess: {
@@ -86,6 +87,7 @@ export const zh: Messages = {
     clearCalm: () => '天气晴朗、风平浪静 · 现在正是好时机',
     cloudyOk: () => '虽有云，但不用担心风雨',
     afterDark: () => '天已黑，可能已关门或照明不足',
+    needsRain: () => '只有大雨过后才能看到瀑布',
   },
 
   header: {

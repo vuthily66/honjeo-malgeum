@@ -86,8 +86,11 @@ export function isDarkAt(spotId: string, now: Date): boolean {
 /** 날씨와 지금 시각을 함께 본 방문 적합도. 비·강풍(avoid)이면 그 이유를 먼저 알립니다 */
 export function assessVisit(spot: Pick<Spot, 'id' | 'category'>, weather: DerivedWeather, now: Date): SpotAssessment {
   const assessment = assessSpot(weather, spot.category);
-  if (assessment.level === 'avoid' || !isDarkAt(spot.id, now)) return assessment;
-  return { ...assessment, level: 'dark', reason: 'afterDark' };
+  if (assessment.level === 'avoid') return assessment;
+  if (isDarkAt(spot.id, now)) return { ...assessment, level: 'dark', reason: 'afterDark' };
+  // 큰비가 온 뒤에만 볼 수 있는 곳은 맑아도 ‘가기 좋아요’라고 하지 않음 (며칠 치 강수량은 받지 않아 물이 흐르는지는 모름)
+  if (spotInfo(spot.id).afterRain && !weather.isPrecipitating) return { ...assessment, level: 'caution', reason: 'needsRain' };
+  return assessment;
 }
 
 export function nightTags(spot: NightSpot, weather: DerivedWeather): NightTag[] {

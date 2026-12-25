@@ -31,6 +31,8 @@ export interface SpotInfo {
   amenities: readonly Amenity[];
   /** 식당: ‘무료 입장’으로 보이지 않게 */
   food?: true;
+  /** 큰비가 온 뒤에만 볼 수 있는 곳 */
+  afterRain?: true;
   /** 매주 쉬는 요일 (0 일요일 ~ 6 토요일) */
   closedWeekday?: number;
 }
@@ -103,6 +105,7 @@ export const SPOT_INFO: Record<string, SpotInfo> = {
   jeongmul: { hours: null, minutes: 60, parking: 'free', price: free, amenities: ['parkingFree'] },
   hangpaduri: { hours: h('09:00', '18:00', '17:30'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'] },
   'jeju-modern-art': { hours: h('09:00', '18:00', '17:30'), minutes: 60, parking: 'free', price: p(2000, 1000, 500), amenities: ['parkingFree', 'indoor', 'restroom'], closedWeekday: 1 },
+  eongtto: { hours: h('09:00', '18:00'), minutes: 30, parking: 'free', price: free, amenities: ['parkingFree', 'restroom'], afterRain: true },
   jeongbang: { hours: h('09:00', '17:10'), minutes: 40, parking: 'free', price: p(2000, 1000, 1000), amenities: ['parkingFree', 'restroom'] },
   jejigi: { hours: null, minutes: 40, parking: 'none', price: free, amenities: [] },
   'bomok-haenyeo': { hours: h('10:00', '20:00'), minutes: 60, parking: 'free', price: free, amenities: ['parkingFree', 'indoor', 'restroom'], food: true },

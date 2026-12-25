@@ -70,6 +70,7 @@ export const ja: Messages = {
     dark: '日の出後の訪問がおすすめ',
     /** 비 때문에 ‘주의’일 때 caution 대신 */
     wet: '雨・雪に注意(傘を用意)',
+    afterRain: '大雨の後がおすすめ',
   },
 
   assess: {
@@ -89,6 +90,7 @@ export const ja: Messages = {
     clearCalm: () => '晴れて風も穏やかです。今がチャンスです',
     cloudyOk: () => '雲はありますが、雨や風の心配はありません',
     afterDark: () => '日が暮れたため、閉まっているか暗い可能性があります',
+    needsRain: () => '大雨の後だけ滝が見られます',
   },
 
   header: {

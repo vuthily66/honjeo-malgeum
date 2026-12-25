@@ -31,6 +31,7 @@ export const PARKING: ReadonlyArray<{ id: string; spot: LatLng; parking: LatLng 
   { id: 'seongsan-ilchulbong', spot: [33.4589, 126.9425], parking: [33.46136, 126.93494] },
   { id: 'yeongsil', spot: [33.356, 126.496], parking: [33.34633, 126.49595] },
   { id: 'yeongjusan', spot: [33.4046, 126.7963], parking: [33.40296, 126.8047] },
+  { id: 'eongtto', spot: [33.2685, 126.5], parking: [33.26707, 126.49774] },
   { id: 'eoseungsaengak', spot: [33.3966, 126.4893], parking: [33.39208, 126.49461] },
 ];
 

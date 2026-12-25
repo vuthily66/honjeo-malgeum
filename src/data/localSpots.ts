@@ -23,6 +23,7 @@ const TIPS = {
   quiet: { ko: '주민이 사는 마을이에요. 조용히 걸어 주세요', en: 'People live in this village, so please walk quietly', vi: 'Đây là làng có người dân sinh sống, hãy đi nhẹ nói khẽ', zh: '这里有村民居住，请安静游览', ja: '住民が暮らす村です。静かに歩いてください', ru: 'Здесь живут люди, пожалуйста, не шумите' },
   reserve: { ko: '예약이 필요할 수 있어요. 가기 전에 확인해 주세요', en: 'Booking may be required, so check before you go', vi: 'Có thể cần đặt trước, hãy kiểm tra trước khi đi', zh: '可能需要预约，出发前请确认', ja: '予約が必要な場合があります。行く前に確認してください', ru: 'Может понадобиться запись: уточните заранее' },
   winter: { ko: '겨울에는 미끄러워요. 아이젠을 챙기고 통제 여부를 확인해 주세요', en: 'Slippery in winter: bring crampons and check for closures', vi: 'Mùa đông trơn trượt: mang đinh bám giày và kiểm tra lệnh cấm', zh: '冬季路滑，请带冰爪并确认是否封路', ja: '冬は滑ります。アイゼンを持ち、規制を確認してください', ru: 'Зимой скользко: возьмите кошки и узнайте, открыта ли тропа' },
+  afterRain: { ko: '한라산 쪽에 큰비(약 70mm 이상)가 온 뒤에만 물이 흘러요. 폭우 중에는 가지 말고, 비가 약해진 뒤 통제 여부를 확인해 주세요', en: 'Water flows only after heavy rain (about 70mm or more) on the Hallasan side. Do not go during a downpour: wait until it eases and check for closures', vi: 'Chỉ có nước sau khi mưa lớn (khoảng 70mm trở lên) ở phía núi Hallasan. Đừng đi khi đang mưa to, hãy đợi mưa ngớt và kiểm tra có bị cấm vào không', zh: '只有汉拿山一带下大雨（约70毫米以上）后才有水流。暴雨时请勿前往，雨势减弱后请确认是否管制', ja: '漢拏山側に大雨（約70mm以上）が降った後だけ水が流れます。豪雨の最中は行かず、弱まってから規制を確認してください', ru: 'Вода течёт только после сильного дождя (около 70 мм и больше) в районе Халласана. Не ходите туда в ливень: дождитесь, пока он ослабнет, и узнайте, открыт ли проход' },
 } satisfies Record<string, Line>;
 
 const CAMELLIA_NOW: Line = { ko: '동백꽃이 피는 때예요 🌺', en: 'Camellias are usually in bloom now 🌺', vi: 'Đang mùa hoa trà nở 🌺', zh: '现在是山茶花期 🌺', ja: 'いまは椿の咲く時期です 🌺', ru: 'Сейчас время цветения камелий 🌺' };
@@ -271,6 +272,13 @@ const ROWS: readonly Row[] = [
     zh: ['正房瀑布', '直接泻向大海的壮观瀑布'],
     ja: ['正房滝', '海へ直接落ちる豪快な滝'],
     ru: ['Водопад Чонбан', 'Водопад, падающий прямо к морю'] } },
+  { id: 'eongtto', regionId: SOUTH, category: '숲길', at: [33.2685, 126.5], elevation: 240, art: 'forest', tip: 'afterRain', text: {
+    ko: ['엉또폭포', '큰비가 온 뒤에만 나타나는 높이 50m의 폭포'],
+    en: ['Eongtto Falls', 'A 50m waterfall that appears only after heavy rain'],
+    vi: ['Thác Eongtto', 'Thác cao 50m chỉ xuất hiện sau khi mưa lớn'],
+    zh: ['Eongtto瀑布', '只在大雨过后出现的50米高瀑布'],
+    ja: ['オントポッポ（オント滝）', '大雨の後だけ現れる高さ50mの滝'],
+    ru: ['Водопад Онтто', 'Водопад высотой 50 м, который появляется только после сильного дождя'] } },
   { id: 'jejigi', regionId: SOUTH, category: '오름', at: [33.2418, 126.6093], elevation: 92, art: 'oreum', tip: 'noParking', text: {
     ko: ['제지기오름', '보목포구와 섶섬이 내려다보이는 작은 마을 오름'],
     en: ['Jejigi Oreum', 'Small village cone overlooking Bomok port and Seopseom islet'],

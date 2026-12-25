@@ -45,7 +45,7 @@ const RULES: Record<TagId, TagRule> = {
   indoor: { day: (s) => s.category === '실내/전시', night: (s) => s.covered, words: ['실내', '실내추천', '비오는날', '전시', 'indoor', 'rainy day', 'trong nhà', 'trời mưa', '室内', '雨天', '屋内', '雨の日', 'в помещении', 'дождь'] },
   camellia: { day: idIn('camellia-hill', 'hueree', 'wimi-camellia', 'sinheung-camellia', 'dongbaek-dongsan'), words: ['동백', '동백꽃', 'camellia', 'hoa trà', '山茶', '山茶花', '椿', 'камелия'] },
   tangerine: { day: idIn('hueree'), words: ['감귤', '귤', '귤따기', '감귤체험', 'tangerine', 'mandarin', 'quýt', '柑橘', '橘子', 'みかん', 'мандарин'] },
-  waterfall: { day: idIn('cheonjiyeon', 'jeongbang'), night: idIn('cheonjiyeon-night'), words: ['폭포', 'waterfall', 'thác', '瀑布', '滝', 'водопад'] },
+  waterfall: { day: idIn('cheonjiyeon', 'jeongbang', 'eongtto'), night: idIn('cheonjiyeon-night'), words: ['폭포', 'waterfall', 'thác', '瀑布', '滝', 'водопад'] },
   sunset: { day: idIn('iho-teu', 'sinchang', 'suwolbong'), words: ['일몰', '노을', '석양', 'sunset', 'hoàng hôn', '日落', '夕阳', '夕日', 'закат'] },
   surfing: { day: idIn('jungmun-saekdal'), words: ['서핑', 'surf', 'surfing', 'lướt sóng', '冲浪', 'サーフィン', 'сёрфинг'] },
   cafe: { day: (s) => spotInfo(s.id).amenities.includes('cafe'), night: (s) => spotInfo(s.id).amenities.includes('cafe'), words: ['카페', '카페거리', 'cafe', 'coffee', 'cà phê', '咖啡', 'カフェ', 'кафе', 'кофе'] },

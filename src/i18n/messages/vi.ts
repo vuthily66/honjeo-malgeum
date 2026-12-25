@@ -86,6 +86,7 @@ export const vi: Messages = {
     dark: 'Nên đi khi trời sáng',
     /** 비 때문에 ‘주의’일 때 caution 대신 */
     wet: 'Chú ý mưa/tuyết (mang ô)',
+    afterRain: 'Nên đi sau mưa lớn',
   },
 
   assess: {
@@ -105,6 +106,7 @@ export const vi: Messages = {
     clearCalm: () => 'Trời nắng, gió nhẹ · Đi ngay kẻo lỡ!',
     cloudyOk: () => 'Có mây nhưng không lo mưa gió',
     afterDark: () => 'Trời đã tối, có thể đã đóng cửa hoặc thiếu sáng',
+    needsRain: () => 'Chỉ thấy thác sau khi mưa lớn',
   },
 
   header: {

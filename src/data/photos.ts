@@ -270,6 +270,7 @@ export const PHOTOS: Record<string, Photo> = {
   'spot:jayeon-sarang': tour('spot-jayeon-sarang', '자연사랑미술관', '93/3547993_image2_1.jpg'),
   'spot:jeju-modern-art': tour('spot-jeju-modern-art', '제주현대미술관', '78/4088678_image2_1.jpg'),
   'spot:jeoji': tour('spot-jeoji', '저지오름(닥몰오름, 새오름)', '16/4171816_image2_1.jpeg'),
+  'spot:eongtto': tour('spot-eongtto', '엉또폭포', '58/3536058_image2_1.jpg'),
   'spot:jeongbang': tour('spot-jeongbang', '정방폭포', '/cms/resource_photo/32/3052932_image2_1.jpg'),
   'spot:jeongmul': tour('spot-jeongmul', '정물오름', '/cms/resource_photo/17/3545717_image2_1.jpg'),
   'spot:keuneong': tour('spot-keuneong', '남원 큰엉해안', '91/4170191_image2_1.JPG'),

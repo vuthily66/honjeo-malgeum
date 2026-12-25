@@ -172,6 +172,7 @@ function detectIntents(text: string, placeAlias: string | undefined): Set<Intent
 /* ───────── 답변 만들기 ───────── */
 
 const verdictOf = ({ level, reason }: SpotAssessment, t: Messages) => {
+  if (reason === 'needsRain') return t.assess.needsRain();
   if (level === 'good') return t.chat.answers.regionGood;
   if (level === 'caution') return isWetCaution(reason) ? t.chat.answers.regionCautionWet : t.chat.answers.regionCaution;
   if (level === 'dark') return t.assess.afterDark();

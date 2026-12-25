@@ -92,6 +92,7 @@ export const ko = {
     dark: '해 뜬 뒤 방문 추천',
     /** 비 때문에 ‘주의’일 때 caution 대신 */
     wet: '비·눈 주의 (우산 준비)',
+    afterRain: '큰비 온 뒤 방문 추천',
   },
 
   /** 관광지 방문 적합도 판정 이유. wind(m/s) · rain(mm/h) · pop(%) */
@@ -112,6 +113,7 @@ export const ko = {
     clearCalm: () => '맑고 바람이 잔잔해요 · 지금이 기회예요',
     cloudyOk: () => '구름은 있어도 비·바람 걱정은 없어요',
     afterDark: () => '해가 져서 문을 닫았거나 어두울 수 있어요',
+    needsRain: () => '큰비가 온 뒤에만 폭포를 볼 수 있어요',
   },
 
   header: {

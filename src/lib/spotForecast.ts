@@ -102,8 +102,8 @@ function dayCandidates({ plan, now, spotWeather }: OutlookContext): Candidate[] 
     const isIndoor = spot.category === INDOOR;
     if (wet && !isIndoor) continue;
     // 문 닫을 시간·해 진 뒤도 도착하는 시각으로 봅니다
-    const { level } = assessVisit(spot, weatherAt(weather, arrival), new Date(at));
-    if (level === 'avoid' || level === 'dark') continue;
+    const { level, reason } = assessVisit(spot, weatherAt(weather, arrival), new Date(at));
+    if (level === 'avoid' || level === 'dark' || reason === 'needsRain') continue;
     list.push({
       kind: 'day',
       id: spot.id,
