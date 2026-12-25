@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Cctv, ChevronRight, ExternalLink, Search } from 'lucide-react';
 import type { RegionId, WeatherSnapshot } from '../types/weather';
 import { REGION_BY_ID, type LatLng } from '../data/jeju';
-import { CCTV_GROUPS, isLinkOnlyCctv, isLiveCctv, jejuCctvPage, jejuCctvUrl, type CctvGroup, type JejuCctv } from '../data/jejuCctv';
+import { CCTV_GROUPS, JEJU_CCTVS, isLinkOnlyCctv, isLiveCctv, jejuCctvPage, jejuCctvUrl, type CctvGroup, type JejuCctv } from '../data/jejuCctv';
 import { normalizePlaceText } from '../i18n/placeAliases';
 import { camerasNear } from '../lib/cctvList';
 import { cn } from '../lib/cn';
@@ -21,6 +21,7 @@ interface CctvTabProps {
   onOpen: (cam: JejuCctv) => void;
 }
 
+const ANY_LIVE = JEJU_CCTVS.some(isLiveCctv);
 const rankOf = (cam: JejuCctv) => (isLiveCctv(cam) ? 0 : isLinkOnlyCctv(cam) ? 1 : 2);
 
 /** 모바일 ‘실시간 CCTV’ 탭 — 제주 재난안전대책본부 카메라를 가까운 순으로. 지역별로 고르고 이름으로 찾을 수 있음 */
@@ -47,7 +48,7 @@ export function CctvTab({ snapshot, night, currentId, position, onOpen }: CctvTa
         <h2 id="cctv-tab-title" className="text-lg font-extrabold text-slate-900">
           {t.cctvTab.title}
         </h2>
-        <p className="mt-0.5 text-sm text-slate-500">{t.cctvTab.hint}</p>
+        <p className="mt-0.5 text-sm text-slate-500">{ANY_LIVE ? t.cctvTab.hint : t.cctvTab.hintOfficial}</p>
       </div>
 
       <label className="flex items-center gap-2 rounded-full bg-white px-3.5 py-2 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-sky-500">
@@ -107,7 +108,7 @@ export function CctvTab({ snapshot, night, currentId, position, onOpen }: CctvTa
                       <PlaceName name={place.plain.cctv(cam.id, cam.name)} korean={place.korean.cctv(cam.id, cam.name)} />
                     </span>
                     <span className="block text-xs leading-snug text-slate-600">
-                      {!isLinkOnlyCctv(cam) ? t.cctvTab.noStream : cam.kind === '산간 적설감시' ? t.cctvTab.mountain : t.cctvTab.coast} · {km < 1 ? '<1' : Math.round(km)}km
+                      {!isLinkOnlyCctv(cam) ? t.cctvTab.noStream : cam.kind === '한라산 국립공원' ? t.cctv.providerHalla : cam.kind === '산간 적설감시' ? t.cctvTab.mountain : t.cctvTab.coast} · {km < 1 ? '<1' : Math.round(km)}km
                     </span>
                     <span className="block text-xs font-bold text-sky-700">{t.cctvTab.openPage}</span>
                   </span>

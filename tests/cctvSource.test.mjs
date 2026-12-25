@@ -3,25 +3,22 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { loadModules } from './helpers.mjs';
 
-const [{ JEJU_CCTVS, isLinkOnlyCctv, isLiveCctv, jejuCctvPage }, { findNearbyJejuCctvs }, { SPOTS }] = await loadModules(
+const [{ JEJU_CCTVS, isLinkOnlyCctv, isLiveCctv, jejuCctvPage }, { findNearbyJejuCctvs }] = await loadModules(
   '/src/data/jejuCctv.ts',
   '/src/services/weatherApi.ts',
-  '/src/data/jeju.ts',
 );
 
-test('재난안전대책본부 CCTV 20곳은 앱에서 재생하지 않고 공식 페이지로 연결한다', () => {
+test('허락받지 않은 CCTV 25곳은 앱에서 재생하지 않고 공식 페이지로 연결한다', () => {
   const linked = JEJU_CCTVS.filter(isLinkOnlyCctv);
-  assert.equal(linked.length, 20);
-  for (const cam of linked) assert.match(jejuCctvPage(cam), /^https:\/\/bangjae\.jeju\.go\.kr\//);
-  assert.ok(JEJU_CCTVS.filter(isLiveCctv).every((cam) => cam.kind === '한라산 국립공원'));
-});
-
-test('어느 관광지에서 열어도 재생할 카메라가 있고, 재난안전대책본부 영상은 없다', () => {
-  for (const { position: [lat, lng], name } of SPOTS) {
-    const cams = findNearbyJejuCctvs(lat, lng, { radiusKm: 200 });
-    assert.ok(cams.length > 0, name);
-    assert.ok(cams.every((cam) => cam.url.startsWith('https://hallacctv.kr/')), name);
+  const halla = linked.filter((cam) => cam.kind === '한라산 국립공원');
+  assert.equal(linked.length, 25);
+  assert.equal(halla.length, 5);
+  for (const cam of linked) {
+    const page = cam.kind === '한라산 국립공원' ? /^https:\/\/www\.jeju\.go\.kr\/tool\/hallacctv\// : /^https:\/\/bangjae\.jeju\.go\.kr\//;
+    assert.match(jejuCctvPage(cam), page);
   }
+  assert.equal(JEJU_CCTVS.filter(isLiveCctv).length, 0);
+  assert.deepEqual(findNearbyJejuCctvs(33.36, 126.53, { radiusKm: 200 }), []);
 });
 
 test('영상 중계 설정이 남아 있지 않다', () => {

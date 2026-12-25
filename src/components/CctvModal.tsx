@@ -136,7 +136,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
     };
   }, [hasItsKey, target.lat, target.lng]);
 
-  // 실제 영상: 재난안전대책본부 CCTV(키 불필요) + ITS 도로 CCTV(키가 있을 때)를 가까운 순으로
+  // 실제 영상: 앱 재생을 허락받은 제주 CCTV + ITS 도로 CCTV(키가 있을 때)를 가까운 순으로. 하나도 없을 수 있습니다
   const itsCams = its.status === 'ready' ? its.list : [];
   // 30km 안에 없으면(드묾) 가장 가까운 곳들로
   const within = findNearbyJejuCctvs(target.lat, target.lng);
@@ -151,13 +151,13 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
   const linked = JEJU_CCTVS.filter(isLinkOnlyCctv)
     .map((cam) => ({ cam, km: haversineKm(target.lat, target.lng, cam.position[0], cam.position[1]) }))
     .sort((a, b) => a.km - b.km)
-    .slice(0, 2);
+    .slice(0, liveCams.length > 0 ? 2 : 4);
   const index = Math.max(0, liveCams.findIndex((cctv) => cctv.id === camId));
-  const current = liveCams[index];
+  const current: CctvInfo | undefined = liveCams[index];
   const weather = target.weather;
 
   // 영상과 견줄 수치는 카메라가 있는 곳의 날씨. 받지 못했을 때만 관광지 날씨로 대신하고 기준을 밝힙니다
-  const cameraWeather = useCameraWeather(current.lat, current.lng, now);
+  const cameraWeather = useCameraWeather(current?.lat ?? target.lat, current?.lng ?? target.lng, now);
   const loading = cameraWeather.status === 'loading';
   const shown = cameraWeather.weather ?? (loading ? null : weather);
 
@@ -185,20 +185,22 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
 
   const assessment = weather && assessVisit({ id: target.spotId, category: target.category }, weather, now);
   const liveName = (cctv: CctvInfo) => place.cctvName(cctv.id.replace(/^jeju:/, ''), cctv.name);
-  const camName = liveName(current);
   // 카메라를 바꾸면 새 영상이 알려 줄 때까지 ‘연결 중’
+  const currentUrl = current?.url ?? '';
   const [reported, setReported] = useState<{ url: string; state: PlayerState } | null>(null);
-  const reportState = useCallback((state: PlayerState) => setReported({ url: current.url, state }), [current.url]);
-  const playerState = reported?.url === current.url ? reported.state : 'connecting';
+  const reportState = useCallback((state: PlayerState) => setReported({ url: currentUrl, state }), [currentUrl]);
+  const playerState = reported?.url === currentUrl ? reported.state : 'connecting';
   // CCTV 탭에서 카메라를 골라 열었으면 카메라 이름이 제목이고, 판정의 기준 관광지는 판정 칸에 밝힙니다
-  const camRegion = JEJU_CCTVS.find((cctv) => `jeju:${cctv.id}` === current.id)?.regionId ?? target.regionId;
+  const camRegion = JEJU_CCTVS.find((cctv) => `jeju:${cctv.id}` === current?.id)?.regionId ?? target.regionId;
   const spotName = place.spotName(target.spotId);
+  const camName = current ? liveName(current) : spotName;
   const weatherBar = (className: string) => (
     <CctvWeatherBar weather={shown} loading={loading} basis={cameraWeather.weather ? camName : spotName} now={now} large={full} className={className} />
   );
-  const title = target.preferCctvId ? place.plain.cctv(current.id.replace(/^jeju:/, ''), current.name) : place.spot(target.spotId).name;
-  const titleKorean = target.preferCctvId ? place.korean.cctv(current.id.replace(/^jeju:/, ''), current.name) : place.korean.spot(target.spotId);
-  const subtitle = target.preferCctvId
+  const byCamera = current && target.preferCctvId ? current : null;
+  const title = byCamera ? place.plain.cctv(byCamera.id.replace(/^jeju:/, ''), byCamera.name) : place.spot(target.spotId).name;
+  const titleKorean = byCamera ? place.korean.cctv(byCamera.id.replace(/^jeju:/, ''), byCamera.name) : place.korean.spot(target.spotId);
+  const subtitle = byCamera
     ? place.regionName(camRegion)
     : `${place.regionName(target.regionId)} · ${t.category[target.category]}`;
 
@@ -242,6 +244,8 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
           <div className="grid gap-5 lg:grid-cols-5">
             {/* 화면 */}
             <div className="min-w-0 lg:col-span-3">
+              {current ? (
+              <>
               <div
                 ref={frameRef}
                 onPointerMove={showControls}
@@ -309,7 +313,14 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
                 })}
               </div>
 
-              <CamSourceNote current={current} its={its} />
+              <CamSourceNote current={current} />
+              </>
+              ) : (
+                <p role="status" className="rounded-2xl bg-slate-50 p-4 text-sm font-semibold leading-relaxed text-slate-600 ring-1 ring-slate-200">
+                  {its.status === 'loading' ? t.cctv.loadingIts : t.cctv.noLive}
+                </p>
+              )}
+              <ItsErrorNote its={its} />
 
               {linked.length > 0 && (
                 <div className="mt-3">
@@ -427,6 +438,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
               <ExternalButton href="https://bangjae.jeju.go.kr/realtimeinfor/cctv/danger.htm">
                 {t.cctv.linkBangjae}
               </ExternalButton>
+              <ExternalButton href="https://www.jeju.go.kr/tool/hallacctv/">{t.cctv.linkHalla}</ExternalButton>
               <ExternalButton href="https://www.its.go.kr">{t.cctv.linkIts}</ExternalButton>
               <ExternalButton href="https://www.jejuits.go.kr">{t.cctv.linkJejuIts}</ExternalButton>
             </div>
@@ -437,7 +449,7 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
   );
 }
 
-function CamSourceNote({ current, its }: { current: CctvInfo; its: ItsState }) {
+function CamSourceNote({ current }: { current: CctvInfo }) {
   const { t } = useI18n();
   const provider =
     current.providerKind === 'its'
@@ -446,19 +458,22 @@ function CamSourceNote({ current, its }: { current: CctvInfo; its: ItsState }) {
         ? t.cctv.providerHalla
         : t.cctv.providerJeju(t.cctv.kinds[current.providerKind === 'jeju-mountain' ? 'mountain' : 'coast']);
   return (
-    <>
-      <p className="mt-2 text-xs leading-relaxed text-slate-500">
+    <p className="mt-2 text-xs leading-relaxed text-slate-500">
         <b className="font-bold text-slate-700">{t.cctv.liveTag}</b> · {provider} · {t.cctv.liveDistance(current.distanceKm.toFixed(1))}
         <br />
         {t.cctv.liveNote} {t.cctv.timeNote}
-      </p>
-      {its.status === 'error' && (
-        <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
-          <Info aria-hidden className="mt-px size-3.5 shrink-0 text-amber-500" />
-          {t.cctv.itsError(apiErrorText(its.code, its.message, t))}
-        </p>
-      )}
-    </>
+    </p>
+  );
+}
+
+function ItsErrorNote({ its }: { its: ItsState }) {
+  const { t } = useI18n();
+  if (its.status !== 'error') return null;
+  return (
+    <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
+      <Info aria-hidden className="mt-px size-3.5 shrink-0 text-amber-500" />
+      {t.cctv.itsError(apiErrorText(its.code, its.message, t))}
+    </p>
   );
 }
 

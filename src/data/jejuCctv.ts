@@ -6,7 +6,7 @@ import type { LatLng } from './jeju';
  *  - 재해위험지구(해안) 12곳 · 적설감시(산간 도로) 8곳
  *  - 공식 페이지가 사전 협의 없는 앱 연결·재중계를 금지해, 허락받을 때까지 앱에서 재생하지 않고 공식 페이지로만 연결합니다 (HQ_ALLOWED).
  *  - 좌표는 설치 지점 이름을 바탕으로 한 대략적인 위치입니다(가까운 카메라를 고르는 용도).
- * 한라산 국립공원(hallacctv.kr, 제주도청 ‘한라산 실시간 CCTV’ 페이지) 5곳은 https·CORS를 지원해 바로 재생합니다.
+ * 한라산 국립공원(hallacctv.kr, 제주도청 ‘한라산 실시간 CCTV’ 페이지) 5곳은 이용 조건이 적혀 있지 않아, 허락받을 때까지 공식 페이지로만 연결합니다 (HALLA_ALLOWED).
  * 출처 목록: 공공데이터포털 「제주관광공사_비짓제주_안전관광카메라목록」, 재난안전대책본부 CCTV 페이지 (2026-12 확인)
  */
 
@@ -36,6 +36,8 @@ const stream = (code: number) => `/media/api/v1/hls/vurix/192871/${code}/0/0`;
  * 이 줄을 추가한 커밋을 참고해 되돌려야 재생됩니다.
  */
 const HQ_ALLOWED: boolean = false;
+/** 한라산 국립공원 CCTV의 허락을 받았는지. true로 바꾸면 바로 다시 재생됩니다 (중계 설정 필요 없음) */
+const HALLA_ALLOWED: boolean = false;
 const isHq = ({ kind }: JejuCctv) => kind === '해안 재해위험지구' || kind === '산간 적설감시';
 
 const HALLA_PAGE = 'https://www.jeju.go.kr/tool/hallacctv/';
@@ -123,7 +125,7 @@ const JEJU_CCTV_BASE_URL = (import.meta.env.VITE_JEJU_CCTV_BASE_URL ?? '').repla
 
 export type LiveJejuCctv = JejuCctv & { path: string };
 /** 앱 안에서 재생하는 카메라 */
-export const isLiveCctv = (cctv: JejuCctv): cctv is LiveJejuCctv => cctv.path !== null && (HQ_ALLOWED || !isHq(cctv));
+export const isLiveCctv = (cctv: JejuCctv): cctv is LiveJejuCctv => cctv.path !== null && (isHq(cctv) ? HQ_ALLOWED : HALLA_ALLOWED);
 /** 영상은 있지만 공식 페이지에서만 볼 수 있는 카메라 */
 export const isLinkOnlyCctv = (cctv: JejuCctv) => cctv.path !== null && !isLiveCctv(cctv);
 export const jejuCctvPage = (cctv: JejuCctv) => cctv.page ?? JEJU_CCTV_PAGE[cctv.kind];

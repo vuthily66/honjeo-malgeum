@@ -328,12 +328,14 @@ export const vi: Messages = {
     kinds: { coast: 'Vùng nguy cơ thiên tai ven biển', mountain: 'Giám sát tuyết vùng núi' },
     guideTitle: 'Nguồn video CCTV · Cách xem thêm CCTV',
     official: 'CCTV gần đây trên trang chính thức',
+    noLive: 'Gần đây không có video nào xem được ngay trong app. Bạn có thể xem trên trang chính thức bên dưới.',
     guide1:
-      '5 camera của Vườn quốc gia Hallasan (Baengnokdam, Witse Oreum…) xem được ngay trong app. 20 camera của Trụ sở Phòng chống Thiên tai Jeju (12 ven biển · 8 vùng núi) xem trên trang chính thức.',
+      '5 camera của Vườn quốc gia Hallasan (Baengnokdam, Witse Oreum…) và 20 camera của Trụ sở Phòng chống Thiên tai Jeju (12 ven biển · 8 vùng núi) xem trên trang chính thức.',
     guide2:
       'Thêm khóa CCTV của Trung tâm Thông tin Giao thông Quốc gia (ITS) vào {key} trong {env} để xem thêm CCTV đường bộ trong bán kính 5km.',
     guide3: 'Xem thêm CCTV giao thông nội thành·đường ven biển Jeju trên trang của Trung tâm Thông tin Giao thông Jeju.',
     linkBangjae: 'CCTV Phòng chống Thiên tai Jeju',
+    linkHalla: 'CCTV Vườn quốc gia Hallasan',
     linkIts: 'Trung tâm Thông tin Giao thông Quốc gia',
     linkJejuIts: 'Trung tâm Thông tin Giao thông Jeju',
   },
@@ -940,6 +942,7 @@ export const vi: Messages = {
     onMap: 'Hiện CCTV',
     title: 'CCTV trực tiếp',
     hint: 'Ảnh xem trước là một khung hình tại giờ ghi trên ảnh. Chạm để mở video',
+    hintOfficial: 'Chạm để xem video trực tiếp trên trang chính thức',
     regions: 'Chọn khu vực',
     all: 'Tất cả',
     near: (from: string) => `Gần ${from} nhất trước · đường chim bay`,
