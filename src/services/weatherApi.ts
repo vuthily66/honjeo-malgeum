@@ -593,8 +593,7 @@ export async function fetchNearbyCCTV(lat: number, lng: number, options: NearbyC
 }
 
 /**
- * 제주 재난안전대책본부 실시간 CCTV 중 좌표에서 가까운 카메라(가까운 순).
- * 인증키가 필요 없어 항상 쓸 수 있습니다. 재생은 개발 서버의 `/media/api` 프록시를 거칩니다.
+ * 앱에서 재생하는 제주 CCTV(지금은 한라산 국립공원) 중 좌표에서 가까운 카메라(가까운 순). 인증키가 필요 없습니다.
  */
 export function findNearbyJejuCctvs(lat: number, lng: number, { radiusKm = 30, limit = 3 } = {}): CctvInfo[] {
   return JEJU_CCTVS.filter(isLiveCctv).map(

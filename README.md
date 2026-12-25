@@ -120,35 +120,33 @@ ITS_CCTV_API_KEY=
 
 ### 실제 CCTV 영상 (인증키 불필요)
 
-- 제주특별자치도 재난안전대책본부(bangjae.jeju.go.kr)가 공개하는 실시간 HLS CCTV를 씁니다. 목록은 `src/data/jejuCctv.ts`에 있습니다.
+- 앱에서 재생하는 것은 한라산 국립공원 CCTV 5곳입니다. 재난안전대책본부(bangjae.jeju.go.kr) CCTV는 공식 페이지가 사전 협의 없는 앱 연결·재중계를 금지해, 허락받을 때까지 공식 페이지로만 연결합니다 (`HQ_ALLOWED`). 목록은 `src/data/jejuCctv.ts`에 있습니다.
   - 해안 재해위험지구 12곳: 탑동, 서귀포항, 법환포구, 법환어촌계, 온평어촌계, 구좌읍사무소, 옹포항, 중문해수욕장, 산방산, 평화교, 남원어촌계, 신창리포구
   - 산간 적설감시 7곳: 평화로 입구, 비자림로, 영실, 삼다수공장(교래), 금악 이시돌목장, 모슬포 예비군훈련장 입구, 토평 감귤유통센터
 - 관광지에서 30km 안의 가까운 카메라 3곳을 거리순으로 보여 줍니다. 감시용 카메라라 관광지 바로 앞 모습이 아닐 수 있어요.
-- 스트림 서버가 CORS 헤더를 주지 않고 `http`만 지원해서 개발·미리보기 서버의 `/media/api` 프록시로 중계합니다. 카메라 주소가 바뀌면 재난안전대책본부 CCTV 페이지의 소스에서 새 번호를 확인해 목록을 고쳐 주세요.
 - 카메라 좌표는 설치 지점 이름으로 잡은 대략적인 위치입니다.
 
 ### 프록시와 배포
 
-기상청·ITS API와 CCTV 스트림은 브라우저에서 직접 부르면 막히기 때문에(CORS, CCTV는 `http` 전용이라 `https` 페이지에서 차단) 항상 **같은 출처의 중계 경로**로 부릅니다.
+기상청·ITS API는 브라우저에서 직접 부르면 막히기 때문에(CORS) 항상 **같은 출처의 중계 경로**로 부릅니다.
 
 | 경로 | 중계 대상 |
 | --- | --- |
 | `/api/status` | 키 설정 여부 `{ kma, its }` (키 값은 보내지 않음) |
 | `/api/kma/**` | `https://apis.data.go.kr/**` (서버가 `serviceKey` 붙임) |
 | `/api/its/**` | `https://openapi.its.go.kr:9443/**` (서버가 `apiKey` 붙임) |
-| `/media/api/**` | `http://59.8.86.94:8080/media/api/**` (재난안전대책본부 CCTV, 경로 그대로) |
 
 개발(`npm run dev`)·미리보기(`npm run preview`)에서는 `vite.config.ts`가 중계하고, 배포할 때는 아래 중 하나를 쓰세요. 셋 다 같은 경로를 중계하도록 설정해 두었습니다.
 
 | 배포 방법 | 설정 파일 | 하는 일 |
 | --- | --- | --- |
 | **Node 서버** (VPS, Render, Railway, Fly.io 등) | `server.mjs` | `npm run build` 후 `npm start` (기본 포트 3000, `PORT`로 변경). 의존성 없이 정적 파일 + 중계를 함께 처리. 키는 환경 변수나 같은 폴더의 `.env`에서 읽음 |
-| **Vercel** | `vercel.json` · `api/proxy.mjs` | 저장소를 연결하면 빌드 · API 중계 함수 · CCTV rewrites가 자동 적용 |
-| **Netlify** | `netlify.toml` · `netlify/functions/api.mjs` | 저장소를 연결하면 빌드 · API 중계 함수 · CCTV redirects가 자동 적용 |
+| **Vercel** | `vercel.json` · `api/proxy.mjs` | 저장소를 연결하면 빌드 · API 중계 함수 설정이 자동 적용 |
+| **Netlify** | `netlify.toml` · `netlify/functions/api.mjs` | 저장소를 연결하면 빌드 · API 중계 함수 설정이 자동 적용 |
 | **GitHub Pages** | `.github/workflows/pages.yml` | main에 푸시하면 `/honjeo-malgeum/` 경로로 빌드해 자동 배포. 정적 호스팅이라 API·CCTV 중계가 없어 **날씨를 불러오지 못했다는 안내**로 열림 |
 
 - Vercel·Netlify에서는 프로젝트 설정의 Environment Variables에 `KMA_API_KEY` · `ITS_CCTV_API_KEY`를 넣으세요. 키는 함수가 **요청할 때** 읽으므로 다시 빌드하지 않아도 되지만, 새 값이 함수에 반영되도록 한 번 다시 배포하는 것이 안전합니다.
-- GitHub Pages처럼 중계 기능이 없는 정적 호스팅에서는 영상·실시간 날씨가 나오지 않습니다. 이 경우 위 경로를 중계하는 서버를 따로 두고(그 서버가 인증키를 붙여야 함) `VITE_KMA_BASE_URL` / `VITE_ITS_BASE_URL` / `VITE_JEJU_CCTV_BASE_URL`로 그 주소를 지정하세요. CCTV 중계는 재생목록 안의 조각 주소(`/media/api/v1/ts/...`)도 같은 경로로 넘겨야 합니다. (Cloudflare Workers는 IP 주소로 된 대상에 접속할 수 없어 CCTV 중계에 쓸 수 없습니다.)
+- GitHub Pages처럼 중계 기능이 없는 정적 호스팅에서는 영상·실시간 날씨가 나오지 않습니다. 이 경우 위 경로를 중계하는 서버를 따로 두고(그 서버가 인증키를 붙여야 함) `VITE_KMA_BASE_URL` / `VITE_ITS_BASE_URL` / `VITE_JEJU_CCTV_BASE_URL`로 그 주소를 지정하세요.
 - 공공기관 서버가 해외 IP를 막는 경우가 있어, 중계 서버는 한국 리전(예: Vercel `icn1`, 국내 VPS)에 두는 것이 안전합니다.
 
 ### 문제 해결

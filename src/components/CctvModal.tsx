@@ -5,10 +5,11 @@ import {
   apiErrorCode,
   describeApiError,
   fetchNearbyCCTV,
+  haversineKm,
   findNearbyJejuCctvs,
   type CctvInfo,
 } from '../services/weatherApi';
-import { JEJU_CCTVS } from '../data/jejuCctv';
+import { JEJU_CCTVS, isLinkOnlyCctv, jejuCctvPage } from '../data/jejuCctv';
 import { PlaceName } from './PlaceName';
 import { useApiStatus } from '../services/apiStatus';
 import { assessVisit } from '../lib/nightLogic';
@@ -146,6 +147,11 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
       ? findNearbyJejuCctvs(target.lat, target.lng, { radiusKm: 200, limit: 50 }).filter((cctv) => cctv.id === target.preferCctvId)
       : [];
   const liveCams = [...preferred, ...[...nearby, ...itsCams].sort((a, b) => a.distanceKm - b.distanceKm)].slice(0, 6);
+  // 앱에서 재생할 수 없는 가까운 카메라는 공식 페이지로 연결
+  const linked = JEJU_CCTVS.filter(isLinkOnlyCctv)
+    .map((cam) => ({ cam, km: haversineKm(target.lat, target.lng, cam.position[0], cam.position[1]) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 2);
   const index = Math.max(0, liveCams.findIndex((cctv) => cctv.id === camId));
   const current = liveCams[index];
   const weather = target.weather;
@@ -304,6 +310,19 @@ export function CctvModal({ target, onClose }: CctvModalProps) {
               </div>
 
               <CamSourceNote current={current} its={its} />
+
+              {linked.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-xs font-bold text-slate-700">{t.cctv.official}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    {linked.map(({ cam, km }) => (
+                      <ExternalButton key={cam.id} href={jejuCctvPage(cam)}>
+                        {`${place.cctvName(cam.id, cam.name)} · ${km.toFixed(1)}km`}
+                      </ExternalButton>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* 수치 + 직접 비교 */}

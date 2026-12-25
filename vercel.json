@@ -8,14 +8,9 @@
     { "source": "/api/status", "destination": "/api/proxy?__svc=status" },
     { "source": "/api/kma/:path*", "destination": "/api/proxy?__svc=kma&__path=:path*" },
     { "source": "/api/its/:path*", "destination": "/api/proxy?__svc=its&__path=:path*" },
-    { "source": "/api/tour/:path*", "destination": "/api/proxy?__svc=tour&__path=:path*" },
-    { "source": "/media/api/:path*", "destination": "http://59.8.86.94:8080/media/api/:path*" }
+    { "source": "/api/tour/:path*", "destination": "/api/proxy?__svc=tour&__path=:path*" }
   ],
   "headers": [
-    {
-      "source": "/media/api/v1/hls/:path*",
-      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
-    },
     {
       "source": "/sw.js",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]

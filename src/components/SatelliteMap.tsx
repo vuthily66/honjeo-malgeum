@@ -5,7 +5,7 @@ import type { DerivedWeather, RegionId } from '../types/weather';
 import { REGIONS, type LatLng } from '../data/jeju';
 import { locateRegion } from '../data/jejuGeo';
 import { NIGHT_SPOTS } from '../data/nightSpots';
-import { JEJU_CCTVS, isLiveCctv } from '../data/jejuCctv';
+import { JEJU_CCTVS, isLinkOnlyCctv, isLiveCctv, jejuCctvPage } from '../data/jejuCctv';
 import { useI18n } from '../i18n/context';
 import { pinLabel } from '../i18n/labels';
 import { cn } from '../lib/cn';
@@ -201,6 +201,27 @@ export function SatelliteMap({
                       <span aria-hidden className="absolute inset-0 rounded-full bg-[#f43f5e] opacity-60 motion-safe:animate-ping" />
                       <span aria-hidden className="relative block size-3 rounded-full border-2 border-[#ffffff] bg-[#e11d48] shadow-md" />
                     </button>
+                  </Pin>
+                );
+              })}
+
+          {/* 공식 페이지에서만 볼 수 있는 카메라: 반짝이지 않는 점, 누르면 공식 페이지 */}
+          {cameraGroup &&
+            JEJU_CCTVS.filter(isLinkOnlyCctv)
+              .filter((cam) => cameraGroup === 'all' || cam.group === cameraGroup)
+              .map((cam) => {
+                const label = `${place.cctvName(cam.id, cam.name)} · ${t.cctvTab.openPage}`;
+                return (
+                  <Pin key={cam.id} map={map} position={cam.position} zIndex={5}>
+                    <a
+                      href={jejuCctvPage(cam)}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-tap="off"
+                      title={label}
+                      aria-label={label}
+                      className="relative block size-3 rounded-full border-2 border-[#ffffff] bg-[#64748b] shadow-md before:absolute before:-inset-2.5 before:rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffffff]"
+                    />
                   </Pin>
                 );
               })}

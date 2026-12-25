@@ -303,8 +303,9 @@ export const en: Messages = {
     providerIts: 'National Transport Information Center road CCTV',
     kinds: { coast: 'Coastal hazard zone', mountain: 'Mountain snow watch' },
     guideTitle: 'Where the CCTV feeds come from · how to see more',
+    official: 'Nearby CCTV on the official page',
     guide1:
-      'The default feeds are the cameras closest to each spot from the live CCTV published by Jeju’s Disaster & Safety HQ (12 coastal hazard zones · 8 mountain snow-watch points). They play right away, no key needed. Five Hallasan National Park cameras (Baengnokdam, Witse Oreum and more) are included too.',
+      'Five Hallasan National Park cameras (Baengnokdam, Witse Oreum and more) play in the app. The 20 cameras of Jeju’s Disaster & Safety HQ (12 coastal · 8 mountain) can be viewed on its official page.',
     guide2:
       'Put a National Transport Information Center (ITS) CCTV key in {key} in {env} to also show road CCTV within 5km.',
     guide3: 'More traffic CCTV for Jeju city streets and coastal roads is on the Jeju Traffic Information Center website.',
@@ -419,7 +420,7 @@ export const en: Messages = {
       'Jeju’s weather can differ sharply from one side of Hallasan to the other. We use those local differences to guide you from the rain to the nearest sunny spot.',
     sourcesTitle: 'Data sources',
     sourceKma: 'KMA short-range forecast service — real-time observations · nowcast · short-range forecast',
-    sourceJejuCctv: 'Jeju Special Self-Governing Province Disaster & Safety HQ live CCTV',
+    sourceJejuCctv: 'Hallasan National Park CCTV · Jeju Disaster & Safety HQ CCTV (link to official page)',
     sourceIts: 'National Transport Information Center (ITS) CCTV open API',
     connected: '(connected)',
     notSet: '(no key set)',

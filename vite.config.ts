@@ -26,22 +26,13 @@ function apiKeyProxy(env: Record<string, string | undefined>): Plugin {
   };
 }
 
-const mediaProxy = {
-  // 제주 재난안전대책본부 실시간 CCTV(HLS). 스트림 서버가 CORS 헤더를 주지 않아 같은 출처로 중계합니다.
-  // 재생목록 안의 조각(ts) 주소도 /media/api/... 로 시작하므로 경로를 바꾸지 않고 그대로 넘깁니다.
-  '/media/api': {
-    target: 'http://59.8.86.94:8080',
-    changeOrigin: true,
-  },
-};
-
 export default defineConfig(({ mode }) => ({
   // 앱이 놓일 경로. 보통은 /, GitHub Pages 빌드는 BASE_PATH=/honjeo-malgeum/ (.github/workflows/pages.yml)
   base: process.env.BASE_PATH || '/',
   // VITE_ 가 붙지 않은 키도 서버 쪽(위 플러그인)에서만 읽습니다
   plugins: [react(), tailwindcss(), apiKeyProxy({ ...loadEnv(mode, process.cwd(), ''), ...process.env })],
-  server: { port: 5173, proxy: mediaProxy },
-  preview: { port: 4173, proxy: mediaProxy },
+  server: { port: 5173 },
+  preview: { port: 4173 },
   // hls.js(약 600kB)는 CCTV 영상을 재생할 때만 동적으로 불러오는 별도 청크라 첫 화면 로딩과 무관합니다
   build: { chunkSizeWarningLimit: 700 },
 }));

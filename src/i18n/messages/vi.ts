@@ -327,8 +327,9 @@ export const vi: Messages = {
     providerIts: 'CCTV đường bộ – Trung tâm Thông tin Giao thông Quốc gia',
     kinds: { coast: 'Vùng nguy cơ thiên tai ven biển', mountain: 'Giám sát tuyết vùng núi' },
     guideTitle: 'Nguồn video CCTV · Cách xem thêm CCTV',
+    official: 'CCTV gần đây trên trang chính thức',
     guide1:
-      'Video mặc định là camera gần điểm tham quan nhất trong số CCTV trực tiếp do Trụ sở Phòng chống Thiên tai tỉnh Jeju công khai (12 điểm ven biển nguy cơ thiên tai · 8 điểm giám sát tuyết vùng núi). Phát ngay, không cần khóa xác thực. Có thêm 5 camera của Vườn quốc gia Hallasan (Baengnokdam, Witse Oreum…).',
+      '5 camera của Vườn quốc gia Hallasan (Baengnokdam, Witse Oreum…) xem được ngay trong app. 20 camera của Trụ sở Phòng chống Thiên tai Jeju (12 ven biển · 8 vùng núi) xem trên trang chính thức.',
     guide2:
       'Thêm khóa CCTV của Trung tâm Thông tin Giao thông Quốc gia (ITS) vào {key} trong {env} để xem thêm CCTV đường bộ trong bán kính 5km.',
     guide3: 'Xem thêm CCTV giao thông nội thành·đường ven biển Jeju trên trang của Trung tâm Thông tin Giao thông Jeju.',
@@ -443,7 +444,7 @@ export const vi: Messages = {
       'Thời tiết Jeju thường khác hẳn nhau ở hai bên núi Hallasan. Ứng dụng tận dụng điều đó để dẫn bạn từ nơi đang mưa đến nơi có nắng gần nhất.',
     sourcesTitle: 'Nguồn dữ liệu',
     sourceKma: 'Dịch vụ dự báo ngắn hạn KMA — quan trắc tức thời · dự báo cực ngắn · dự báo ngắn hạn',
-    sourceJejuCctv: 'CCTV trực tiếp – Trụ sở Phòng chống Thiên tai tỉnh Jeju',
+    sourceJejuCctv: 'CCTV Vườn quốc gia Hallasan · CCTV Trụ sở Phòng chống Thiên tai Jeju (liên kết đến trang chính thức)',
     sourceIts: 'Open API CCTV – Trung tâm Thông tin Giao thông Quốc gia (ITS)',
     connected: '(đã kết nối)',
     notSet: '(chưa có khóa)',

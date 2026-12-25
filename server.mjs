@@ -9,9 +9,7 @@
  *   /api/status    →  키 설정 여부 { kma, its }
  *   /api/kma/**    →  https://apis.data.go.kr/**              기상청 단기예보 (서버가 KMA_API_KEY를 붙임)
  *   /api/its/**    →  https://openapi.its.go.kr:9443/**       국가교통정보센터 CCTV 목록 (서버가 ITS_CCTV_API_KEY를 붙임)
- *   /media/api/**  →  http://59.8.86.94:8080/media/api/**     제주 재난안전대책본부 실시간 CCTV(HLS)
  *
- * CCTV 스트림 서버는 CORS 헤더가 없고 http만 지원해서, https로 배포된 페이지에서는 이 중계가 있어야 영상이 나옵니다.
  * 환경 변수: PORT(기본 3000), HOST(기본 0.0.0.0), KMA_API_KEY, ITS_CCTV_API_KEY — 같은 폴더의 .env 도 읽습니다.
  */
 import http from 'node:http';
@@ -34,9 +32,8 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const UPSTREAM_TIMEOUT_MS = 15_000;
 
-const PROXIES = [
-  { prefix: '/media/api', target: 'http://59.8.86.94:8080', stripPrefix: false },
-];
+/** 경로 그대로 넘기는 중계 (지금은 없음). 재난안전대책본부 CCTV 중계는 허락받을 때까지 뺐습니다 (src/data/jejuCctv.ts HQ_ALLOWED) */
+const PROXIES = [];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -83,8 +80,6 @@ function proxy(req, res, route, url) {
     for (const [key, value] of Object.entries(up.headers)) {
       if (value !== undefined && !DROP_RESPONSE_HEADERS.has(key)) outHeaders[key] = value;
     }
-    // 실시간 재생목록은 캐시하면 영상이 멈춘 것처럼 보이므로 저장하지 않습니다
-    if (route.prefix === '/media/api' && url.pathname.includes('/hls/')) outHeaders['cache-control'] = 'no-store';
     res.writeHead(up.statusCode ?? 502, outHeaders);
     up.pipe(res);
   });
